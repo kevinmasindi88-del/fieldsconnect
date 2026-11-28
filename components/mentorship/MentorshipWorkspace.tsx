@@ -6,6 +6,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -181,6 +182,17 @@ type MentorshipActionItem = {
   updated_at: string;
 };
 
+const PAGE_SIZE = 10;
+type MilestoneOption = Pick<MentorshipMilestone, "id" | "title" | "target_date">;
+type LinkedCounts = Record<string, { total: number; finished: number }>;
+const EMPTY_COUNTS = { milestones: 0, actions: 0, openMilestones: 0, openActions: 0, awaitingReview: 0, updates: 0 };
+async function exactCount(query: PromiseLike<{count: number | null; error: unknown}>) {
+  const {count, error} = await query;
+  if (error) throw error;
+  if (count === null) throw new Error("Could not load workboard totals.");
+  return count;
+}
+
 type MentorshipWorkspaceProps = {
   mentorshipId: string;
   view?: "overview" | "milestones" | "action-points";
@@ -216,6 +228,12 @@ export function MentorshipWorkspace({
 
   const [actionItems, setActionItems] =
     useState<MentorshipActionItem[]>([]);
+  const [milestoneOptions, setMilestoneOptions] = useState<MilestoneOption[]>([]);
+  const [linkedCounts, setLinkedCounts] = useState<LinkedCounts>({});
+  const [counts, setCounts] = useState(EMPTY_COUNTS);
+  const [requestedPage, setRequestedPage] = useState(1);
+  const [displayPage, setDisplayPage] = useState(1);
+  const loadSequence = useRef(0);
 
   const [
     extensionRequest,
@@ -443,6 +461,7 @@ export function MentorshipWorkspace({
 
   const loadWorkspace = useCallback(
     async (showLoader = false) => {
+      const request = ++loadSequence.current;
       if (!isSupabaseConfigured()) {
         setMessage("Supabase is not configured yet.");
         setIsLoading(false);
@@ -462,6 +481,7 @@ export function MentorshipWorkspace({
           error: sessionError,
         } = await supabase.auth.getSession();
 
+        if (request !== loadSequence.current) return;
         if (sessionError) {
           throw sessionError;
         }
@@ -491,6 +511,7 @@ export function MentorshipWorkspace({
           .eq("id", mentorshipId)
           .maybeSingle();
 
+        if (request !== loadSequence.current) return;
         if (mentorshipError) {
           throw mentorshipError;
         }
@@ -502,6 +523,9 @@ export function MentorshipWorkspace({
           setUpdates([]);
           setMilestones([]);
           setActionItems([]);
+          setMilestoneOptions([]);
+          setLinkedCounts({});
+          setCounts(EMPTY_COUNTS);
           setExtensionRequest(null);
           setAcceptedExtension(null);
           setMessage(
@@ -515,9 +539,7 @@ export function MentorshipWorkspace({
 
         const [
           profileResult,
-          updatesResult,
-          milestonesResult,
-          actionItemsResult,
+          totals,
           extensionResult,
           acceptedExtensionResult,
           completionFeedbackResult,
@@ -533,35 +555,14 @@ export function MentorshipWorkspace({
               loadedMentorship.mentee_id,
             ]),
 
-          supabase
-            .from("mentorship_updates")
-            .select(
-              "id, mentorship_id, author_id, update_type, body, created_at, updated_at, edited_at"
-            )
-            .eq("mentorship_id", mentorshipId)
-            .order("created_at", {
-              ascending: false,
-            }),
-
-          supabase
-            .from("mentorship_milestones")
-            .select(
-              "id, mentorship_id, created_by, title, description, target_date, status, completed_by, completed_at, created_at, updated_at"
-            )
-            .eq("mentorship_id", mentorshipId)
-            .order("created_at", {
-              ascending: false,
-            }),
-
-          supabase
-            .from("mentorship_action_items")
-            .select(
-              "id, mentorship_id, created_by, assigned_to, milestone_id, title, description, due_date, status, completion_summary, completion_submitted_at, completion_rating, completion_review, completion_reviewed_at, completion_reviewed_by, completed_by, completed_at, created_at, updated_at"
-            )
-            .eq("mentorship_id", mentorshipId)
-            .order("created_at", {
-              ascending: false,
-            }),
+          Promise.all([
+            exactCount(supabase.from("mentorship_milestones").select("id", { count: "exact", head: true }).eq("mentorship_id", mentorshipId)),
+            exactCount(supabase.from("mentorship_action_items").select("id", { count: "exact", head: true }).eq("mentorship_id", mentorshipId)),
+            exactCount(supabase.from("mentorship_milestones").select("id", { count: "exact", head: true }).eq("mentorship_id", mentorshipId).not("status", "in", "(completed,cancelled)")),
+            exactCount(supabase.from("mentorship_action_items").select("id", { count: "exact", head: true }).eq("mentorship_id", mentorshipId).not("status", "in", "(completed,cancelled)")),
+            exactCount(supabase.from("mentorship_action_items").select("id", { count: "exact", head: true }).eq("mentorship_id", mentorshipId).eq("status", "awaiting_review")),
+            view === "overview" ? exactCount(supabase.from("mentorship_updates").select("id", { count: "exact", head: true }).eq("mentorship_id", mentorshipId)) : Promise.resolve(0),
+          ]),
 
           supabase
             .from("mentorship_extension_requests")
@@ -616,18 +617,6 @@ export function MentorshipWorkspace({
           throw profileResult.error;
         }
 
-        if (updatesResult.error) {
-          throw updatesResult.error;
-        }
-
-        if (milestonesResult.error) {
-          throw milestonesResult.error;
-        }
-
-        if (actionItemsResult.error) {
-          throw actionItemsResult.error;
-        }
-
         if (extensionResult.error) {
           throw extensionResult.error;
         }
@@ -644,6 +633,55 @@ export function MentorshipWorkspace({
           throw paymentSummaryResult.error;
         }
 
+        const [milestoneTotal, actionTotal, openMilestones, openActions, awaitingReview, updateTotal] = totals;
+        const total = view === "overview" ? updateTotal : view === "milestones" ? milestoneTotal : actionFilter === "awaiting-review" ? awaitingReview : actionFilter === "finished" ? actionTotal - openActions : actionTotal;
+        const currentPage = Math.min(requestedPage, Math.max(1, Math.ceil(total / PAGE_SIZE)));
+        const start = (currentPage - 1) * PAGE_SIZE;
+        const end = start + PAGE_SIZE - 1;
+        let pageUpdates: MentorshipUpdate[] = [];
+        let pageMilestones: MentorshipMilestone[] = [];
+        let pageActions: MentorshipActionItem[] = [];
+        let options: MilestoneOption[] = [];
+        let linked: LinkedCounts = {};
+        if (view === "overview") {
+          const result = await supabase.from("mentorship_updates").select("id, mentorship_id, author_id, update_type, body, created_at, updated_at, edited_at").eq("mentorship_id", mentorshipId).order("created_at", { ascending: false }).order("id", { ascending: false }).range(start, end);
+          if (result.error) throw result.error;
+          pageUpdates = (result.data ?? []) as MentorshipUpdate[];
+        } else if (view === "milestones") {
+          const result = await supabase.from("mentorship_milestones").select("id, mentorship_id, created_by, title, description, target_date, status, completed_by, completed_at, created_at, updated_at").eq("mentorship_id", mentorshipId).order("created_at", { ascending: false }).order("id", { ascending: false }).range(start, end);
+          if (result.error) throw result.error;
+          pageMilestones = (result.data ?? []) as MentorshipMilestone[];
+          linked = Object.fromEntries(await Promise.all(pageMilestones.map(async (milestone) => {
+            const [total, finished] = await Promise.all([
+              exactCount(supabase.from("mentorship_action_items").select("id", { count: "exact", head: true }).eq("mentorship_id", mentorshipId).eq("milestone_id", milestone.id)),
+              exactCount(supabase.from("mentorship_action_items").select("id", { count: "exact", head: true }).eq("mentorship_id", mentorshipId).eq("milestone_id", milestone.id).in("status", ["completed", "cancelled"])),
+            ]);
+            return [milestone.id, { total, finished }] as const;
+          })));
+        } else {
+          let query = supabase.from("mentorship_action_items").select("id, mentorship_id, created_by, assigned_to, milestone_id, title, description, due_date, status, completion_summary, completion_submitted_at, completion_rating, completion_review, completion_reviewed_at, completion_reviewed_by, completed_by, completed_at, created_at, updated_at").eq("mentorship_id", mentorshipId);
+          if (actionFilter === "awaiting-review") query = query.eq("status", "awaiting_review");
+          if (actionFilter === "finished") query = query.in("status", ["completed", "cancelled"]);
+          const getOptions = async () => {
+            const rows: MilestoneOption[] = [];
+            for (let offset = 0; ; offset += 100) {
+              const result = await supabase.from("mentorship_milestones").select("id, title, target_date").eq("mentorship_id", mentorshipId).order("created_at", { ascending: false }).order("id", { ascending: false }).range(offset, offset + 99);
+              if (result.error) throw result.error;
+              const batch = (result.data ?? []) as MilestoneOption[];
+              rows.push(...batch);
+              if (batch.length < 100) return rows;
+            }
+          };
+          const [result, lookup] = await Promise.all([query.order("created_at", { ascending: false }).order("id", { ascending: false }).range(start, end), getOptions()]);
+          if (result.error) throw result.error;
+          pageActions = (result.data ?? []) as MentorshipActionItem[];
+          options = lookup;
+        }
+        if (request !== loadSequence.current) return;
+        setCounts({ milestones: milestoneTotal, actions: actionTotal, openMilestones, openActions, awaitingReview, updates: updateTotal });
+        setDisplayPage(currentPage);
+        setMilestoneOptions(options);
+        setLinkedCounts(linked);
         setMentorship(loadedMentorship);
         setProfiles(
           (profileResult.data ?? []) as Profile[]
@@ -653,18 +691,9 @@ export function MentorshipWorkspace({
             ? paymentSummaryResult.data as MentorshipPaymentSummary
             : null
         );
-        setUpdates(
-          (updatesResult.data ??
-            []) as MentorshipUpdate[]
-        );
-        setMilestones(
-          (milestonesResult.data ??
-            []) as MentorshipMilestone[]
-        );
-        setActionItems(
-          (actionItemsResult.data ??
-            []) as MentorshipActionItem[]
-        );
+        setUpdates(pageUpdates);
+        setMilestones(pageMilestones);
+        setActionItems(pageActions);
         setExtensionRequest(
           extensionResult.data
             ? extensionResult.data as MentorshipExtensionRequest
@@ -682,16 +711,17 @@ export function MentorshipWorkspace({
 
         setMessage(null);
       } catch (error) {
-        setMessage(getErrorMessage(error));
+        if (request === loadSequence.current) setMessage(getErrorMessage(error));
       } finally {
-        setIsLoading(false);
+        if (request === loadSequence.current) setIsLoading(false);
       }
     },
-    [mentorshipId]
+    [mentorshipId, requestedPage, view, actionFilter]
   );
 
   useEffect(() => {
     void loadWorkspace(true);
+    return () => { loadSequence.current += 1; };
   }, [loadWorkspace]);
 
   useEffect(() => {
@@ -1070,7 +1100,7 @@ export function MentorshipWorkspace({
       actionItemDueDate
     ) {
       const linkedMilestone =
-        milestones.find(
+        milestoneOptions.find(
           (milestone) =>
             milestone.id ===
             actionItemMilestoneId
@@ -1480,19 +1510,10 @@ export function MentorshipWorkspace({
       }
 
       if (action === "request_completion") {
-        const unfinishedMilestones =
-          milestones.filter(
-            (milestone) =>
-              milestone.status !== "completed" &&
-              milestone.status !== "cancelled"
-          ).length;
-
-        const unfinishedActionItems =
-          actionItems.filter(
-            (item) =>
-              item.status !== "completed" &&
-              item.status !== "cancelled"
-          ).length;
+        const [unfinishedMilestones, unfinishedActionItems] = await Promise.all([
+          exactCount(supabase.from("mentorship_milestones").select("id", { count: "exact", head: true }).eq("mentorship_id", mentorship.id).not("status", "in", "(completed,cancelled)")),
+          exactCount(supabase.from("mentorship_action_items").select("id", { count: "exact", head: true }).eq("mentorship_id", mentorship.id).not("status", "in", "(completed,cancelled)")),
+        ]);
 
         if (
           unfinishedMilestones > 0 ||
@@ -1627,19 +1648,14 @@ export function MentorshipWorkspace({
     }
   }
 
-  const unfinishedMilestoneCount =
-    milestones.filter(
-      (milestone) =>
-        milestone.status !== "completed" &&
-        milestone.status !== "cancelled"
-    ).length;
-
-  const unfinishedActionItemCount =
-    actionItems.filter(
-      (item) =>
-        item.status !== "completed" &&
-        item.status !== "cancelled"
-    ).length;
+  const unfinishedMilestoneCount = counts.openMilestones;
+  const unfinishedActionItemCount = counts.openActions;
+  const finishedActionCount = counts.actions - counts.openActions;
+  const actionPageTotal = actionFilter === "awaiting-review" ? counts.awaitingReview : actionFilter === "finished" ? finishedActionCount : counts.actions;
+  const changePage = (page: number) => {
+    setSelectedActionItemId(null);
+    setRequestedPage(page);
+  };
 
   if (isLoading) {
     return (
@@ -1672,14 +1688,7 @@ export function MentorshipWorkspace({
   const actionPointsHref = `${cycleHref}/action-points`;
 
   if (view !== "overview") {
-    const finished = (item: MentorshipActionItem) =>
-      item.status === "completed" || item.status === "cancelled";
-    const visibleActionItems = actionFilter === "awaiting-review"
-      ? actionItems.filter((item) => item.status === "awaiting_review")
-      : actionFilter === "finished"
-        ? actionItems.filter(finished)
-        : actionItems;
-    const milestoneById = new Map(milestones.map((milestone) => [milestone.id, milestone]));
+    const milestoneById = new Map(milestoneOptions.map((milestone) => [milestone.id, milestone]));
     return (
       <section className="mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-4 overflow-x-hidden px-4 py-6 sm:px-6 sm:py-8">
         <Link className="w-fit text-sm font-medium text-blue-700 underline" href={cycleHref}>
@@ -1693,8 +1702,8 @@ export function MentorshipWorkspace({
           <span className="w-fit rounded-full border px-3 py-1 text-sm font-medium capitalize">{formatStatus(mentorship.status)}</span>
         </header>
         <nav aria-label="Mentorship workboard" className="grid grid-cols-2 gap-2">
-          <Link aria-current={view === "milestones" ? "page" : undefined} href={milestonesHref} className={`rounded-xl border px-3 py-3 text-center text-sm font-semibold ${view === "milestones" ? "bg-gray-950 text-white" : "bg-white"}`}>Milestones ({milestones.length})</Link>
-          <Link aria-current={view === "action-points" ? "page" : undefined} href={actionPointsHref} className={`rounded-xl border px-3 py-3 text-center text-sm font-semibold ${view === "action-points" ? "bg-gray-950 text-white" : "bg-white"}`}>Action points ({actionItems.length})</Link>
+          <Link aria-current={view === "milestones" ? "page" : undefined} href={milestonesHref} className={`rounded-xl border px-3 py-3 text-center text-sm font-semibold ${view === "milestones" ? "bg-gray-950 text-white" : "bg-white"}`}>Milestones ({counts.milestones})</Link>
+          <Link aria-current={view === "action-points" ? "page" : undefined} href={actionPointsHref} className={`rounded-xl border px-3 py-3 text-center text-sm font-semibold ${view === "action-points" ? "bg-gray-950 text-white" : "bg-white"}`}>Action points ({counts.actions})</Link>
         </nav>
         {message && <p role="status" className="rounded-xl border bg-white p-4 text-sm text-gray-700">{message}</p>}
         {isWorkspaceReadOnly && <p className="rounded-xl border bg-gray-50 p-4 text-sm text-gray-700">Read-only mentorship record</p>}
@@ -1790,15 +1799,16 @@ export function MentorshipWorkspace({
             </form>
             </section>
           )}
-            <MilestoneList actionItems={actionItems} canManageMilestones={canManageMilestones} isReadOnly={isWorkspaceReadOnly} milestones={milestones} updateMilestoneStatus={updateMilestoneStatus} updatingMilestoneId={updatingMilestoneId} />
+            <MilestoneList linkedCounts={linkedCounts} canManageMilestones={canManageMilestones} isReadOnly={isWorkspaceReadOnly} milestones={milestones} updateMilestoneStatus={updateMilestoneStatus} updatingMilestoneId={updatingMilestoneId} />
+            <WorkboardPagination page={displayPage} total={counts.milestones} onChange={changePage} />
           </>
         ) : (
           <>
             <nav aria-label="Filter action points" className="flex flex-wrap gap-2">
               {([
-                ["all", "All", actionItems.length, actionPointsHref],
-                ["awaiting-review", "Awaiting review", actionItems.filter((item) => item.status === "awaiting_review").length, actionPointsHref + "?filter=awaiting-review"],
-                ["finished", "Finished", actionItems.filter(finished).length, actionPointsHref + "?filter=finished"],
+                ["all", "All", counts.actions, actionPointsHref],
+                ["awaiting-review", "Awaiting review", counts.awaitingReview, actionPointsHref + "?filter=awaiting-review"],
+                ["finished", "Finished", finishedActionCount, actionPointsHref + "?filter=finished"],
               ] as const).map(([filter, label, count, href]) => (
                 <Link key={filter} href={href} aria-current={actionFilter === filter ? "page" : undefined} className={`rounded-full border px-3 py-2 text-xs font-medium ${actionFilter === filter ? "bg-gray-950 text-white" : "bg-white"}`}>{label} ({count})</Link>
               ))}
@@ -1911,7 +1921,7 @@ export function MentorshipWorkspace({
                     No linked milestone
                   </option>
 
-                  {milestones.map((milestone) => (
+                  {milestoneOptions.map((milestone) => (
                     <option
                       key={milestone.id}
                       value={milestone.id}
@@ -1931,7 +1941,7 @@ export function MentorshipWorkspace({
                   max={
                     (() => {
                       const milestoneTarget =
-                        milestones.find(
+                        milestoneOptions.find(
                           (milestone) =>
                             milestone.id ===
                             actionItemMilestoneId
@@ -1990,7 +2000,8 @@ export function MentorshipWorkspace({
 
         </MobileWorkspaceSection>
       )}
-            <ActionItemList actionItems={visibleActionItems} currentUserId={isWorkspaceReadOnly ? null : currentUserId} milestoneById={milestoneById} profileById={profileById} selectedActionItem={selectedActionItem} setSelectedActionItemId={setSelectedActionItemId} updateActionItemWorkflow={updateActionItemWorkflow} updatingActionItemId={updatingActionItemId} />
+            <ActionItemList actionItems={actionItems} currentUserId={isWorkspaceReadOnly ? null : currentUserId} milestoneById={milestoneById} profileById={profileById} selectedActionItem={selectedActionItem} setSelectedActionItemId={setSelectedActionItemId} updateActionItemWorkflow={updateActionItemWorkflow} updatingActionItemId={updatingActionItemId} />
+            <WorkboardPagination page={displayPage} total={actionPageTotal} onChange={changePage} />
           </>
         )}
       </section>
@@ -2337,14 +2348,15 @@ export function MentorshipWorkspace({
               })
             )}
           </div>
+          <WorkboardPagination page={displayPage} total={counts.updates} onChange={changePage} />
         </section>
 
         <div className="order-1 min-w-0 lg:order-2">
           <div className="grid grid-cols-2 gap-3">
-            <WorkSummaryCard label="Milestones" value={milestones.length} href={milestonesHref} />
-            <WorkSummaryCard label="Action points" value={actionItems.length} href={actionPointsHref} />
-            <WorkSummaryCard label="Awaiting review" value={actionItems.filter((item) => item.status === "awaiting_review").length} href={actionPointsHref + "?filter=awaiting-review"} />
-            <WorkSummaryCard label="Finished" value={actionItems.length - unfinishedActionItemCount} href={actionPointsHref + "?filter=finished"} />
+            <WorkSummaryCard label="Milestones" value={counts.milestones} href={milestonesHref} />
+            <WorkSummaryCard label="Action points" value={counts.actions} href={actionPointsHref} />
+            <WorkSummaryCard label="Awaiting review" value={counts.awaitingReview} href={actionPointsHref + "?filter=awaiting-review"} />
+            <WorkSummaryCard label="Finished" value={finishedActionCount} href={actionPointsHref + "?filter=finished"} />
           </div>
         </div>
       </div>
@@ -3544,6 +3556,18 @@ function LifecyclePanel({
   );
 }
 
+function WorkboardPagination({ page, total, onChange }: { page: number; total: number; onChange: (page: number) => void }) {
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  if (pageCount <= 1) return null;
+  return (
+    <nav aria-label="Record pagination" className="mt-4 flex flex-wrap items-center justify-between gap-2">
+      <button type="button" disabled={page <= 1} onClick={() => onChange(page - 1)} className="min-h-10 rounded-xl border bg-white px-3 py-2 text-sm font-medium disabled:opacity-40">Previous</button>
+      <span className="text-xs text-gray-600" aria-live="polite">Page {page} of {pageCount} · {total} records</span>
+      <button type="button" disabled={page >= pageCount} onClick={() => onChange(page + 1)} className="min-h-10 rounded-xl border bg-white px-3 py-2 text-sm font-medium disabled:opacity-40">Next</button>
+    </nav>
+  );
+}
+
 function WorkSummaryCard({
   label,
   value,
@@ -3566,14 +3590,14 @@ function WorkSummaryCard({
 
 
 function MilestoneList({
-  actionItems,
+  linkedCounts,
   canManageMilestones,
   isReadOnly,
   milestones,
   updateMilestoneStatus,
   updatingMilestoneId,
 }: {
-  actionItems: MentorshipActionItem[];
+  linkedCounts: LinkedCounts;
   canManageMilestones: boolean;
   isReadOnly: boolean;
   milestones: MentorshipMilestone[];
@@ -3601,23 +3625,8 @@ function MilestoneList({
           <EmptyState text="No milestones yet." />
         ) : (
           milestones.map((milestone) => {
-            const linkedActionItems =
-              actionItems.filter(
-                (item) =>
-                  item.milestone_id ===
-                  milestone.id
-              );
-
-            const completedActionCount =
-              linkedActionItems.filter(
-                (item) =>
-                  item.status === "completed" ||
-                  item.status === "cancelled"
-              ).length;
-
-            const unfinishedActionCount =
-              linkedActionItems.length -
-              completedActionCount;
+            const { total: linkedTotal, finished: completedActionCount } = linkedCounts[milestone.id] ?? { total: 0, finished: 0 };
+            const unfinishedActionCount = linkedTotal - completedActionCount;
 
             const isUpdating =
               updatingMilestoneId ===
@@ -3631,7 +3640,7 @@ function MilestoneList({
                 (
                   milestone.status ===
                     "planned" &&
-                  linkedActionItems.length > 0
+                  linkedTotal > 0
                 )
               );
 
@@ -3671,13 +3680,13 @@ function MilestoneList({
 
                       <p>
                         Linked action items:{" "}
-                        {linkedActionItems.length}
+                        {linkedTotal}
                       </p>
 
                       <p>
                         Finished action items:{" "}
                         {completedActionCount}/
-                        {linkedActionItems.length}
+                        {linkedTotal}
                       </p>
 
                       {unfinishedActionCount >
@@ -3827,7 +3836,7 @@ function ActionItemList({
   currentUserId: string | null;
   milestoneById: Map<
     string,
-    MentorshipMilestone
+    MilestoneOption
   >;
   profileById: Map<string, Profile>;
   selectedActionItem:

@@ -11,7 +11,7 @@ export default async function ActionPointsPage({ params, searchParams }: ActionP
   const actionFilter = filter === "awaiting-review" || filter === "finished" ? filter : "all";
   return (
     <main className="min-h-screen">
-      <MentorshipWorkspace mentorshipId={mentorshipId} view="action-points" actionFilter={actionFilter} />
+      <MentorshipWorkspace key={`${mentorshipId}:${actionFilter}`} mentorshipId={mentorshipId} view="action-points" actionFilter={actionFilter} />
     </main>
   );
 }
