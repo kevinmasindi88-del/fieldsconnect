@@ -183,10 +183,14 @@ type MentorshipActionItem = {
 
 type MentorshipWorkspaceProps = {
   mentorshipId: string;
+  view?: "overview" | "milestones" | "action-points";
+  actionFilter?: "all" | "awaiting-review" | "finished";
 };
 
 export function MentorshipWorkspace({
   mentorshipId,
+  view = "overview",
+  actionFilter = "all",
 }: MentorshipWorkspaceProps) {
   const [currentUserId, setCurrentUserId] =
     useState<string | null>(null);
@@ -1663,6 +1667,337 @@ export function MentorshipWorkspace({
     );
   }
 
+  const cycleHref = `/mentorships/${mentorshipId}`;
+  const milestonesHref = `${cycleHref}/milestones`;
+  const actionPointsHref = `${cycleHref}/action-points`;
+
+  if (view !== "overview") {
+    const finished = (item: MentorshipActionItem) =>
+      item.status === "completed" || item.status === "cancelled";
+    const visibleActionItems = actionFilter === "awaiting-review"
+      ? actionItems.filter((item) => item.status === "awaiting_review")
+      : actionFilter === "finished"
+        ? actionItems.filter(finished)
+        : actionItems;
+    const milestoneById = new Map(milestones.map((milestone) => [milestone.id, milestone]));
+    return (
+      <section className="mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-4 overflow-x-hidden px-4 py-6 sm:px-6 sm:py-8">
+        <Link className="w-fit text-sm font-medium text-blue-700 underline" href={cycleHref}>
+          Back to mentorship cycle
+        </Link>
+        <header className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="break-words text-sm font-medium text-blue-700">{mentorship.mentorship_field}</p>
+            <h1 className="mt-1 text-2xl font-semibold">{view === "milestones" ? "Milestones" : "Action points"}</h1>
+          </div>
+          <span className="w-fit rounded-full border px-3 py-1 text-sm font-medium capitalize">{formatStatus(mentorship.status)}</span>
+        </header>
+        <nav aria-label="Mentorship workboard" className="grid grid-cols-2 gap-2">
+          <Link aria-current={view === "milestones" ? "page" : undefined} href={milestonesHref} className={`rounded-xl border px-3 py-3 text-center text-sm font-semibold ${view === "milestones" ? "bg-gray-950 text-white" : "bg-white"}`}>Milestones ({milestones.length})</Link>
+          <Link aria-current={view === "action-points" ? "page" : undefined} href={actionPointsHref} className={`rounded-xl border px-3 py-3 text-center text-sm font-semibold ${view === "action-points" ? "bg-gray-950 text-white" : "bg-white"}`}>Action points ({actionItems.length})</Link>
+        </nav>
+        {message && <p role="status" className="rounded-xl border bg-white p-4 text-sm text-gray-700">{message}</p>}
+        {isWorkspaceReadOnly && <p className="rounded-xl border bg-gray-50 p-4 text-sm text-gray-700">Read-only mentorship record</p>}
+        {view === "milestones" ? (
+          <>
+          {canManageMilestones && (
+            <section className="min-w-0 max-w-full overflow-hidden rounded-2xl border bg-white p-4 sm:p-5">
+            <h2 className="text-xl font-semibold">
+              Add milestone
+            </h2>
+
+            <p className="mt-1 text-sm text-gray-600">
+              Define a shared outcome or progress marker
+              for the mentorship.
+            </p>
+
+            <form
+              className="mt-5 grid gap-4"
+              onSubmit={submitMilestone}
+            >
+              <label className="grid gap-2 text-sm font-medium">
+                Title
+
+                <input
+                  className="min-w-0 w-full rounded-xl border px-4 py-3 font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                  disabled={isSubmittingMilestone}
+                  maxLength={160}
+                  minLength={2}
+                  onChange={(event) =>
+                    setMilestoneTitle(
+                      event.target.value
+                    )
+                  }
+                  placeholder="Complete first mentoring review"
+                  required
+                  value={milestoneTitle}
+                />
+              </label>
+
+              <label className="grid gap-2 text-sm font-medium">
+                Description
+
+                <textarea
+                  className="min-h-24 min-w-0 w-full resize-y rounded-xl border px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                  disabled={isSubmittingMilestone}
+                  maxLength={3000}
+                  onChange={(event) =>
+                    setMilestoneDescription(
+                      event.target.value
+                    )
+                  }
+                  placeholder="Optional details about the expected outcome."
+                  value={milestoneDescription}
+                />
+              </label>
+
+              <label className="grid gap-2 text-sm font-medium">
+                Target date
+
+                <input
+                  className="min-w-0 w-full rounded-xl border px-4 py-3 font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                  disabled={isSubmittingMilestone}
+                  max={
+                    mentorship.expected_end_date ??
+                    undefined
+                  }
+                  min={
+                    mentorship.start_date ??
+                    undefined
+                  }
+                  onChange={(event) =>
+                    setMilestoneTargetDate(
+                      event.target.value
+                    )
+                  }
+                  type="date"
+                  value={milestoneTargetDate}
+                />
+              </label>
+
+              <button
+                className="min-h-11 w-fit rounded-xl bg-gray-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={
+                  isSubmittingMilestone ||
+                  milestoneTitle.trim().length < 2
+                }
+                type="submit"
+              >
+                {isSubmittingMilestone
+                  ? "Adding milestone..."
+                  : "Add milestone"}
+              </button>
+            </form>
+            </section>
+          )}
+            <MilestoneList actionItems={actionItems} canManageMilestones={canManageMilestones} isReadOnly={isWorkspaceReadOnly} milestones={milestones} updateMilestoneStatus={updateMilestoneStatus} updatingMilestoneId={updatingMilestoneId} />
+          </>
+        ) : (
+          <>
+            <nav aria-label="Filter action points" className="flex flex-wrap gap-2">
+              {([
+                ["all", "All", actionItems.length, actionPointsHref],
+                ["awaiting-review", "Awaiting review", actionItems.filter((item) => item.status === "awaiting_review").length, actionPointsHref + "?filter=awaiting-review"],
+                ["finished", "Finished", actionItems.filter(finished).length, actionPointsHref + "?filter=finished"],
+              ] as const).map(([filter, label, count, href]) => (
+                <Link key={filter} href={href} aria-current={actionFilter === filter ? "page" : undefined} className={`rounded-full border px-3 py-2 text-xs font-medium ${actionFilter === filter ? "bg-gray-950 text-white" : "bg-white"}`}>{label} ({count})</Link>
+              ))}
+            </nav>
+      {!isWorkspaceReadOnly && (
+        <MobileWorkspaceSection
+          isOpen={isAddActionItemOpen}
+          onToggle={() =>
+            setIsAddActionItemOpen(
+              (current) => !current
+            )
+          }
+          summary="Assign a task to either participant"
+          title="Add action point"
+          contentClassName="max-h-[68vh] overflow-y-auto pr-2 sm:max-h-none sm:overflow-visible sm:pr-0"
+        >
+            <p className="mt-1 text-sm text-gray-600">
+              Assign a clear task to either participant.
+            </p>
+
+            <form
+              className="mt-5 grid gap-4"
+              onSubmit={submitActionItem}
+            >
+              <label className="grid gap-2 text-sm font-medium">
+                Title
+
+                <input
+                  className="min-w-0 w-full rounded-xl border px-4 py-3 font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                  disabled={isSubmittingActionItem}
+                  maxLength={200}
+                  minLength={2}
+                  onChange={(event) =>
+                    setActionItemTitle(
+                      event.target.value
+                    )
+                  }
+                  placeholder="Review the agreed learning material"
+                  required
+                  value={actionItemTitle}
+                />
+              </label>
+
+              <label className="grid gap-2 text-sm font-medium">
+                Description
+
+                <textarea
+                  className="min-h-24 min-w-0 w-full resize-y rounded-xl border px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                  disabled={isSubmittingActionItem}
+                  maxLength={3000}
+                  onChange={(event) =>
+                    setActionItemDescription(
+                      event.target.value
+                    )
+                  }
+                  placeholder="Optional instructions or context."
+                  value={actionItemDescription}
+                />
+              </label>
+
+              <label className="grid gap-2 text-sm font-medium">
+                Assign to
+
+                <select
+                  className="min-w-0 w-full rounded-xl border px-4 py-3 font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                  disabled={isSubmittingActionItem}
+                  onChange={(event) =>
+                    setActionItemAssignee(
+                      event.target.value
+                    )
+                  }
+                  required
+                  value={actionItemAssignee}
+                >
+                  <option value="">
+                    Select participant
+                  </option>
+
+                  {participantProfiles.map(
+                    (profile) => (
+                      <option
+                        key={profile.id}
+                        value={profile.id}
+                      >
+                        {profile.display_name}
+                        {profile.id ===
+                        mentorship.mentor_id
+                          ? " — Mentor"
+                          : " — Mentee"}
+                      </option>
+                    )
+                  )}
+                </select>
+              </label>
+
+              <label className="grid gap-2 text-sm font-medium">
+                Linked milestone
+
+                <select
+                  className="min-w-0 w-full rounded-xl border px-4 py-3 font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                  disabled={isSubmittingActionItem}
+                  onChange={(event) =>
+                    setActionItemMilestoneId(
+                      event.target.value
+                    )
+                  }
+                  value={actionItemMilestoneId}
+                >
+                  <option value="">
+                    No linked milestone
+                  </option>
+
+                  {milestones.map((milestone) => (
+                    <option
+                      key={milestone.id}
+                      value={milestone.id}
+                    >
+                      {milestone.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="grid gap-2 text-sm font-medium">
+                Due date
+
+                <input
+                  className="min-w-0 w-full rounded-xl border px-4 py-3 font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                  disabled={isSubmittingActionItem}
+                  max={
+                    (() => {
+                      const milestoneTarget =
+                        milestones.find(
+                          (milestone) =>
+                            milestone.id ===
+                            actionItemMilestoneId
+                        )?.target_date;
+
+                      const mentorshipEnd =
+                        mentorship.expected_end_date;
+
+                      if (
+                        milestoneTarget &&
+                        mentorshipEnd
+                      ) {
+                        return milestoneTarget <
+                          mentorshipEnd
+                          ? milestoneTarget
+                          : mentorshipEnd;
+                      }
+
+                      return (
+                        milestoneTarget ??
+                        mentorshipEnd ??
+                        undefined
+                      );
+                    })()
+                  }
+                  min={
+                    mentorship.start_date ??
+                    undefined
+                  }
+                  onChange={(event) =>
+                    setActionItemDueDate(
+                      event.target.value
+                    )
+                  }
+                  required
+                  type="date"
+                  value={actionItemDueDate}
+                />
+              </label>
+
+              <button
+                className="min-h-11 w-fit rounded-xl bg-gray-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={
+                  isSubmittingActionItem ||
+                  actionItemTitle.trim().length < 2 ||
+                  !actionItemAssignee ||
+                  !actionItemDueDate
+                }
+                type="submit"
+              >
+                {isSubmittingActionItem
+                  ? "Adding action point..."
+                  : "Add action point"}
+              </button>
+            </form>
+
+        </MobileWorkspaceSection>
+      )}
+            <ActionItemList actionItems={visibleActionItems} currentUserId={isWorkspaceReadOnly ? null : currentUserId} milestoneById={milestoneById} profileById={profileById} selectedActionItem={selectedActionItem} setSelectedActionItemId={setSelectedActionItemId} updateActionItemWorkflow={updateActionItemWorkflow} updatingActionItemId={updatingActionItemId} />
+          </>
+        )}
+      </section>
+    );
+  }
+
+
   return (
     <section className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-6 overflow-x-hidden px-4 py-6 sm:gap-8 sm:px-6 sm:py-8">
       <div>
@@ -2004,321 +2339,16 @@ export function MentorshipWorkspace({
           </div>
         </section>
 
-        <div className="order-1 min-w-0 space-y-6 lg:order-2">
-          {canManageMilestones && (
-            <section className="min-w-0 max-w-full overflow-hidden rounded-2xl border bg-white p-4 sm:p-5">
-            <h2 className="text-xl font-semibold">
-              Add milestone
-            </h2>
-
-            <p className="mt-1 text-sm text-gray-600">
-              Define a shared outcome or progress marker
-              for the mentorship.
-            </p>
-
-            <form
-              className="mt-5 grid gap-4"
-              onSubmit={submitMilestone}
-            >
-              <label className="grid gap-2 text-sm font-medium">
-                Title
-
-                <input
-                  className="min-w-0 w-full rounded-xl border px-4 py-3 font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
-                  disabled={isSubmittingMilestone}
-                  maxLength={160}
-                  minLength={2}
-                  onChange={(event) =>
-                    setMilestoneTitle(
-                      event.target.value
-                    )
-                  }
-                  placeholder="Complete first mentoring review"
-                  required
-                  value={milestoneTitle}
-                />
-              </label>
-
-              <label className="grid gap-2 text-sm font-medium">
-                Description
-
-                <textarea
-                  className="min-h-24 min-w-0 w-full resize-y rounded-xl border px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
-                  disabled={isSubmittingMilestone}
-                  maxLength={3000}
-                  onChange={(event) =>
-                    setMilestoneDescription(
-                      event.target.value
-                    )
-                  }
-                  placeholder="Optional details about the expected outcome."
-                  value={milestoneDescription}
-                />
-              </label>
-
-              <label className="grid gap-2 text-sm font-medium">
-                Target date
-
-                <input
-                  className="min-w-0 w-full rounded-xl border px-4 py-3 font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
-                  disabled={isSubmittingMilestone}
-                  max={
-                    mentorship.expected_end_date ??
-                    undefined
-                  }
-                  min={
-                    mentorship.start_date ??
-                    undefined
-                  }
-                  onChange={(event) =>
-                    setMilestoneTargetDate(
-                      event.target.value
-                    )
-                  }
-                  type="date"
-                  value={milestoneTargetDate}
-                />
-              </label>
-
-              <button
-                className="min-h-11 w-fit rounded-xl bg-gray-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
-                disabled={
-                  isSubmittingMilestone ||
-                  milestoneTitle.trim().length < 2
-                }
-                type="submit"
-              >
-                {isSubmittingMilestone
-                  ? "Adding milestone..."
-                  : "Add milestone"}
-              </button>
-            </form>
-            </section>
-          )}
-
-
-          <MentorshipWorkboard
-            actionItems={actionItems}
-            canManageMilestones={
-              canManageMilestones
-            }
-            currentUserId={
-              isWorkspaceReadOnly
-                ? null
-                : currentUserId
-            }
-            isReadOnly={isWorkspaceReadOnly}
-            milestones={milestones}
-            profileById={profileById}
-            selectedActionItem={
-              selectedActionItem
-            }
-            setSelectedActionItemId={
-              setSelectedActionItemId
-            }
-            updateActionItemWorkflow={
-              updateActionItemWorkflow
-            }
-            updateMilestoneStatus={
-              updateMilestoneStatus
-            }
-            updatingActionItemId={
-              updatingActionItemId
-            }
-            updatingMilestoneId={
-              updatingMilestoneId
-            }
-          />
+        <div className="order-1 min-w-0 lg:order-2">
+          <div className="grid grid-cols-2 gap-3">
+            <WorkSummaryCard label="Milestones" value={milestones.length} href={milestonesHref} />
+            <WorkSummaryCard label="Action points" value={actionItems.length} href={actionPointsHref} />
+            <WorkSummaryCard label="Awaiting review" value={actionItems.filter((item) => item.status === "awaiting_review").length} href={actionPointsHref + "?filter=awaiting-review"} />
+            <WorkSummaryCard label="Finished" value={actionItems.length - unfinishedActionItemCount} href={actionPointsHref + "?filter=finished"} />
+          </div>
         </div>
       </div>
       </MobileWorkspaceSection>
-      {!isWorkspaceReadOnly && (
-        <MobileWorkspaceSection
-          isOpen={isAddActionItemOpen}
-          onToggle={() =>
-            setIsAddActionItemOpen(
-              (current) => !current
-            )
-          }
-          summary="Assign a task to either participant"
-          title="Add action item"
-          contentClassName="max-h-[68vh] overflow-y-auto pr-2 sm:max-h-none sm:overflow-visible sm:pr-0"
-        >
-            <p className="mt-1 text-sm text-gray-600">
-              Assign a clear task to either participant.
-            </p>
-
-            <form
-              className="mt-5 grid gap-4"
-              onSubmit={submitActionItem}
-            >
-              <label className="grid gap-2 text-sm font-medium">
-                Title
-
-                <input
-                  className="min-w-0 w-full rounded-xl border px-4 py-3 font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
-                  disabled={isSubmittingActionItem}
-                  maxLength={200}
-                  minLength={2}
-                  onChange={(event) =>
-                    setActionItemTitle(
-                      event.target.value
-                    )
-                  }
-                  placeholder="Review the agreed learning material"
-                  required
-                  value={actionItemTitle}
-                />
-              </label>
-
-              <label className="grid gap-2 text-sm font-medium">
-                Description
-
-                <textarea
-                  className="min-h-24 min-w-0 w-full resize-y rounded-xl border px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
-                  disabled={isSubmittingActionItem}
-                  maxLength={3000}
-                  onChange={(event) =>
-                    setActionItemDescription(
-                      event.target.value
-                    )
-                  }
-                  placeholder="Optional instructions or context."
-                  value={actionItemDescription}
-                />
-              </label>
-
-              <label className="grid gap-2 text-sm font-medium">
-                Assign to
-
-                <select
-                  className="min-w-0 w-full rounded-xl border px-4 py-3 font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
-                  disabled={isSubmittingActionItem}
-                  onChange={(event) =>
-                    setActionItemAssignee(
-                      event.target.value
-                    )
-                  }
-                  required
-                  value={actionItemAssignee}
-                >
-                  <option value="">
-                    Select participant
-                  </option>
-
-                  {participantProfiles.map(
-                    (profile) => (
-                      <option
-                        key={profile.id}
-                        value={profile.id}
-                      >
-                        {profile.display_name}
-                        {profile.id ===
-                        mentorship.mentor_id
-                          ? " — Mentor"
-                          : " — Mentee"}
-                      </option>
-                    )
-                  )}
-                </select>
-              </label>
-
-              <label className="grid gap-2 text-sm font-medium">
-                Linked milestone
-
-                <select
-                  className="min-w-0 w-full rounded-xl border px-4 py-3 font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
-                  disabled={isSubmittingActionItem}
-                  onChange={(event) =>
-                    setActionItemMilestoneId(
-                      event.target.value
-                    )
-                  }
-                  value={actionItemMilestoneId}
-                >
-                  <option value="">
-                    No linked milestone
-                  </option>
-
-                  {milestones.map((milestone) => (
-                    <option
-                      key={milestone.id}
-                      value={milestone.id}
-                    >
-                      {milestone.title}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="grid gap-2 text-sm font-medium">
-                Due date
-
-                <input
-                  className="min-w-0 w-full rounded-xl border px-4 py-3 font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
-                  disabled={isSubmittingActionItem}
-                  max={
-                    (() => {
-                      const milestoneTarget =
-                        milestones.find(
-                          (milestone) =>
-                            milestone.id ===
-                            actionItemMilestoneId
-                        )?.target_date;
-
-                      const mentorshipEnd =
-                        mentorship.expected_end_date;
-
-                      if (
-                        milestoneTarget &&
-                        mentorshipEnd
-                      ) {
-                        return milestoneTarget <
-                          mentorshipEnd
-                          ? milestoneTarget
-                          : mentorshipEnd;
-                      }
-
-                      return (
-                        milestoneTarget ??
-                        mentorshipEnd ??
-                        undefined
-                      );
-                    })()
-                  }
-                  min={
-                    mentorship.start_date ??
-                    undefined
-                  }
-                  onChange={(event) =>
-                    setActionItemDueDate(
-                      event.target.value
-                    )
-                  }
-                  required
-                  type="date"
-                  value={actionItemDueDate}
-                />
-              </label>
-
-              <button
-                className="min-h-11 w-fit rounded-xl bg-gray-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
-                disabled={
-                  isSubmittingActionItem ||
-                  actionItemTitle.trim().length < 2 ||
-                  !actionItemAssignee ||
-                  !actionItemDueDate
-                }
-                type="submit"
-              >
-                {isSubmittingActionItem
-                  ? "Adding action item..."
-                  : "Add action item"}
-              </button>
-            </form>
-
-        </MobileWorkspaceSection>
-      )}
 
       <MobileWorkspaceSection
         isOpen={isCycleOpen}
@@ -3514,300 +3544,26 @@ function LifecyclePanel({
   );
 }
 
-function MentorshipWorkboard({
-  actionItems,
-  canManageMilestones,
-  currentUserId,
-  isReadOnly,
-  milestones,
-  profileById,
-  selectedActionItem,
-  setSelectedActionItemId,
-  updateActionItemWorkflow,
-  updateMilestoneStatus,
-  updatingActionItemId,
-  updatingMilestoneId,
-}: {
-  actionItems: MentorshipActionItem[];
-  canManageMilestones: boolean;
-  currentUserId: string | null;
-  isReadOnly: boolean;
-  milestones: MentorshipMilestone[];
-  profileById: Map<string, Profile>;
-  selectedActionItem:
-    | MentorshipActionItem
-    | null;
-  setSelectedActionItemId: (
-    actionItemId: string | null
-  ) => void;
-  updateActionItemWorkflow: (
-    item: MentorshipActionItem,
-    changes: Partial<{
-      status: MentorshipActionItem["status"];
-      completion_summary: string | null;
-      completion_rating: number | null;
-      completion_review: string | null;
-    }>,
-    successMessage: string
-  ) => Promise<void>;
-  updateMilestoneStatus: (
-    milestone: MentorshipMilestone,
-    nextStatus: MentorshipMilestone["status"]
-  ) => Promise<void>;
-  updatingActionItemId: string | null;
-  updatingMilestoneId: string | null;
-}) {
-  const milestoneById = new Map(
-    milestones.map((milestone) => [
-      milestone.id,
-      milestone,
-    ])
-  );
-
-  const unlinkedActionItems =
-    actionItems.filter(
-      (item) => !item.milestone_id
-    );
-
-  const finishedActionItemCount =
-    actionItems.filter(
-      (item) =>
-        item.status === "completed" ||
-        item.status === "cancelled"
-    ).length;
-
-  const remainingActionItemCount =
-    actionItems.length -
-    finishedActionItemCount;
-
-  const awaitingReviewCount =
-    actionItems.filter(
-      (item) =>
-        item.status === "awaiting_review"
-    ).length;
-
-  return (
-    <section className="min-w-0 max-w-full overflow-hidden rounded-2xl border bg-white p-4 sm:p-5">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-        <div>
-          <h2 className="text-xl font-semibold">
-            Mentorship workboard
-          </h2>
-
-          <p className="mt-1 text-sm text-gray-600">
-            Milestones and their linked action items.
-          </p>
-        </div>
-
-        <span className="w-fit rounded-full border px-3 py-1 text-xs font-medium text-gray-600">
-          {remainingActionItemCount} remaining
-        </span>
-      </div>
-
-      <div className="mt-5 grid grid-cols-2 gap-3">
-        <WorkSummaryCard
-          label="Milestones"
-          value={milestones.length}
-        />
-
-        <WorkSummaryCard
-          label="Action items"
-          value={actionItems.length}
-        />
-
-        <WorkSummaryCard
-          label="Awaiting review"
-          value={awaitingReviewCount}
-        />
-
-        <WorkSummaryCard
-          label="Finished"
-          value={finishedActionItemCount}
-        />
-      </div>
-
-      {!canManageMilestones &&
-        !isReadOnly && (
-          <p className="mt-4 text-sm text-gray-600">
-            Milestones are created and managed by the mentor.
-          </p>
-        )}
-
-      <div className="mt-5 space-y-4">
-        {milestones.length === 0 ? (
-          <EmptyState text="No milestones yet." />
-        ) : (
-          milestones.map((milestone) => {
-            const linkedActionItems =
-              actionItems.filter(
-                (item) =>
-                  item.milestone_id ===
-                  milestone.id
-              );
-
-            const finishedLinkedCount =
-              linkedActionItems.filter(
-                (item) =>
-                  item.status === "completed" ||
-                  item.status === "cancelled"
-              ).length;
-
-            const remainingLinkedCount =
-              linkedActionItems.length -
-              finishedLinkedCount;
-
-            return (
-              <details
-                className="group min-w-0 max-w-full overflow-hidden rounded-2xl border bg-gray-50 p-3"
-
-                key={milestone.id}
-              >
-                <summary className="flex cursor-pointer list-none items-start justify-between gap-4 rounded-xl p-2">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span
-                        aria-hidden="true"
-                        className="text-sm text-gray-500 transition group-open:rotate-90"
-                      >
-                        ▶
-                      </span>
-
-                      <h3 className="truncate font-semibold">
-                        {milestone.title}
-                      </h3>
-                    </div>
-
-                    <p className="mt-1 pl-6 text-xs text-gray-500">
-                      {finishedLinkedCount}/
-                      {linkedActionItems.length} linked action items finished
-                    </p>
-                  </div>
-
-                  <span className="h-fit shrink-0 rounded-full border bg-white px-2 py-1 text-xs capitalize">
-                    {formatStatus(
-                      milestone.status
-                    )}
-                  </span>
-                </summary>
-
-                <div className="mt-3 space-y-4 border-t pt-4">
-                  <MilestoneList
-                    actionItems={
-                      linkedActionItems
-                    }
-                    canManageMilestones={
-                      canManageMilestones
-                    }
-                    isReadOnly={isReadOnly}
-                    milestones={[milestone]}
-                    updateMilestoneStatus={
-                      updateMilestoneStatus
-                    }
-                    updatingMilestoneId={
-                      updatingMilestoneId
-                    }
-                  />
-
-                  <ActionItemList
-                    actionItems={
-                      linkedActionItems
-                    }
-                    currentUserId={
-                      currentUserId
-                    }
-                    milestoneById={
-                      milestoneById
-                    }
-                    profileById={profileById}
-                    selectedActionItem={
-                      selectedActionItem
-                    }
-                    setSelectedActionItemId={
-                      setSelectedActionItemId
-                    }
-                    updateActionItemWorkflow={
-                      updateActionItemWorkflow
-                    }
-                    updatingActionItemId={
-                      updatingActionItemId
-                    }
-                  />
-                </div>
-              </details>
-            );
-          })
-        )}
-
-        <details
-          className="group min-w-0 max-w-full overflow-hidden rounded-2xl border bg-gray-50 p-3"
-
-        >
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl p-2">
-            <div className="flex items-center gap-2">
-              <span
-                aria-hidden="true"
-                className="text-sm text-gray-500 transition group-open:rotate-90"
-              >
-                ▶
-              </span>
-
-              <h3 className="break-words font-semibold">
-                Unlinked action items
-              </h3>
-            </div>
-
-            <span className="rounded-full border bg-white px-2 py-1 text-xs">
-              {unlinkedActionItems.length}
-            </span>
-          </summary>
-
-          <div className="mt-3 border-t pt-4">
-            <ActionItemList
-              actionItems={
-                unlinkedActionItems
-              }
-              currentUserId={currentUserId}
-              milestoneById={milestoneById}
-              profileById={profileById}
-              selectedActionItem={
-                selectedActionItem
-              }
-              setSelectedActionItemId={
-                setSelectedActionItemId
-              }
-              updateActionItemWorkflow={
-                updateActionItemWorkflow
-              }
-              updatingActionItemId={
-                updatingActionItemId
-              }
-            />
-          </div>
-        </details>
-      </div>
-    </section>
-  );
-}
-
 function WorkSummaryCard({
   label,
   value,
+  href,
 }: {
   label: string;
   value: number;
+  href: string;
 }) {
   return (
-    <div className="rounded-xl border bg-gray-50 p-3">
-      <p className="flex min-h-8 items-center text-[13px] font-medium uppercase leading-4 text-gray-500">
-        {label}
-      </p>
-
-      <p className="mt-1 text-2xl font-semibold">
-        {value}
-      </p>
-    </div>
+    <Link href={href} className="block min-w-0 rounded-xl border bg-gray-50 p-3 transition hover:border-blue-500 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600">
+      <p className="flex min-h-8 items-center text-[13px] font-medium uppercase leading-4 text-gray-500">{label}</p>
+      <div className="mt-1 flex items-center justify-between gap-2">
+        <p className="text-2xl font-semibold">{value}</p>
+        <span aria-hidden="true" className="text-gray-500">›</span>
+      </div>
+    </Link>
   );
 }
+
 
 function MilestoneList({
   actionItems,
@@ -4204,7 +3960,7 @@ function ActionItemList({
   return (
     <section className="min-w-0 max-w-full overflow-hidden rounded-2xl border bg-white p-4 sm:p-5">
       <h2 className="text-xl font-semibold">
-        Action items
+        Action points
       </h2>
 
       <div className="mt-4 space-y-3">
