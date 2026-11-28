@@ -39,12 +39,6 @@ export function SkillsWorkflow() {
   const [rating, setRating] = useState("3");
   const [isPublished, setIsPublished] = useState(true);
 
-  const [editingSkillId, setEditingSkillId] = useState<string | null>(null);
-  const [editName, setEditName] = useState("");
-  const [editDescription, setEditDescription] = useState("");
-  const [editRating, setEditRating] = useState("3");
-  const [editPublished, setEditPublished] = useState(true);
-
   const [deleteConfirmSkillId, setDeleteConfirmSkillId] =
     useState<string | null>(null);
 
@@ -206,77 +200,6 @@ export function SkillsWorkflow() {
     }
   }
 
-  function beginEdit(skill: Skill) {
-    setDeleteConfirmSkillId(null);
-    setEditingSkillId(skill.id);
-    setEditName(skill.name);
-    setEditDescription(skill.description ?? "");
-    setEditRating(String(skill.rating ?? 3));
-    setEditPublished(skill.is_published);
-    setMessage(null);
-  }
-
-  function cancelEdit() {
-    setEditingSkillId(null);
-    setEditName("");
-    setEditDescription("");
-    setEditRating("3");
-    setEditPublished(true);
-  }
-
-  async function saveEdit(
-    event: React.FormEvent<HTMLFormElement>,
-    skill: Skill
-  ) {
-    event.preventDefault();
-
-    if (
-      !currentUserId ||
-      !editName.trim() ||
-      !isSupabaseConfigured()
-    ) {
-      return;
-    }
-
-    setIsWorking(true);
-    setMessage(null);
-
-    try {
-      const supabase = getSupabaseBrowserClient();
-
-      const { error } = await supabase.rpc("update_own_skill", {
-        skill_id: skill.id,
-        skill_name: editName.trim(),
-        skill_description: editDescription.trim() || null,
-        skill_rating: Number(editRating),
-        publish_skill: editPublished,
-      });
-
-      if (error) throw error;
-
-      const becamePublished =
-        !skill.is_published && editPublished;
-
-      const stayedPublished =
-        skill.is_published && editPublished;
-
-      setMessage(
-        becamePublished
-          ? "Skill updated and published."
-          : stayedPublished
-            ? "Published skill updated."
-            : "Skill updated."
-      );
-
-      cancelEdit();
-      await loadData({ background: true });
-    } catch (error) {
-      setMessage(getActionErrorMessage(error, "update skill"));
-    } finally {
-      setIsWorking(false);
-    }
-  }
-
   async function togglePublished(skill: Skill) {
     if (!isSupabaseConfigured()) return;
 
@@ -328,10 +251,6 @@ export function SkillsWorkflow() {
       );
 
       if (error) throw error;
-
-      if (editingSkillId === skill.id) {
-        cancelEdit();
-      }
 
       setDeleteConfirmSkillId(null);
       setMessage("Skill deleted.");
@@ -388,73 +307,21 @@ export function SkillsWorkflow() {
             {ownSkills.length === 0 ? (
               <EmptyState text="You have not added skills yet." />
             ) : (
-              ownSkills.map((skill) =>
-                editingSkillId === skill.id ? (
-                  <form
-                    key={skill.id}
-                    onSubmit={(event) =>
-                      saveEdit(event, skill)
-                    }
-                    className="flex flex-col gap-4 rounded-xl border p-4"
-                  >
-                    <div>
-                      <h3 className="text-base font-semibold">
-                        Edit skill
-                      </h3>
-                      <span className="mt-2 inline-flex rounded-full border px-2 py-1 text-xs">
-                        {skill.is_published
-                          ? "Currently published"
-                          : "Currently unpublished"}
-                      </span>
-                    </div>
-
-                    <SkillFields
-                      name={editName}
-                      description={editDescription}
-                      rating={editRating}
-                      isPublished={editPublished}
-                      onNameChange={setEditName}
-                      onDescriptionChange={setEditDescription}
-                      onRatingChange={setEditRating}
-                      onPublishedChange={setEditPublished}
-                    />
-
-                    <div className="flex flex-col gap-2 sm:flex-row">
-                      <button
-                        className="w-full rounded-lg bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50 sm:w-fit"
-                        disabled={!editName.trim() || isWorking}
-                        type="submit"
-                      >
-                        Save changes
-                      </button>
-
-                      <button
-                        className="w-full rounded-lg border px-4 py-2 text-sm font-medium disabled:opacity-50 sm:w-fit"
-                        disabled={isWorking}
-                        onClick={cancelEdit}
-                        type="button"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  </form>
-                ) : (
+              ownSkills.map((skill) => (
                   <SkillCard
                     key={skill.id}
                     skill={skill}
                     profile={profileById.get(skill.profile_id)}
                   >
                     <div className="flex flex-wrap gap-2">
-                      <button
+                      <Link
                         aria-label={`Edit skill: ${skill.name}`}
                         title="Edit skill"
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-gray-700 transition hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-50"
-                        disabled={isWorking}
-                        onClick={() => beginEdit(skill)}
-                        type="button"
+                        href={`/skills/${skill.id}?edit=1`}
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-gray-700 transition hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                       >
                         <PencilIcon className="h-5 w-5" />
-                      </button>
+                      </Link>
 
                       <button
                         aria-label={`${skill.is_published ? "Unpublish" : "Publish"} skill: ${skill.name}`}
@@ -522,8 +389,7 @@ export function SkillsWorkflow() {
                       </div>
                     )}
                   </SkillCard>
-                )
-              )
+              ))
             )}
           </SkillSection>
 
@@ -686,7 +552,7 @@ function SkillCard({
         )}
       </div>
 
-      <Link href={`/skills/${skill.id}`} className="w-fit shrink-0 self-start text-xs font-semibold text-gray-700 underline-offset-4 hover:underline sm:text-sm">{compactPublished ? "View more" : "Manage portfolio"}</Link>
+      {compactPublished && <Link href={`/skills/${skill.id}`} className="w-fit shrink-0 self-start text-xs font-semibold text-gray-700 underline-offset-4 hover:underline sm:text-sm">View more</Link>}
 
       {children && (
         <div className="shrink-0">{children}</div>

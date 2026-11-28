@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PencilIcon } from "@/components/timeline/ActionIcons";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/browser";
 
@@ -17,7 +18,7 @@ const errorText = (error: unknown) => error && typeof error === "object" && "mes
 const inputClass = "min-w-0 w-full rounded-xl border px-3 py-2 text-sm";
 const buttonClass = "min-h-10 rounded-xl border px-3 py-2 text-sm font-semibold disabled:opacity-50";
 
-export function SkillPortfolio({skillId,fromProfile}: {skillId: string; fromProfile: boolean}) {
+export function SkillPortfolio({skillId,fromProfile,startEditing=false}: {skillId: string; fromProfile: boolean; startEditing?: boolean}) {
   const [skill,setSkill] = useState<Skill|null>(null);
   const [ownerName,setOwnerName] = useState("");
   const [isOwner,setIsOwner] = useState(false);
@@ -31,6 +32,7 @@ export function SkillPortfolio({skillId,fromProfile}: {skillId: string; fromProf
   const [galleryLoading,setGalleryLoading] = useState(false);
   const [busy,setBusy] = useState(false);
   const [editing,setEditing] = useState(false);
+  const [skillDraft,setSkillDraft] = useState({name:"",description:"",rating:"3",published:false});
   const [message,setMessage] = useState<string|null>(null);
   const [galleryMessage,setGalleryMessage] = useState<string|null>(null);
   const [replacement,setReplacement] = useState<string|null>(null);
@@ -64,11 +66,13 @@ export function SkillPortfolio({skillId,fromProfile}: {skillId: string; fromProf
         const values = settings.data ? settings.data as Portfolio : DEFAULT;
         setSkill(selected); setOwnerName(profile.data?.display_name ?? "Member"); setIsOwner(auth.user.id === selected.profile_id);
         setPortfolio(values); setDraft(values); setViewCount(Number(count));
+        setSkillDraft({name:selected.name,description:selected.description??"",rating:String(selected.rating??3),published:selected.is_published});
+        setEditing(startEditing && auth.user.id === selected.profile_id);
       } catch (error) { if (!cancelled) setMessage(errorText(error)); }
       finally { if (!cancelled) setLoading(false); }
     }
     void load(); return () => { cancelled = true; };
-  },[skillId]);
+  },[skillId,startEditing]);
 
   const folder = skill ? skill.profile_id + "/" + skill.id : "";
   const loadGallery = useCallback(async () => {
@@ -101,6 +105,7 @@ export function SkillPortfolio({skillId,fromProfile}: {skillId: string; fromProf
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (!skill || !isOwner) return;
+    if (!skillDraft.name.trim()) { setMessage("Enter a skill name."); return; }
     const serviceMode = draft.offers_service ? draft.service_pricing : "quote";
     const productMode = draft.offers_product ? draft.product_pricing : "quote";
     const servicePrice = serviceMode === "quote" ? null : draft.service_price;
@@ -111,7 +116,16 @@ export function SkillPortfolio({skillId,fromProfile}: {skillId: string; fromProf
       const values: Portfolio = {...draft, detailed_description: draft.detailed_description?.trim() || null, service_pricing:serviceMode,service_price:servicePrice,product_pricing:productMode,product_price:productPrice};
       const {error} = await getSupabaseBrowserClient().from("skill_portfolios").upsert({skill_id:skill.id,...values,updated_at:new Date().toISOString()},{onConflict:"skill_id"});
       if (error) throw error;
-      setPortfolio(values); setDraft(values); setEditing(false); setMessage("Portfolio updated.");
+      setPortfolio(values); setDraft(values);
+      const changed = skillDraft.name.trim() !== skill.name || (skillDraft.description.trim() || null) !== skill.description || Number(skillDraft.rating) !== (skill.rating ?? 3) || skillDraft.published !== skill.is_published;
+      if (changed) {
+        const result = await getSupabaseBrowserClient().rpc("update_own_skill", {
+          skill_id:skill.id,skill_name:skillDraft.name.trim(),skill_description:skillDraft.description.trim()||null,skill_rating:Number(skillDraft.rating),publish_skill:skillDraft.published
+        });
+        if (result.error) { setMessage("Portfolio details saved, but the skill details could not be updated: "+errorText(result.error)); return; }
+        setSkill({...skill,name:skillDraft.name.trim(),description:skillDraft.description.trim()||null,rating:Number(skillDraft.rating),is_published:skillDraft.published});
+      }
+      setEditing(false); setMessage("Skill and portfolio updated.");
     } catch(error) { setMessage(errorText(error)); }
     finally { setBusy(false); }
   }
@@ -172,42 +186,22 @@ export function SkillPortfolio({skillId,fromProfile}: {skillId: string; fromProf
         </div>
       </header>
       {message && <p role="status" className="rounded-xl border p-3 text-sm">{message}</p>}
-      <section className="min-w-0 rounded-2xl border bg-white p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold">Visual portfolio</h2><button type="button" onClick={()=>void loadGallery()} disabled={galleryLoading||busy} className="text-xs font-semibold text-gray-600 hover:underline disabled:opacity-50">Refresh media</button></div>
-        {isOwner && (
-          <form onSubmit={upload} className="mt-3 grid gap-2 rounded-xl border p-3">
-            <label className="text-sm font-medium" htmlFor="portfolio-file">{replacement?"Replace selected media":"Add pictures, videos or evidence"}</label>
-            <input id="portfolio-file" ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,application/pdf" onChange={event=>setFile(event.target.files?.[0]??null)} disabled={busy} className="min-w-0 w-full text-sm"/>
-            <p className="text-xs text-gray-500">Images, MP4/WebM videos and PDFs · Max 20 MB per file</p>
-            <div className="flex flex-wrap gap-2"><button type="submit" disabled={!file||busy} className="min-h-10 rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy?"Working...":replacement?"Replace media":"Upload"}</button>{replacement&&<button type="button" className={buttonClass} onClick={()=>setReplacement(null)} disabled={busy}>Cancel replacement</button>}</div>
-          </form>
-        )}
-        {galleryMessage && <p role="status" className="mt-3 rounded-lg border p-3 text-sm">{galleryMessage}</p>}
-        {galleryLoading ? <p className="mt-4 text-sm text-gray-600">Loading media...</p> : media.length===0 ? <p className="mt-4 rounded-xl border border-dashed p-4 text-sm text-gray-600">No portfolio media yet.</p> : (
-          <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-3">
-            {media.map((item,index)=><article key={item.name} className="min-w-0 overflow-hidden rounded-xl border">
-              {item.url ? item.type==="image" ? <a href={item.url} target="_blank" rel="noreferrer" className="block"><img src={item.url} alt={"Portfolio image "+((page-1)*PAGE_SIZE+index+1)} loading="lazy" className="aspect-square w-full object-cover"/></a> : item.type==="video" ? <video src={item.url} controls playsInline preload="metadata" aria-label="Portfolio video" className="aspect-square w-full bg-black object-contain"/> : <a href={item.url} target="_blank" rel="noreferrer" className="flex aspect-square items-center justify-center bg-gray-50 p-3 text-center text-sm font-medium underline">View PDF evidence</a> : <p className="p-3 text-xs text-gray-600">Media unavailable. Refresh to retry.</p>}
-              {isOwner && <div className="flex flex-wrap gap-1 p-2 text-xs">
-                <button type="button" disabled={busy} onClick={()=>{setReplacement(item.name);setRemoveConfirm(null);fileRef.current?.focus();}} className="rounded-md px-2 py-1 font-medium hover:bg-gray-100 disabled:opacity-50">Replace</button>
-                {removeConfirm===item.name ? <><button type="button" disabled={busy} onClick={()=>void remove(item.name)} className="rounded-md px-2 py-1 font-medium text-red-700">Confirm</button><button type="button" onClick={()=>setRemoveConfirm(null)} className="rounded-md px-2 py-1">Cancel</button></> : <button type="button" disabled={busy} onClick={()=>setRemoveConfirm(item.name)} className="rounded-md px-2 py-1 font-medium text-red-700 hover:bg-red-50 disabled:opacity-50">Remove</button>}
-              </div>}
-            </article>)}
-          </div>
-        )}
-        {(page>1||hasMore) && <nav aria-label="Portfolio media pages" className="mt-4 flex items-center justify-between gap-2"><button type="button" disabled={page===1||galleryLoading||busy} onClick={()=>setPage(p=>p-1)} className={buttonClass}>Previous</button><span className="text-xs text-gray-600">Page {page}</span><button type="button" disabled={!hasMore||galleryLoading||busy} onClick={()=>setPage(p=>p+1)} className={buttonClass}>Next</button></nav>}
-      </section>
       <section className="rounded-2xl border bg-white p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold">About this skill</h2>{isOwner&&!editing&&<button type="button" onClick={()=>{setDraft(portfolio);setEditing(true);}} className={buttonClass}>Edit portfolio</button>}</div>
-        {skill.description && <p className="mt-3 whitespace-pre-wrap break-words text-sm text-gray-700">{skill.description}</p>}
+        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold">About this skill</h2>{isOwner&&!editing&&<button type="button" aria-label="Edit skill" title="Edit skill" onClick={()=>{setDraft(portfolio);setSkillDraft({name:skill.name,description:skill.description??"",rating:String(skill.rating??3),published:skill.is_published});setEditing(true);}} className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-gray-700 hover:bg-gray-50"><PencilIcon className="h-5 w-5"/></button>}</div>
+        {!editing && skill.description && <p className="mt-3 whitespace-pre-wrap break-words text-sm text-gray-700">{skill.description}</p>}
         {editing&&isOwner ? (
           <form onSubmit={save} className="mt-4 grid gap-4">
+            <label className="grid gap-1 text-sm font-medium">Skill name<input className={inputClass} required value={skillDraft.name} onChange={e=>setSkillDraft(d=>({...d,name:e.target.value}))} disabled={busy}/></label>
+            <label className="grid gap-1 text-sm font-medium">Description<textarea className={inputClass+" min-h-24 resize-y"} value={skillDraft.description} onChange={e=>setSkillDraft(d=>({...d,description:e.target.value}))} disabled={busy}/></label>
+            <label className="grid gap-1 text-sm font-medium">Proficiency<select className={inputClass} value={skillDraft.rating} onChange={e=>setSkillDraft(d=>({...d,rating:e.target.value}))} disabled={busy}><option value="1">1 - Beginner</option><option value="2">2 - Basic</option><option value="3">3 - Intermediate</option><option value="4">4 - Advanced</option><option value="5">5 - Expert</option></select></label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={skillDraft.published} onChange={e=>setSkillDraft(d=>({...d,published:e.target.checked}))} disabled={busy}/> Publish this skill on my profile.</label>
             <label className="grid gap-1 text-sm font-medium">Detailed description<textarea className={inputClass+" min-h-32 resize-y"} maxLength={10000} value={draft.detailed_description??""} onChange={event=>setDraft(d=>({...d,detailed_description:event.target.value}))} placeholder="Experience, previous work, qualifications and what you offer." disabled={busy}/></label>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.offers_mentorship} onChange={e=>setDraft(d=>({...d,offers_mentorship:e.target.checked}))} disabled={busy}/> Available to mentor on this skill</label>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.offers_service} onChange={e=>setDraft(d=>({...d,offers_service:e.target.checked}))} disabled={busy}/> Offer a service</label>
             {draft.offers_service && <div className="grid gap-2 sm:grid-cols-2"><label className="grid gap-1 text-sm">Service pricing<select className={inputClass} value={draft.service_pricing} disabled={busy} onChange={e=>setDraft(d=>({...d,service_pricing:e.target.value as Portfolio["service_pricing"]}))}><option value="quote">Quote on request</option><option value="fixed">Fixed price</option><option value="hourly">Hourly rate</option></select></label>{draft.service_pricing!=="quote"&&<label className="grid gap-1 text-sm">Service price (ZAR)<input className={inputClass} type="number" min="0.01" max="9999999999.99" step="0.01" required disabled={busy} value={draft.service_price??""} onChange={e=>setDraft(d=>({...d,service_price:e.target.value===""?null:Number(e.target.value)}))}/></label>}</div>}
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.offers_product} onChange={e=>setDraft(d=>({...d,offers_product:e.target.checked}))} disabled={busy}/> Sell a product</label>
             {draft.offers_product && <div className="grid gap-2 sm:grid-cols-2"><label className="grid gap-1 text-sm">Product pricing<select className={inputClass} value={draft.product_pricing} disabled={busy} onChange={e=>setDraft(d=>({...d,product_pricing:e.target.value as Portfolio["product_pricing"]}))}><option value="quote">Quote on request</option><option value="fixed">Fixed price</option></select></label>{draft.product_pricing==="fixed"&&<label className="grid gap-1 text-sm">Product price (ZAR)<input className={inputClass} type="number" min="0.01" max="9999999999.99" step="0.01" required disabled={busy} value={draft.product_price??""} onChange={e=>setDraft(d=>({...d,product_price:e.target.value===""?null:Number(e.target.value)}))}/></label>}</div>}
-            <div className="flex flex-wrap gap-2"><button type="submit" disabled={busy} className="min-h-10 rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Save portfolio</button><button type="button" disabled={busy} className={buttonClass} onClick={()=>{setEditing(false);setDraft(portfolio);}}>Cancel</button></div>
+            <div className="flex flex-wrap gap-2"><button type="submit" disabled={busy} className="min-h-10 rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Save changes</button><button type="button" disabled={busy} className={buttonClass} onClick={()=>{setEditing(false);setDraft(portfolio);}}>Cancel</button></div>
           </form>
         ) : (
           <>
@@ -221,6 +215,30 @@ export function SkillPortfolio({skillId,fromProfile}: {skillId: string; fromProf
             {!isOwner&&(portfolio.offers_mentorship||portfolio.offers_service||portfolio.offers_product)&&<Link href={"/profile/"+skill.profile_id} className="mt-4 inline-flex rounded-xl border px-4 py-2 text-sm font-semibold">Contact through profile</Link>}
           </>
         )}
+      </section>
+      <section className="min-w-0 rounded-2xl border bg-white p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold">Visual portfolio</h2></div>
+        {isOwner && (
+          <form onSubmit={upload} className="mt-3 grid gap-2 rounded-xl border p-3">
+            <label className="text-sm font-medium" htmlFor="portfolio-file">{replacement?"Replace selected media":"Add pictures, videos or evidence"}</label>
+            <input id="portfolio-file" ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,application/pdf" onChange={event=>setFile(event.target.files?.[0]??null)} disabled={busy} className="min-w-0 w-full text-sm"/>
+            <p className="text-xs text-gray-500">Images, MP4/WebM videos and PDFs · Max 20 MB per file</p>
+            <div className="flex flex-wrap gap-2"><button type="submit" disabled={!file||busy} className="min-h-10 rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy?"Working...":replacement?"Replace media":"Upload"}</button>{replacement&&<button type="button" className={buttonClass} onClick={()=>setReplacement(null)} disabled={busy}>Cancel replacement</button>}</div>
+          </form>
+        )}
+        {galleryMessage && <div role="status" className="mt-3 rounded-lg border p-3 text-sm">{galleryMessage} <button type="button" onClick={()=>void loadGallery()} disabled={galleryLoading||busy} className="font-semibold underline">Retry</button></div>}
+        {galleryLoading ? <p className="mt-4 text-sm text-gray-600">Loading media...</p> : media.length===0 ? <p className="mt-4 rounded-xl border border-dashed p-4 text-sm text-gray-600">No portfolio media yet.</p> : (
+          <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-3">
+            {media.map((item,index)=><article key={item.name} className="min-w-0 overflow-hidden rounded-xl border">
+              {item.url ? item.type==="image" ? <a href={item.url} target="_blank" rel="noreferrer" className="block"><img src={item.url} alt={"Portfolio image "+((page-1)*PAGE_SIZE+index+1)} loading="lazy" className="aspect-square w-full object-cover"/></a> : item.type==="video" ? <video src={item.url} controls playsInline preload="metadata" aria-label="Portfolio video" className="aspect-square w-full bg-black object-contain"/> : <a href={item.url} target="_blank" rel="noreferrer" className="flex aspect-square items-center justify-center bg-gray-50 p-3 text-center text-sm font-medium underline">View PDF evidence</a> : <p className="p-3 text-xs text-gray-600">Media unavailable. <button type="button" onClick={()=>void loadGallery()} className="font-semibold underline">Retry</button></p>}
+              {isOwner && <div className="flex flex-wrap gap-1 p-2 text-xs">
+                <button type="button" disabled={busy} onClick={()=>{setReplacement(item.name);setRemoveConfirm(null);fileRef.current?.focus();}} className="rounded-md px-2 py-1 font-medium hover:bg-gray-100 disabled:opacity-50">Replace</button>
+                {removeConfirm===item.name ? <><button type="button" disabled={busy} onClick={()=>void remove(item.name)} className="rounded-md px-2 py-1 font-medium text-red-700">Confirm</button><button type="button" onClick={()=>setRemoveConfirm(null)} className="rounded-md px-2 py-1">Cancel</button></> : <button type="button" disabled={busy} onClick={()=>setRemoveConfirm(item.name)} className="rounded-md px-2 py-1 font-medium text-red-700 hover:bg-red-50 disabled:opacity-50">Remove</button>}
+              </div>}
+            </article>)}
+          </div>
+        )}
+        {(page>1||hasMore) && <nav aria-label="Portfolio media pages" className="mt-4 flex items-center justify-between gap-2"><button type="button" disabled={page===1||galleryLoading||busy} onClick={()=>setPage(p=>p-1)} className={buttonClass}>Previous</button><span className="text-xs text-gray-600">Page {page}</span><button type="button" disabled={!hasMore||galleryLoading||busy} onClick={()=>setPage(p=>p+1)} className={buttonClass}>Next</button></nav>}
       </section>
     </section>
   );
