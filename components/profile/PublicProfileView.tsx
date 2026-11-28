@@ -134,8 +134,6 @@ export function PublicProfileView({ profileId }: PublicProfileViewProps) {
       initialMentorshipRequestForm
     );
   const [skills, setSkills] = useState<Skill[]>([]);
-  const [expandedSkillDescriptions, setExpandedSkillDescriptions] =
-    useState<Record<string, boolean>>({});
   const [documents, setDocuments] = useState<LibraryDocument[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -1255,27 +1253,8 @@ export function PublicProfileView({ profileId }: PublicProfileViewProps) {
                       Rating: {skill.rating ?? "Not rated"}
                     </span>
                   </div>
-                  {skill.description && (
-                    <button
-                      aria-expanded={Boolean(expandedSkillDescriptions[skill.id])}
-                      className="shrink-0 text-xs font-semibold text-gray-700 underline-offset-4 hover:underline sm:text-sm"
-                      onClick={() =>
-                        setExpandedSkillDescriptions((current) => ({
-                          ...current,
-                          [skill.id]: !current[skill.id],
-                        }))
-                      }
-                      type="button"
-                    >
-                      {expandedSkillDescriptions[skill.id] ? "Less" : "More"}
-                    </button>
-                  )}
+                  <Link href={`/skills/${skill.id}?from=profile`} className="shrink-0 text-xs font-semibold text-gray-700 underline-offset-4 hover:underline sm:text-sm">View more</Link>
                 </div>
-                {skill.description && expandedSkillDescriptions[skill.id] && (
-                  <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-snug text-gray-700">
-                    {skill.description}
-                  </p>
-                )}
               </article>
             ))}
           </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { PencilIcon, TrashIcon } from "@/components/timeline/ActionIcons";
 import {
   getSupabaseBrowserClient,
@@ -655,7 +656,6 @@ function SkillCard({
   children?: React.ReactNode;
   compactPublished?: boolean;
 }) {
-  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
 
   return (
     <article className="flex flex-col justify-between gap-4 rounded-xl border p-4 md:flex-row md:items-start">
@@ -679,23 +679,14 @@ function SkillCard({
           {profile?.field ? ` - ${profile.field}` : ""}
         </p>
 
-        {skill.description && (!compactPublished || isDescriptionExpanded) && (
+        {skill.description && !compactPublished && (
           <p className="mt-2 max-w-2xl whitespace-pre-wrap break-words text-sm leading-snug text-gray-700">
             {skill.description}
           </p>
         )}
       </div>
 
-      {compactPublished && skill.description && (
-        <button
-          aria-expanded={isDescriptionExpanded}
-          className="w-fit shrink-0 self-start text-xs font-semibold text-gray-700 underline-offset-4 hover:underline sm:text-sm"
-          onClick={() => setIsDescriptionExpanded((current) => !current)}
-          type="button"
-        >
-          {isDescriptionExpanded ? "Less" : "More"}
-        </button>
-      )}
+      <Link href={`/skills/${skill.id}`} className="w-fit shrink-0 self-start text-xs font-semibold text-gray-700 underline-offset-4 hover:underline sm:text-sm">{compactPublished ? "View more" : "Manage portfolio"}</Link>
 
       {children && (
         <div className="shrink-0">{children}</div>
