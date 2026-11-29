@@ -7,12 +7,47 @@ import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/b
 
 type Skill = { id: string; profile_id: string; name: string; description: string | null; rating: number | null; is_published: boolean };
 type Portfolio = { detailed_description: string | null; offers_mentorship: boolean; offers_service: boolean; offers_product: boolean; service_pricing: "fixed" | "hourly" | "quote"; service_price: number | null; product_pricing: "fixed" | "quote"; product_price: number | null };
-type Media = { name: string; url: string; type: "image" | "video" | "pdf" };
+type Media = { name: string; url: string };
 const DEFAULT: Portfolio = { detailed_description: null, offers_mentorship: false, offers_service: false, offers_product: false, service_pricing: "quote", service_price: null, product_pricing: "quote", product_price: null };
 const BUCKET = "skill-portfolios";
-const PAGE_SIZE = 10;
-const MAX_BYTES = 20 * 1024 * 1024;
-const EXTENSIONS: Record<string,string> = { "image/jpeg":"jpg", "image/png":"png", "image/webp":"webp", "image/gif":"gif", "video/mp4":"mp4", "video/webm":"webm", "application/pdf":"pdf" };
+const MAX_IMAGES = 10;
+const MAX_BYTES = 1000000;
+const TARGET_BYTES = 400000;
+const INPUT_TYPES = ["image/jpeg","image/png","image/webp"];
+const slotNames = Array.from({length:MAX_IMAGES},(_,i)=>"photo-"+String(i+1).padStart(2,"0")+".jpg");
+
+async function compressImage(file:File): Promise<Blob> {
+  if (!INPUT_TYPES.includes(file.type) || !file.size) throw new Error("Choose a JPEG, PNG or WebP image.");
+  const url=URL.createObjectURL(file);
+  try {
+    const image=new Image();
+    await new Promise<void>((resolve,reject)=>{
+      image.onload=()=>resolve();
+      image.onerror=()=>reject(new Error("This image could not be opened."));
+      image.src=url;
+    });
+    if (!image.naturalWidth || !image.naturalHeight) throw new Error("Invalid image dimensions.");
+    const canvas=document.createElement("canvas");
+    const ctx=canvas.getContext("2d");
+    if(!ctx) throw new Error("Image compression is unavailable on this device.");
+    let scale=Math.min(1,1600/Math.max(image.naturalWidth,image.naturalHeight));
+    for(let attempt=0;attempt<6;attempt++){
+      canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+      canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+      ctx.fillStyle="#ffffff";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(image,0,0,canvas.width,canvas.height);
+      for(const quality of [0.86,0.76,0.66,0.56]){
+        const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/jpeg",quality));
+        if(!blob || blob.type!=="image/jpeg") throw new Error("Image compression failed.");
+        if(blob.size<=TARGET_BYTES || (attempt===5 && blob.size<=MAX_BYTES)) return blob;
+      }
+      scale*=0.8;
+    }
+    throw new Error("This image could not be compressed below 1 MB.");
+  } finally { URL.revokeObjectURL(url); }
+}
+
 const money = (value: number) => new Intl.NumberFormat("en-ZA",{style:"currency",currency:"ZAR"}).format(value);
 const errorText = (error: unknown) => error && typeof error === "object" && "message" in error ? String(error.message) : "Something went wrong. Please try again.";
 const inputClass = "min-w-0 w-full rounded-xl border px-3 py-2 text-sm";
@@ -26,8 +61,6 @@ export function SkillPortfolio({skillId,fromProfile,startEditing=false}: {skillI
   const [draft,setDraft] = useState<Portfolio>(DEFAULT);
   const [viewCount,setViewCount] = useState<number|null>(null);
   const [media,setMedia] = useState<Media[]>([]);
-  const [page,setPage] = useState(1);
-  const [hasMore,setHasMore] = useState(false);
   const [loading,setLoading] = useState(true);
   const [galleryLoading,setGalleryLoading] = useState(false);
   const [busy,setBusy] = useState(false);
@@ -81,25 +114,19 @@ export function SkillPortfolio({skillId,fromProfile,startEditing=false}: {skillI
     setGalleryLoading(true); setGalleryMessage(null);
     try {
       const bucket = getSupabaseBrowserClient().storage.from(BUCKET);
-      const {data,error} = await bucket.list(folder,{limit:PAGE_SIZE+1,offset:(page-1)*PAGE_SIZE,sortBy:{column:"name",order:"desc"}});
+      const {data,error} = await bucket.list(folder,{limit:MAX_IMAGES,sortBy:{column:"name",order:"asc"}});
       if (error) throw error;
-      const objects = (data ?? []).filter(item => item.id);
+      const objects = (data ?? []).filter(item => item.id && slotNames.includes(item.name));
       if (request !== requestRef.current) return;
-      if (!objects.length && page > 1) { setPage(page-1); return; }
-      const visible = objects.slice(0,PAGE_SIZE);
+      const visible = objects;
       const signed = visible.length ? await bucket.createSignedUrls(visible.map(item => folder+"/"+item.name),300) : null;
       if (signed?.error) throw signed.error;
       if (request !== requestRef.current) return;
       const urls = new Map((signed?.data ?? []).map(item => [item.path,item.signedUrl]));
-      setMedia(visible.map(item => {
-        const name = item.name;
-        const type = /\.(mp4|webm)$/i.test(name) ? "video" : /\.pdf$/i.test(name) ? "pdf" : "image";
-        return {name,type,url:urls.get(folder+"/"+name) ?? ""};
-      }));
-      setHasMore(objects.length>PAGE_SIZE);
+      setMedia(visible.map(item=>({name:item.name,url:urls.get(folder+"/"+item.name)??""})));
     } catch (error) { if (request===requestRef.current) { setMedia([]); setGalleryMessage(errorText(error)); } }
     finally { if (request===requestRef.current) setGalleryLoading(false); }
-  },[folder,page]);
+  },[folder]);
 
   useEffect(() => { void loadGallery(); return () => { requestRef.current += 1; }; },[loadGallery]);
 
@@ -132,20 +159,22 @@ export function SkillPortfolio({skillId,fromProfile,startEditing=false}: {skillI
 
   async function upload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (!isOwner || !folder || !file) return;
-    const ext=EXTENSIONS[file.type];
-    if (!ext || file.size > MAX_BYTES || file.size === 0) { setGalleryMessage("Choose a supported image, MP4/WebM video or PDF up to 20 MB."); return; }
+    if (!INPUT_TYPES.includes(file.type) || !file.size) { setGalleryMessage("Choose a JPEG, PNG or WebP image."); return; }
     setBusy(true); setGalleryMessage(null);
     try {
       const bucket=getSupabaseBrowserClient().storage.from(BUCKET);
-      const name=String(Date.now())+"-"+crypto.randomUUID()+"."+ext;
-      const {error}=await bucket.upload(folder+"/"+name,file,{contentType:file.type,upsert:false});
-      if (error) throw error;
-      if (replacement) {
-        const result=await bucket.remove([folder+"/"+replacement]);
-        if (result.error) { setGalleryMessage("New media uploaded, but the previous file could not be removed. Remove it separately."); }
-      }
+      const {data:existing,error:listError}=await bucket.list(folder,{limit:MAX_IMAGES,sortBy:{column:"name",order:"asc"}});
+      if(listError) throw listError;
+      const occupied=new Set((existing??[]).filter(item=>item.id).map(item=>item.name));
+      if(replacement && !occupied.has(replacement)) throw new Error("That picture is no longer available. Refresh the gallery and try again.");
+      const name=replacement??slotNames.find(slot=>!occupied.has(slot));
+      if(!name) throw new Error("Maximum 10 pictures per skill. Remove or replace a picture to continue.");
+      const compressed=await compressImage(file);
+      const options={contentType:"image/jpeg",cacheControl:"300",upsert:false};
+      const result=replacement?await bucket.update(folder+"/"+name,compressed,options):await bucket.upload(folder+"/"+name,compressed,options);
+      if(result.error) throw result.error;
       setReplacement(null); setFile(null); if(fileRef.current) fileRef.current.value="";
-      if(page===1) await loadGallery(); else setPage(1);
+      await loadGallery();
     } catch(error) { setGalleryMessage(errorText(error)); }
     finally { setBusy(false); }
   }
@@ -220,17 +249,17 @@ export function SkillPortfolio({skillId,fromProfile,startEditing=false}: {skillI
         <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold">Visual portfolio</h2></div>
         {isOwner && (
           <form onSubmit={upload} className="mt-3 grid gap-2 rounded-xl border p-3">
-            <label className="text-sm font-medium" htmlFor="portfolio-file">{replacement?"Replace selected media":"Add pictures, videos or evidence"}</label>
-            <input id="portfolio-file" ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,application/pdf" onChange={event=>setFile(event.target.files?.[0]??null)} disabled={busy} className="min-w-0 w-full text-sm"/>
-            <p className="text-xs text-gray-500">Images, MP4/WebM videos and PDFs · Max 20 MB per file</p>
-            <div className="flex flex-wrap gap-2"><button type="submit" disabled={!file||busy} className="min-h-10 rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy?"Working...":replacement?"Replace media":"Upload"}</button>{replacement&&<button type="button" className={buttonClass} onClick={()=>setReplacement(null)} disabled={busy}>Cancel replacement</button>}</div>
+            <label className="text-sm font-medium" htmlFor="portfolio-file">{replacement?"Replace selected picture":"Add a picture"}</label>
+            <input id="portfolio-file" ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={event=>setFile(event.target.files?.[0]??null)} disabled={busy||galleryLoading||(!replacement&&media.length>=MAX_IMAGES)} className="min-w-0 w-full text-sm"/>
+            <p className="text-xs text-gray-500">{media.length} / {MAX_IMAGES} pictures · JPEG, PNG or WebP · Automatically compressed to max 1 MB</p>
+            <div className="flex flex-wrap gap-2"><button type="submit" disabled={!file||busy||galleryLoading||(!replacement&&media.length>=MAX_IMAGES)} className="min-h-10 rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy?"Working...":replacement?"Replace picture":"Upload"}</button>{replacement&&<button type="button" className={buttonClass} onClick={()=>setReplacement(null)} disabled={busy}>Cancel replacement</button>}</div>
           </form>
         )}
         {galleryMessage && <div role="status" className="mt-3 rounded-lg border p-3 text-sm">{galleryMessage} <button type="button" onClick={()=>void loadGallery()} disabled={galleryLoading||busy} className="font-semibold underline">Retry</button></div>}
-        {galleryLoading ? <p className="mt-4 text-sm text-gray-600">Loading media...</p> : media.length===0 ? <p className="mt-4 rounded-xl border border-dashed p-4 text-sm text-gray-600">No portfolio media yet.</p> : (
+        {galleryLoading ? <p className="mt-4 text-sm text-gray-600">Loading media...</p> : media.length===0 ? <p className="mt-4 rounded-xl border border-dashed p-4 text-sm text-gray-600">No portfolio pictures yet.</p> : (
           <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-3">
             {media.map((item,index)=><article key={item.name} className="min-w-0 overflow-hidden rounded-xl border">
-              {item.url ? item.type==="image" ? <a href={item.url} target="_blank" rel="noreferrer" className="block"><img src={item.url} alt={"Portfolio image "+((page-1)*PAGE_SIZE+index+1)} loading="lazy" className="aspect-square w-full object-cover"/></a> : item.type==="video" ? <video src={item.url} controls playsInline preload="metadata" aria-label="Portfolio video" className="aspect-square w-full bg-black object-contain"/> : <a href={item.url} target="_blank" rel="noreferrer" className="flex aspect-square items-center justify-center bg-gray-50 p-3 text-center text-sm font-medium underline">View PDF evidence</a> : <p className="p-3 text-xs text-gray-600">Media unavailable. <button type="button" onClick={()=>void loadGallery()} className="font-semibold underline">Retry</button></p>}
+              {item.url ? <a href={item.url} target="_blank" rel="noreferrer" className="block"><img src={item.url} alt={"Portfolio image "+(index+1)} loading="lazy" decoding="async" className="aspect-square w-full object-cover"/></a> : <p className="p-3 text-xs text-gray-600">Picture unavailable. <button type="button" onClick={()=>void loadGallery()} className="font-semibold underline">Retry</button></p>}
               {isOwner && <div className="flex flex-wrap gap-1 p-2 text-xs">
                 <button type="button" disabled={busy} onClick={()=>{setReplacement(item.name);setRemoveConfirm(null);fileRef.current?.focus();}} className="rounded-md px-2 py-1 font-medium hover:bg-gray-100 disabled:opacity-50">Replace</button>
                 {removeConfirm===item.name ? <><button type="button" disabled={busy} onClick={()=>void remove(item.name)} className="rounded-md px-2 py-1 font-medium text-red-700">Confirm</button><button type="button" onClick={()=>setRemoveConfirm(null)} className="rounded-md px-2 py-1">Cancel</button></> : <button type="button" disabled={busy} onClick={()=>setRemoveConfirm(item.name)} className="rounded-md px-2 py-1 font-medium text-red-700 hover:bg-red-50 disabled:opacity-50">Remove</button>}
@@ -238,7 +267,6 @@ export function SkillPortfolio({skillId,fromProfile,startEditing=false}: {skillI
             </article>)}
           </div>
         )}
-        {(page>1||hasMore) && <nav aria-label="Portfolio media pages" className="mt-4 flex items-center justify-between gap-2"><button type="button" disabled={page===1||galleryLoading||busy} onClick={()=>setPage(p=>p-1)} className={buttonClass}>Previous</button><span className="text-xs text-gray-600">Page {page}</span><button type="button" disabled={!hasMore||galleryLoading||busy} onClick={()=>setPage(p=>p+1)} className={buttonClass}>Next</button></nav>}
       </section>
     </section>
   );
