@@ -68,9 +68,12 @@ export function SkillPortfolio({skillId,fromProfile,startEditing=false}: {skillI
   const [skillDraft,setSkillDraft] = useState({name:"",description:"",rating:"3",published:false});
   const [message,setMessage] = useState<string|null>(null);
   const [galleryMessage,setGalleryMessage] = useState<string|null>(null);
-  const [replacement,setReplacement] = useState<string|null>(null);
   const [removeConfirm,setRemoveConfirm] = useState<string|null>(null);
-  const [file,setFile] = useState<File|null>(null);
+  const [mediaBusy,setMediaBusy] = useState(false);
+  const [uploadProgress,setUploadProgress] = useState<string|null>(null);
+  const [uploadNotice,setUploadNotice] = useState<string|null>(null);
+  const replacementRef = useRef<string|null>(null);
+  const mediaLock = useRef(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const requestRef = useRef(0);
 
@@ -157,38 +160,61 @@ export function SkillPortfolio({skillId,fromProfile,startEditing=false}: {skillI
     finally { setBusy(false); }
   }
 
-  async function upload(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); if (!isOwner || !folder || !file) return;
+  function choosePicture(replaceName:string|null = null) {
+    if (!isOwner || !folder || mediaLock.current) return;
+    if (!replaceName && media.length>=MAX_IMAGES) {
+      setGalleryMessage("Maximum 10 pictures per skill. Remove or replace a picture to continue.");
+      return;
+    }
+    replacementRef.current=replaceName;
+    setRemoveConfirm(null);
+    setGalleryMessage(null);
+    setUploadNotice(null);
+    if(fileRef.current) {
+      fileRef.current.value="";
+      fileRef.current.click();
+    } else {
+      setGalleryMessage("The picture picker is unavailable. Reload this page and try again.");
+    }
+  }
+
+  async function upload(file: File, replacement: string|null) {
+    if (!isOwner || !folder || mediaLock.current) return;
     if (!INPUT_TYPES.includes(file.type) || !file.size) { setGalleryMessage("Choose a JPEG, PNG or WebP image."); return; }
-    setBusy(true); setGalleryMessage(null);
+    mediaLock.current=true; setMediaBusy(true); setGalleryMessage(null); setUploadNotice(null);
     try {
+      setUploadProgress("Compressing picture...");
+      const compressed=await compressImage(file);
+      if(compressed.size>MAX_BYTES) throw new Error("The compressed picture exceeds 1 MB.");
+      setUploadProgress("Uploading picture...");
       const bucket=getSupabaseBrowserClient().storage.from(BUCKET);
       const {data:existing,error:listError}=await bucket.list(folder,{limit:MAX_IMAGES,sortBy:{column:"name",order:"asc"}});
       if(listError) throw listError;
       const occupied=new Set((existing??[]).filter(item=>item.id).map(item=>item.name));
-      if(replacement && !occupied.has(replacement)) throw new Error("That picture is no longer available. Refresh the gallery and try again.");
+      if(replacement && !occupied.has(replacement)) throw new Error("That picture is no longer available. Try again.");
       const name=replacement??slotNames.find(slot=>!occupied.has(slot));
       if(!name) throw new Error("Maximum 10 pictures per skill. Remove or replace a picture to continue.");
-      const compressed=await compressImage(file);
       const options={contentType:"image/jpeg",cacheControl:"300",upsert:false};
       const result=replacement?await bucket.update(folder+"/"+name,compressed,options):await bucket.upload(folder+"/"+name,compressed,options);
       if(result.error) throw result.error;
-      setReplacement(null); setFile(null); if(fileRef.current) fileRef.current.value="";
+      setUploadProgress("Updating gallery...");
       await loadGallery();
+      setUploadNotice(replacement?"Picture replaced.":"Picture uploaded.");
     } catch(error) { setGalleryMessage(errorText(error)); }
-    finally { setBusy(false); }
+    finally { mediaLock.current=false; setMediaBusy(false); setUploadProgress(null); }
   }
 
   async function remove(name:string) {
-    if (!isOwner || !folder) return;
-    setBusy(true); setGalleryMessage(null);
+    if (!isOwner || !folder || mediaLock.current) return;
+    mediaLock.current=true; setMediaBusy(true); setGalleryMessage(null); setUploadNotice(null);
     try {
       const {error}=await getSupabaseBrowserClient().storage.from(BUCKET).remove([folder+"/"+name]);
       if(error) throw error;
-      setRemoveConfirm(null); if(replacement===name) setReplacement(null);
+      setRemoveConfirm(null);
       await loadGallery();
+      setUploadNotice("Picture removed.");
     } catch(error) { setGalleryMessage(errorText(error)); }
-    finally { setBusy(false); }
+    finally { mediaLock.current=false; setMediaBusy(false); }
   }
 
   const backHref=fromProfile&&skill ? "/profile/"+skill.profile_id : "/skills";
@@ -248,21 +274,31 @@ export function SkillPortfolio({skillId,fromProfile,startEditing=false}: {skillI
       <section className="min-w-0 rounded-2xl border bg-white p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold">Visual portfolio</h2></div>
         {isOwner && (
-          <form onSubmit={upload} className="mt-3 grid gap-2 rounded-xl border p-3">
-            <label className="text-sm font-medium" htmlFor="portfolio-file">{replacement?"Replace selected picture":"Add a picture"}</label>
-            <input id="portfolio-file" ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={event=>setFile(event.target.files?.[0]??null)} disabled={busy||galleryLoading||(!replacement&&media.length>=MAX_IMAGES)} className="min-w-0 w-full text-sm"/>
-            <p className="text-xs text-gray-500">{media.length} / {MAX_IMAGES} pictures · JPEG, PNG or WebP · Automatically compressed to max 1 MB</p>
-            <div className="flex flex-wrap gap-2"><button type="submit" disabled={!file||busy||galleryLoading||(!replacement&&media.length>=MAX_IMAGES)} className="min-h-10 rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy?"Working...":replacement?"Replace picture":"Upload"}</button>{replacement&&<button type="button" className={buttonClass} onClick={()=>setReplacement(null)} disabled={busy}>Cancel replacement</button>}</div>
-          </form>
+          <div className="mt-3 grid gap-2 rounded-xl border p-3">
+            <input id="portfolio-file" ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={event=>{
+              const selected=event.currentTarget.files?.[0];
+              const replaceName=replacementRef.current;
+              replacementRef.current=null;
+              event.currentTarget.value="";
+              if(selected) void upload(selected,replaceName);
+            }}/>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-medium">{media.length} / {MAX_IMAGES} pictures</p>
+              <button type="button" disabled={mediaBusy||media.length>=MAX_IMAGES} onClick={()=>choosePicture()} className="min-h-10 rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{uploadProgress??"Upload picture"}</button>
+            </div>
+            <p className="text-xs text-gray-500">JPEG, PNG or WebP · Automatically compressed to max 1 MB</p>
+            {media.length>=MAX_IMAGES&&<p className="text-xs text-gray-600">Portfolio full. Remove or replace a picture.</p>}
+            {uploadNotice&&<p role="status" className="text-sm text-green-700">{uploadNotice}</p>}
+          </div>
         )}
-        {galleryMessage && <div role="status" className="mt-3 rounded-lg border p-3 text-sm">{galleryMessage} <button type="button" onClick={()=>void loadGallery()} disabled={galleryLoading||busy} className="font-semibold underline">Retry</button></div>}
+        {galleryMessage && <div role="status" className="mt-3 rounded-lg border p-3 text-sm">{galleryMessage} <button type="button" onClick={()=>void loadGallery()} disabled={galleryLoading||mediaBusy} className="font-semibold underline">Retry</button></div>}
         {galleryLoading ? <p className="mt-4 text-sm text-gray-600">Loading media...</p> : media.length===0 ? <p className="mt-4 rounded-xl border border-dashed p-4 text-sm text-gray-600">No portfolio pictures yet.</p> : (
           <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-3">
             {media.map((item,index)=><article key={item.name} className="min-w-0 overflow-hidden rounded-xl border">
               {item.url ? <a href={item.url} target="_blank" rel="noreferrer" className="block"><img src={item.url} alt={"Portfolio image "+(index+1)} loading="lazy" decoding="async" className="aspect-square w-full object-cover"/></a> : <p className="p-3 text-xs text-gray-600">Picture unavailable. <button type="button" onClick={()=>void loadGallery()} className="font-semibold underline">Retry</button></p>}
               {isOwner && <div className="flex flex-wrap gap-1 p-2 text-xs">
-                <button type="button" disabled={busy} onClick={()=>{setReplacement(item.name);setRemoveConfirm(null);fileRef.current?.focus();}} className="rounded-md px-2 py-1 font-medium hover:bg-gray-100 disabled:opacity-50">Replace</button>
-                {removeConfirm===item.name ? <><button type="button" disabled={busy} onClick={()=>void remove(item.name)} className="rounded-md px-2 py-1 font-medium text-red-700">Confirm</button><button type="button" onClick={()=>setRemoveConfirm(null)} className="rounded-md px-2 py-1">Cancel</button></> : <button type="button" disabled={busy} onClick={()=>setRemoveConfirm(item.name)} className="rounded-md px-2 py-1 font-medium text-red-700 hover:bg-red-50 disabled:opacity-50">Remove</button>}
+                <button type="button" disabled={mediaBusy} onClick={()=>choosePicture(item.name)} className="rounded-md px-2 py-1 font-medium hover:bg-gray-100 disabled:opacity-50">Replace</button>
+                {removeConfirm===item.name ? <><button type="button" disabled={mediaBusy} onClick={()=>void remove(item.name)} className="rounded-md px-2 py-1 font-medium text-red-700">Confirm</button><button type="button" onClick={()=>setRemoveConfirm(null)} className="rounded-md px-2 py-1">Cancel</button></> : <button type="button" disabled={mediaBusy} onClick={()=>setRemoveConfirm(item.name)} className="rounded-md px-2 py-1 font-medium text-red-700 hover:bg-red-50 disabled:opacity-50">Remove</button>}
               </div>}
             </article>)}
           </div>
