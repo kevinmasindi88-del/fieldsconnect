@@ -10,7 +10,7 @@ type Portfolio = { detailed_description: string | null; offers_mentorship: boole
 type Media = { name: string };
 const DEFAULT: Portfolio = { detailed_description: null, offers_mentorship: false, offers_service: false, offers_product: false, service_pricing: "quote", service_price: null, product_pricing: "quote", product_price: null };
 const BUCKET = "skill-portfolios";
-const MAX_IMAGES = 10;
+const MAX_IMAGES = 6;
 const MAX_BYTES = 1000000;
 const TARGET_BYTES = 400000;
 const INPUT_TYPES = ["image/jpeg","image/png","image/webp"];
@@ -216,7 +216,7 @@ export function SkillPortfolio({skillId,fromProfile,startEditing=false}: {skillI
   function choosePicture(replaceName:string|null = null) {
     if (!isOwner || !folder || mediaLock.current) return;
     if (!replaceName && media.length>=MAX_IMAGES) {
-      setGalleryMessage("Maximum 10 pictures per skill. Remove or replace a picture to continue.");
+      setGalleryMessage("Maximum 6 pictures per skill. Remove or replace a picture to continue.");
       return;
     }
     replacementRef.current=replaceName;
@@ -246,14 +246,14 @@ export function SkillPortfolio({skillId,fromProfile,startEditing=false}: {skillI
       const occupied=new Set((existing??[]).filter(item=>item.id).map(item=>item.name));
       if(replacement && !occupied.has(replacement)) throw new Error("That picture is no longer available. Try again.");
       const name=replacement??slotNames.find(slot=>!occupied.has(slot));
-      if(!name) throw new Error("Maximum 10 pictures per skill. Remove or replace a picture to continue.");
+      if(!name) throw new Error("Maximum 6 pictures per skill. Remove or replace a picture to continue.");
       const options={contentType:"image/jpeg",cacheControl:"300",upsert:false};
       const result=replacement?await bucket.update(folder+"/"+name,compressed,options):await bucket.upload(folder+"/"+name,compressed,options);
       if(result.error) throw result.error;
       setUploadProgress("Updating gallery...");
       await loadGallery();
       setUploadNotice(replacement?"Picture replaced.":"Picture uploaded.");
-    } catch(error) { const detail=errorText(error); setGalleryMessage(detail.startsWith("Maximum 10 pictures")||detail.startsWith("That picture")||detail.startsWith("This image")||detail.startsWith("Invalid image")||detail.startsWith("Image compression")||detail.startsWith("The compressed picture")?detail:"Unable to upload the picture. Please try again."); }
+    } catch(error) { const detail=errorText(error); setGalleryMessage(detail.startsWith("Maximum 6 pictures")||detail.startsWith("That picture")||detail.startsWith("This image")||detail.startsWith("Invalid image")||detail.startsWith("Image compression")||detail.startsWith("The compressed picture")?detail:"Unable to upload the picture. Please try again."); }
     finally { mediaLock.current=false; setMediaBusy(false); setUploadProgress(null); }
   }
 
