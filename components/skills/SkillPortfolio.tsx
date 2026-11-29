@@ -7,7 +7,7 @@ import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/b
 
 type Skill = { id: string; profile_id: string; name: string; description: string | null; rating: number | null; is_published: boolean };
 type Portfolio = { detailed_description: string | null; offers_mentorship: boolean; offers_service: boolean; offers_product: boolean; service_pricing: "fixed" | "hourly" | "quote"; service_price: number | null; product_pricing: "fixed" | "quote"; product_price: number | null };
-type Media = { name: string; url: string };
+type Media = { name: string };
 const DEFAULT: Portfolio = { detailed_description: null, offers_mentorship: false, offers_service: false, offers_product: false, service_pricing: "quote", service_price: null, product_pricing: "quote", product_price: null };
 const BUCKET = "skill-portfolios";
 const MAX_IMAGES = 10;
@@ -53,6 +53,61 @@ const errorText = (error: unknown) => error && typeof error === "object" && "mes
 const inputClass = "min-w-0 w-full rounded-xl border px-3 py-2 text-sm";
 const buttonClass = "min-h-10 rounded-xl border px-3 py-2 text-sm font-semibold disabled:opacity-50";
 
+function PortfolioPicture({path,index,onOpen}: {path:string;index:number;onOpen:(url:string)=>void}) {
+  const tileRef=useRef<HTMLDivElement>(null);
+  const [visible,setVisible]=useState(false);
+  const [url,setUrl]=useState<string|null>(null);
+  const [failed,setFailed]=useState(false);
+  const [attempt,setAttempt]=useState(0);
+  useEffect(()=>{
+    const tile=tileRef.current;
+    if(!tile) return;
+    if(!("IntersectionObserver" in window)){setVisible(true);return;}
+    const observer=new IntersectionObserver(entries=>{
+      if(entries.some(entry=>entry.isIntersecting)){setVisible(true);observer.disconnect();}
+    });
+    observer.observe(tile);
+    return ()=>observer.disconnect();
+  },[]);
+  useEffect(()=>{
+    if(!visible)return;
+    let active=true;
+    let localUrl:string|null=null;
+    setUrl(null);setFailed(false);
+    async function load(){
+      try{
+        const result=await getSupabaseBrowserClient().storage.from(BUCKET).download(path);
+        if(result.error||!result.data)throw new Error("Picture unavailable");
+        if(!active)return;
+        localUrl=URL.createObjectURL(result.data);
+        setUrl(localUrl);
+      }catch{if(active)setFailed(true);}
+    }
+    void load();
+    return ()=>{active=false;if(localUrl)URL.revokeObjectURL(localUrl);};
+  },[path,visible,attempt]);
+  return <div ref={tileRef} className="relative aspect-square w-full overflow-hidden bg-gray-50">
+    {url?<button type="button" aria-label={"View portfolio picture "+index} onClick={()=>onOpen(url)} className="block h-full w-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">
+      <img src={url} alt={"Portfolio picture "+index} draggable={false} decoding="async" className="h-full w-full object-cover"/>
+    </button>:failed?<div className="flex h-full flex-col items-center justify-center gap-1 p-2 text-center text-xs text-gray-600"><span>Picture unavailable.</span><button type="button" onClick={()=>setAttempt(n=>n+1)} className="font-semibold underline">Retry</button></div>:<div className="flex h-full items-center justify-center text-xs text-gray-500">Loading picture...</div>}
+  </div>;
+}
+
+function PortfolioViewer({url,onClose}:{url:string;onClose:()=>void}){
+  const dialog=useRef<HTMLDialogElement>(null);
+  useEffect(()=>{
+    const element=dialog.current;
+    if(element&&!element.open)element.showModal();
+    return ()=>{if(element?.open)element.close();};
+  },[]);
+  return <dialog ref={dialog} aria-label="Portfolio picture viewer" onClose={onClose} className="fixed inset-0 m-0 h-[100dvh] max-h-none w-screen max-w-none border-0 bg-black p-0 text-white">
+    <div className="relative flex h-full w-full items-center justify-center p-3 pt-16" onClick={event=>{if(event.target===event.currentTarget)onClose();}}>
+      <button type="button" autoFocus aria-label="Close picture" onClick={onClose} className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-3xl leading-none text-white hover:bg-white/25">×</button>
+      <img src={url} alt="Expanded portfolio picture" draggable={false} className="max-h-full max-w-full object-contain"/>
+    </div>
+  </dialog>;
+}
+
 export function SkillPortfolio({skillId,fromProfile,startEditing=false}: {skillId: string; fromProfile: boolean; startEditing?: boolean}) {
   const [skill,setSkill] = useState<Skill|null>(null);
   const [ownerName,setOwnerName] = useState("");
@@ -61,6 +116,8 @@ export function SkillPortfolio({skillId,fromProfile,startEditing=false}: {skillI
   const [draft,setDraft] = useState<Portfolio>(DEFAULT);
   const [viewCount,setViewCount] = useState<number|null>(null);
   const [media,setMedia] = useState<Media[]>([]);
+  const [galleryVersion,setGalleryVersion] = useState(0);
+  const [viewerUrl,setViewerUrl] = useState<string|null>(null);
   const [loading,setLoading] = useState(true);
   const [galleryLoading,setGalleryLoading] = useState(false);
   const [busy,setBusy] = useState(false);
@@ -114,20 +171,16 @@ export function SkillPortfolio({skillId,fromProfile,startEditing=false}: {skillI
   const loadGallery = useCallback(async () => {
     if (!folder) return;
     const request = ++requestRef.current;
-    setGalleryLoading(true); setGalleryMessage(null);
+    setGalleryLoading(true); setGalleryMessage(null); setViewerUrl(null);
     try {
       const bucket = getSupabaseBrowserClient().storage.from(BUCKET);
       const {data,error} = await bucket.list(folder,{limit:MAX_IMAGES,sortBy:{column:"name",order:"asc"}});
       if (error) throw error;
       const objects = (data ?? []).filter(item => item.id && slotNames.includes(item.name));
       if (request !== requestRef.current) return;
-      const visible = objects;
-      const signed = visible.length ? await bucket.createSignedUrls(visible.map(item => folder+"/"+item.name),300) : null;
-      if (signed?.error) throw signed.error;
-      if (request !== requestRef.current) return;
-      const urls = new Map((signed?.data ?? []).map(item => [item.path,item.signedUrl]));
-      setMedia(visible.map(item=>({name:item.name,url:urls.get(folder+"/"+item.name)??""})));
-    } catch (error) { if (request===requestRef.current) { setMedia([]); setGalleryMessage(errorText(error)); } }
+      setMedia(objects.map(item=>({name:item.name})));
+      setGalleryVersion(n=>n+1);
+    } catch { if (request===requestRef.current) { setMedia([]); setGalleryMessage("Unable to load portfolio pictures. Please try again."); } }
     finally { if (request===requestRef.current) setGalleryLoading(false); }
   },[folder]);
 
@@ -200,7 +253,7 @@ export function SkillPortfolio({skillId,fromProfile,startEditing=false}: {skillI
       setUploadProgress("Updating gallery...");
       await loadGallery();
       setUploadNotice(replacement?"Picture replaced.":"Picture uploaded.");
-    } catch(error) { setGalleryMessage(errorText(error)); }
+    } catch(error) { const detail=errorText(error); setGalleryMessage(detail.startsWith("Maximum 10 pictures")||detail.startsWith("That picture")||detail.startsWith("This image")||detail.startsWith("Invalid image")||detail.startsWith("Image compression")||detail.startsWith("The compressed picture")?detail:"Unable to upload the picture. Please try again."); }
     finally { mediaLock.current=false; setMediaBusy(false); setUploadProgress(null); }
   }
 
@@ -213,7 +266,7 @@ export function SkillPortfolio({skillId,fromProfile,startEditing=false}: {skillI
       setRemoveConfirm(null);
       await loadGallery();
       setUploadNotice("Picture removed.");
-    } catch(error) { setGalleryMessage(errorText(error)); }
+    } catch { setGalleryMessage("Unable to remove the picture. Please try again."); }
     finally { mediaLock.current=false; setMediaBusy(false); }
   }
 
@@ -293,17 +346,20 @@ export function SkillPortfolio({skillId,fromProfile,startEditing=false}: {skillI
         )}
         {galleryMessage && <div role="status" className="mt-3 rounded-lg border p-3 text-sm">{galleryMessage} <button type="button" onClick={()=>void loadGallery()} disabled={galleryLoading||mediaBusy} className="font-semibold underline">Retry</button></div>}
         {galleryLoading ? <p className="mt-4 text-sm text-gray-600">Loading media...</p> : media.length===0 ? <p className="mt-4 rounded-xl border border-dashed p-4 text-sm text-gray-600">No portfolio pictures yet.</p> : (
-          <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-3">
-            {media.map((item,index)=><article key={item.name} className="min-w-0 overflow-hidden rounded-xl border">
-              {item.url ? <a href={item.url} target="_blank" rel="noreferrer" className="block"><img src={item.url} alt={"Portfolio image "+(index+1)} loading="lazy" decoding="async" className="aspect-square w-full object-cover"/></a> : <p className="p-3 text-xs text-gray-600">Picture unavailable. <button type="button" onClick={()=>void loadGallery()} className="font-semibold underline">Retry</button></p>}
-              {isOwner && <div className="flex flex-wrap gap-1 p-2 text-xs">
-                <button type="button" disabled={mediaBusy} onClick={()=>choosePicture(item.name)} className="rounded-md px-2 py-1 font-medium hover:bg-gray-100 disabled:opacity-50">Replace</button>
+          <div className="mt-4 min-w-0" style={{containerType:"inline-size"}}>
+          <div role="region" aria-label="Portfolio pictures" tabIndex={media.length>4?0:undefined} className="grid grid-cols-2 items-start gap-2 overflow-y-auto" style={media.length>4?{maxHeight:isOwner?"calc(100cqw + 4.5rem)":"100cqw"}:undefined}>
+            {media.map((item,index)=><article key={item.name+":"+galleryVersion} className="min-w-0 overflow-hidden rounded-xl border">
+              <PortfolioPicture path={folder+"/"+item.name} index={index+1} onOpen={setViewerUrl}/>
+              {isOwner && <div className="flex h-9 items-center justify-center gap-1 px-1 text-xs">
+                {removeConfirm!==item.name&&<button type="button" disabled={mediaBusy} onClick={()=>choosePicture(item.name)} className="rounded-md px-1.5 py-1 font-medium hover:bg-gray-100 disabled:opacity-50">Replace</button>}
                 {removeConfirm===item.name ? <><button type="button" disabled={mediaBusy} onClick={()=>void remove(item.name)} className="rounded-md px-2 py-1 font-medium text-red-700">Confirm</button><button type="button" onClick={()=>setRemoveConfirm(null)} className="rounded-md px-2 py-1">Cancel</button></> : <button type="button" disabled={mediaBusy} onClick={()=>setRemoveConfirm(item.name)} className="rounded-md px-2 py-1 font-medium text-red-700 hover:bg-red-50 disabled:opacity-50">Remove</button>}
               </div>}
             </article>)}
           </div>
+          </div>
         )}
       </section>
+      {viewerUrl&&<PortfolioViewer url={viewerUrl} onClose={()=>setViewerUrl(null)}/>}
     </section>
   );
 }
