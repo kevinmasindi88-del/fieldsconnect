@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/browser";
 import {
   getActionErrorMessage,
@@ -381,7 +382,7 @@ async function createProcessedAvatarFile(
   return processedFile;
 }
 
-export function ProfileForm() {
+export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean } = {}) {
   const [form, setForm] = useState<ProfileFormState>(initialState);
   const [mentorSettings, setMentorSettings] =
     useState<MentorSettingsState>(initialMentorSettings);
@@ -888,6 +889,7 @@ export function ProfileForm() {
 
   useEffect(() => {
     if (
+      paymentsOnly &&
       PUBLIC_PAID_MENTORSHIPS_ENABLED &&
       form.mentorAvailable &&
       currentUserId &&
@@ -900,6 +902,7 @@ export function ProfileForm() {
     currentUserId,
     payoutBanks.length,
     PUBLIC_PAID_MENTORSHIPS_ENABLED,
+    paymentsOnly,
   ]);
 
   function updateMentorSetting<K extends keyof MentorSettingsState>(
@@ -1382,6 +1385,118 @@ export function ProfileForm() {
     }
   }
 
+  async function handlePaymentPricingSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage(null);
+    if (!paymentsOnly || !PAYMENT_SETUP_UI_ENABLED || !form.mentorAvailable || !isSupabaseConfigured()) return;
+      const payoutReady =
+        mentorPaymentAccount?.status === "active" &&
+        mentorPaymentAccount.can_receive_payments;
+
+      const paidDurations = [
+        ["3_months", mentorSettings.accepts3Month],
+        ["6_months", mentorSettings.accepts6Month],
+        ["1_year", mentorSettings.accepts1Year],
+      ] as const;
+
+      for (const [duration, accepted] of paidDurations) {
+        if (
+          PAYMENT_SETUP_UI_ENABLED &&
+          accepted &&
+          mentorshipPricing[duration].paymentMode ===
+            "paid"
+        ) {
+          if (PUBLIC_PAID_MENTORSHIPS_ENABLED && !payoutReady) {
+            setMessage(
+              "Set up a payout account before offering paid mentorship."
+            );
+            return;
+          }
+
+          try {
+            parseMentorshipPriceMinor(duration);
+          } catch (error) {
+            setMessage(
+              error instanceof Error
+                ? error.message
+                : "Enter a valid mentorship price."
+            );
+            return;
+          }
+        }
+      }
+
+
+    setIsSaving(true);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const {data: sessionData, error: sessionError} = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      const userId = sessionData.session?.user.id;
+      if (!userId || userId !== currentUserId) throw new Error("Please log in again.");
+      const {data: savedMentor,error: mentorError} = await supabase.from("mentor_profiles")
+        .select("accepts_3_month, accepts_6_month, accepts_1_year, accepts_ongoing")
+        .eq("mentor_id",userId).single();
+      if (mentorError) throw mentorError;
+      if (!savedMentor || savedMentor.accepts_3_month !== mentorSettings.accepts3Month ||
+          savedMentor.accepts_6_month !== mentorSettings.accepts6Month ||
+          savedMentor.accepts_1_year !== mentorSettings.accepts1Year ||
+          savedMentor.accepts_ongoing !== mentorSettings.acceptsOngoing) {
+        setMessage("Your mentorship periods have changed. Refresh this page before saving prices.");
+        return;
+      }
+          const offerRows = [
+          {
+            duration: "3_months" as const,
+            accepted: mentorSettings.accepts3Month,
+          },
+          {
+            duration: "6_months" as const,
+            accepted: mentorSettings.accepts6Month,
+          },
+          {
+            duration: "1_year" as const,
+            accepted: mentorSettings.accepts1Year,
+          },
+          {
+            duration: "ongoing" as const,
+            accepted: mentorSettings.acceptsOngoing,
+          },
+        ].map(({ duration, accepted }) => {
+          const paymentMode =
+            duration === "ongoing" || !accepted
+              ? "free"
+              : mentorshipPricing[duration].paymentMode;
+
+          return {
+            mentor_id: userId,
+            duration,
+            payment_mode: paymentMode,
+            price_amount_minor:
+              paymentMode === "paid"
+                ? parseMentorshipPriceMinor(duration)
+                : 0,
+            currency: "ZAR",
+            is_active: accepted,
+          };
+        });
+
+        const { error: offerError } =
+          await supabase
+            .from("mentorship_payment_offers")
+            .upsert(offerRows, {
+              onConflict: "mentor_id,duration",
+            });
+
+          if (offerError) throw offerError;
+      setMessage("Mentorship pricing saved.");
+    } catch (error) {
+      setMessage(getActionErrorMessage(error, "save mentorship pricing"));
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage(null);
@@ -1426,43 +1541,6 @@ export function ProfileForm() {
           "Maximum active mentees must be a whole number between 1 and 50."
         );
         return;
-      }
-
-      const payoutReady =
-        mentorPaymentAccount?.status === "active" &&
-        mentorPaymentAccount.can_receive_payments;
-
-      const paidDurations = [
-        ["3_months", mentorSettings.accepts3Month],
-        ["6_months", mentorSettings.accepts6Month],
-        ["1_year", mentorSettings.accepts1Year],
-      ] as const;
-
-      for (const [duration, accepted] of paidDurations) {
-        if (
-          PAYMENT_SETUP_UI_ENABLED &&
-          accepted &&
-          mentorshipPricing[duration].paymentMode ===
-            "paid"
-        ) {
-          if (PUBLIC_PAID_MENTORSHIPS_ENABLED && !payoutReady) {
-            setMessage(
-              "Set up a payout account before offering paid mentorship."
-            );
-            return;
-          }
-
-          try {
-            parseMentorshipPriceMinor(duration);
-          } catch (error) {
-            setMessage(
-              error instanceof Error
-                ? error.message
-                : "Enter a valid mentorship price."
-            );
-            return;
-          }
-        }
       }
 
       if (
@@ -1572,50 +1650,35 @@ export function ProfileForm() {
             .upsert(draftRows, { onConflict: "mentor_id,duration" });
           if (draftError) throw draftError;
         } else if (PAID_MENTORSHIP_OFFERS_ENABLED) {
-          const offerRows = [
-          {
-            duration: "3_months" as const,
-            accepted: mentorSettings.accepts3Month,
-          },
-          {
-            duration: "6_months" as const,
-            accepted: mentorSettings.accepts6Month,
-          },
-          {
-            duration: "1_year" as const,
-            accepted: mentorSettings.accepts1Year,
-          },
-          {
-            duration: "ongoing" as const,
-            accepted: mentorSettings.acceptsOngoing,
-          },
-        ].map(({ duration, accepted }) => {
-          const paymentMode =
-            duration === "ongoing" || !accepted
-              ? "free"
-              : mentorshipPricing[duration].paymentMode;
-
-          return {
-            mentor_id: userId,
-            duration,
-            payment_mode: paymentMode,
-            price_amount_minor:
-              paymentMode === "paid"
-                ? parseMentorshipPriceMinor(duration)
-                : 0,
-            currency: "ZAR",
-            is_active: accepted,
-          };
-        });
-
-        const { error: offerError } =
-          await supabase
+          // Profile changes only synchronize enabled programme periods; prices
+          // are edited exclusively on the dedicated payments page.
+          const { data: existingOffers, error: existingOffersError } = await supabase
             .from("mentorship_payment_offers")
-            .upsert(offerRows, {
-              onConflict: "mentor_id,duration",
-            });
-
-          if (offerError) throw offerError;
+            .select("duration, is_active")
+            .eq("mentor_id", userId);
+          if (existingOffersError) throw existingOffersError;
+          const periodRows = ([
+            ["3_months", mentorSettings.accepts3Month],
+            ["6_months", mentorSettings.accepts6Month],
+            ["1_year", mentorSettings.accepts1Year],
+            ["ongoing", mentorSettings.acceptsOngoing],
+          ] as const);
+          const newOffers = periodRows
+            .filter(([duration]) => !existingOffers?.some(offer => offer.duration === duration))
+            .map(([duration, accepted]) => ({mentor_id:userId, duration, payment_mode:"free", price_amount_minor:0, currency:"ZAR", is_active:accepted}));
+          if (newOffers.length) {
+            const {error} = await supabase.from("mentorship_payment_offers").upsert(newOffers,{onConflict:"mentor_id,duration",ignoreDuplicates:true});
+            if (error) throw error;
+          }
+          for (const [duration, accepted] of periodRows) {
+            const previous = existingOffers?.find(offer => offer.duration === duration);
+            if (previous && previous.is_active !== accepted) {
+              const {error} = await supabase.from("mentorship_payment_offers")
+                .update(accepted ? {is_active:true} : {is_active:false, payment_mode:"free", price_amount_minor:0})
+                .eq("mentor_id",userId).eq("duration",duration);
+              if (error) throw error;
+            }
+          }
         }
       } else {
         const { error: mentorDisableError } = await supabase
@@ -1652,6 +1715,377 @@ export function ProfileForm() {
     } finally {
       setIsSaving(false);
     }
+  }
+
+  if (paymentsOnly) {
+    return (
+      <form onSubmit={handlePaymentPricingSubmit} className="mx-auto flex w-full min-w-0 max-w-2xl flex-col gap-3 rounded-xl border bg-white p-3 sm:gap-4 sm:p-6">
+        <Link href="/profile" className="w-fit text-sm font-medium text-gray-600 hover:underline">← Back to profile</Link>
+        {isLoading ? <p className="text-sm text-gray-600">Loading mentorship payments...</p> :
+          PAYMENT_SETUP_UI_ENABLED && form.mentorAvailable ? (
+            <>
+                <section className="flex w-full min-w-0 flex-col gap-3 rounded-xl border bg-gray-50 p-3 sm:gap-4 sm:p-4">
+                  <div>
+                    <h3 className="font-semibold">
+                      Mentorship payments
+                    </h3>
+                    <p className="mt-1 text-sm text-gray-600">
+                      Choose free or paid programme pricing.
+                    </p>
+                  </div>
+
+                  <div className="w-full min-w-0 rounded-xl border bg-white p-3 sm:p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h4 className="text-sm font-semibold">
+                        Payout account
+                      </h4>
+                      <span className="rounded-full border px-3 py-1 text-xs font-medium">
+                        {mentorPaymentAccount?.status ===
+                          "active" &&
+                        mentorPaymentAccount.can_receive_payments
+                          ? PUBLIC_PAID_MENTORSHIPS_ENABLED
+                            ? "Payout account configured"
+                            : "Payout account on record"
+                          : mentorPaymentAccount?.status ===
+                              "pending_verification"
+                            ? "Pending verification"
+                            : "Not configured"}
+                      </span>
+                    </div>
+
+                    <p className="mt-3 rounded-lg border border-dashed p-3 text-xs leading-5 text-gray-600">
+                      Your banking details are encrypted in transit and securely processed by our payment provider. FieldsConnect does not store banking details.
+                    </p>
+
+                    {PUBLIC_PAID_MENTORSHIPS_ENABLED ? (
+                    <div className="mt-4 grid min-w-0 grid-cols-1 gap-3">
+                      <label className="flex min-w-0 flex-col gap-2 text-sm font-medium">
+                        Bank
+                        <select
+                          className="w-full min-w-0 rounded-lg border bg-white px-3 py-2"
+                          disabled={isLoadingPayoutBanks}
+                          value={payoutBankCode}
+                          onChange={(event) =>
+                            setPayoutBankCode(
+                              event.target.value
+                            )
+                          }
+                        >
+                          <option value="">
+                            {isLoadingPayoutBanks
+                              ? "Loading banks..."
+                              : "Select bank"}
+                          </option>
+                          {payoutBanks.map((bank) => (
+                            <option
+                              key={bank.code}
+                              value={bank.code}
+                            >
+                              {bank.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+
+                      <label className="flex min-w-0 flex-col gap-2 text-sm font-medium">
+                        Account holder name
+                        <input
+                          className="w-full min-w-0 rounded-lg border bg-white px-3 py-2"
+                          autoComplete="name"
+                          maxLength={120}
+                          value={payoutAccountName}
+                          onChange={(event) =>
+                            setPayoutAccountName(
+                              event.target.value
+                            )
+                          }
+                          placeholder="Name registered with your bank"
+                        />
+                      </label>
+
+                      <label className="flex min-w-0 flex-col gap-2 text-sm font-medium">
+                        Bank account number
+                        <div className="relative min-w-0">
+                          <input
+                            className="w-full min-w-0 rounded-lg border bg-white px-3 py-2 pr-12"
+                            autoComplete="off"
+                            inputMode="numeric"
+                            maxLength={20}
+                            type={
+                              isPayoutAccountNumberVisible
+                                ? "text"
+                                : "password"
+                            }
+                            value={payoutAccountNumber}
+                            onChange={(event) =>
+                              setPayoutAccountNumber(
+                                event.target.value.replace(
+                                  /\D/g,
+                                  ""
+                                )
+                              )
+                            }
+                            placeholder="Enter account number"
+                          />
+                          <button
+                            aria-label={
+                              isPayoutAccountNumberVisible
+                                ? "Hide bank account number"
+                                : "Show bank account number"
+                            }
+                            className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-gray-600 hover:text-black"
+                            onClick={() =>
+                              setIsPayoutAccountNumberVisible(
+                                (current) => !current
+                              )
+                            }
+                            title={
+                              isPayoutAccountNumberVisible
+                                ? "Hide account number"
+                                : "Show account number"
+                            }
+                            type="button"
+                          >
+                            {isPayoutAccountNumberVisible ? (
+                              <svg
+                                aria-hidden="true"
+                                className="h-5 w-5"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  d="M3 3l18 18M10.6 10.7a2 2 0 002.7 2.7M9.9 4.3A10.7 10.7 0 0112 4c5.5 0 9.2 5.1 9.2 5.1a13.8 13.8 0 01-3.3 3.8M6.2 6.2C4 7.7 2.8 9.1 2.8 9.1S6.5 14.2 12 14.2c1 0 1.9-.2 2.7-.5"
+                                  stroke="currentColor"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth="1.7"
+                                />
+                              </svg>
+                            ) : (
+                              <svg
+                                aria-hidden="true"
+                                className="h-5 w-5"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  d="M2.8 12S6.5 6.9 12 6.9 21.2 12 21.2 12 17.5 17.1 12 17.1 2.8 12 2.8 12z"
+                                  stroke="currentColor"
+                                  strokeLinejoin="round"
+                                  strokeWidth="1.7"
+                                />
+                                <circle
+                                  cx="12"
+                                  cy="12"
+                                  r="2.3"
+                                  stroke="currentColor"
+                                  strokeWidth="1.7"
+                                />
+                              </svg>
+                            )}
+                          </button>
+                        </div>
+                        <span className="text-xs font-normal text-gray-500">
+                          Use the eye icon to verify the number before saving.
+                        </span>
+                      </label>
+
+                      <button
+                        className="w-fit rounded-lg border bg-white px-4 py-2 text-sm font-medium disabled:opacity-50"
+                        disabled={isSavingPayoutAccount}
+                        onClick={() =>
+                          void savePayoutAccount()
+                        }
+                        type="button"
+                      >
+                        {isSavingPayoutAccount
+                          ? "Saving payout account..."
+                          : mentorPaymentAccount?.status ===
+                                "active" &&
+                              mentorPaymentAccount.can_receive_payments
+                            ? "Update payout account"
+                            : "Save payout account"}
+                      </button>
+
+                      {mentorPaymentAccount?.status === "pending_verification" && (
+                        <button type="button" className="w-fit rounded-lg border bg-white px-4 py-2 text-sm font-medium disabled:opacity-50" disabled={isLoadingPayoutBanks || isSavingPayoutAccount} onClick={() => void loadPayoutBanks(true)}>
+                          {isLoadingPayoutBanks ? "Checking verification..." : "Refresh verification"}
+                        </button>
+                      )}
+                      {payoutMessage && (
+                        <p className="text-sm text-gray-700">
+                          {payoutMessage}
+                        </p>
+                      )}
+                    </div>
+                    ) : (
+                      <p className="mt-3 text-sm leading-6 text-gray-600">
+                        Bank account linking and changes will open after FieldsConnect verifies
+                        its Paystack business activation, settlement details and production
+                        credentials. Existing payout records are retained. Do not enter bank
+                        account numbers in mentorship feedback or profile text.
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="w-full min-w-0 rounded-xl border bg-white p-3 sm:p-4">
+                    <h4 className="text-sm font-semibold">
+                      Mentorship pricing
+                    </h4>
+
+                    <div className="mt-4 grid min-w-0 grid-cols-1 gap-3">
+                      {(
+                        [
+                          [
+                            "3_months",
+                            "3 months",
+                            mentorSettings.accepts3Month,
+                          ],
+                          [
+                            "6_months",
+                            "6 months",
+                            mentorSettings.accepts6Month,
+                          ],
+                          [
+                            "1_year",
+                            "1 year",
+                            mentorSettings.accepts1Year,
+                          ],
+                          [
+                            "ongoing",
+                            "Full-time / ongoing",
+                            mentorSettings.acceptsOngoing,
+                          ],
+                        ] as const
+                      )
+                        .filter(
+                          ([, , accepted]) => accepted
+                        )
+                        .map(
+                          ([
+                            duration,
+                            label,
+                          ]) => {
+                            const isOngoing =
+                              duration === "ongoing";
+                            const pricing =
+                              mentorshipPricing[
+                                duration
+                              ];
+
+                            return (
+                              <div
+                                key={duration}
+                                className="grid w-full min-w-0 grid-cols-1 gap-3 rounded-lg border p-3 lg:grid-cols-[minmax(0,1fr)_140px_180px] lg:items-end"
+                              >
+                                <div>
+                                  <p className="text-sm font-medium">
+                                    {label}
+                                  </p>
+                                  <p className="mt-1 text-xs text-gray-500">
+                                    {isOngoing
+                                      ? "Free only"
+                                      : pricing.paymentMode ===
+                                          "paid"
+                                        ? "Paid mentorship"
+                                        : "Free mentorship"}
+                                  </p>
+                                </div>
+
+                                <label className="flex min-w-0 flex-col gap-2 text-xs font-medium">
+                                  Type
+                                  <select
+                                    className="rounded-lg border bg-white px-3 py-2 text-sm"
+                                    disabled={isOngoing}
+                                    value={
+                                      isOngoing
+                                        ? "free"
+                                        : pricing.paymentMode
+                                    }
+                                    onChange={(
+                                      event
+                                    ) =>
+                                      updateMentorshipPricing(
+                                        duration,
+                                        "paymentMode",
+                                        event.target.value
+                                      )
+                                    }
+                                  >
+                                    <option value="free">
+                                      Free
+                                    </option>
+                                    <option
+                                      value="paid"
+                                      disabled={
+                                        PUBLIC_PAID_MENTORSHIPS_ENABLED &&
+                                        !(
+                                          mentorPaymentAccount?.status ===
+                                            "active" &&
+                                          mentorPaymentAccount.can_receive_payments
+                                        )
+                                      }
+                                    >
+                                      Paid
+                                    </option>
+                                  </select>
+                                </label>
+
+                                <label className="flex min-w-0 flex-col gap-2 text-xs font-medium">
+                                  Programme price
+                                  <div className="flex w-full min-w-0 items-center rounded-lg border bg-white px-3">
+                                    <span className="text-sm text-gray-500">
+                                      R
+                                    </span>
+                                    <input
+                                      className="min-w-0 flex-1 px-2 py-2 text-sm outline-none disabled:bg-gray-50"
+                                      disabled={
+                                        isOngoing ||
+                                        pricing.paymentMode !==
+                                          "paid"
+                                      }
+                                      inputMode="decimal"
+                                      min="0.01"
+                                      step="0.01"
+                                      type="number"
+                                      value={pricing.price}
+                                      onChange={(
+                                        event
+                                      ) =>
+                                        updateMentorshipPricing(
+                                          duration,
+                                          "price",
+                                          event.target.value
+                                        )
+                                      }
+                                      placeholder="0.00"
+                                    />
+                                  </div>
+                                </label>
+                              </div>
+                            );
+                          }
+                        )}
+                    </div>
+
+                    {PUBLIC_PAID_MENTORSHIPS_ENABLED &&
+                      !(mentorPaymentAccount?.status === "active" &&
+                        mentorPaymentAccount.can_receive_payments) && (
+                        <p className="mt-3 text-xs text-gray-500">
+                          Set up a payout account to enable paid mentorship pricing.
+                        </p>
+                      )}
+                  </div>
+
+                </section>
+              <button type="submit" className="w-fit rounded-lg bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50" disabled={isSaving || isSavingPayoutAccount}>{isSaving ? "Saving..." : "Save pricing"}</button>
+            </>
+          ) : (
+            <p className="text-sm text-gray-600">Mentorship payments are not available for this profile. Save your mentor settings first.</p>
+          )}
+        {message && <p className={getMessageAlertClass(message)}>{message}</p>}
+      </form>
+    );
   }
 
   return (
@@ -2098,360 +2532,10 @@ export function ProfileForm() {
                 </fieldset>
 
                 {PAYMENT_SETUP_UI_ENABLED ? (
-                <section className="flex w-full min-w-0 flex-col gap-3 rounded-xl border bg-gray-50 p-3 sm:gap-4 sm:p-4">
-                  <div>
-                    <h3 className="font-semibold">
-                      Mentorship payments
-                    </h3>
-                    <p className="mt-1 text-sm text-gray-600">
-                      Choose free or paid programme pricing.
-                    </p>
-                  </div>
-
-                  <div className="w-full min-w-0 rounded-xl border bg-white p-3 sm:p-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h4 className="text-sm font-semibold">
-                        Payout account
-                      </h4>
-                      <span className="rounded-full border px-3 py-1 text-xs font-medium">
-                        {mentorPaymentAccount?.status ===
-                          "active" &&
-                        mentorPaymentAccount.can_receive_payments
-                          ? PUBLIC_PAID_MENTORSHIPS_ENABLED
-                            ? "Payout account configured"
-                            : "Payout account on record"
-                          : mentorPaymentAccount?.status ===
-                              "pending_verification"
-                            ? "Pending verification"
-                            : "Not configured"}
-                      </span>
-                    </div>
-
-                    <p className="mt-3 rounded-lg border border-dashed p-3 text-xs leading-5 text-gray-600">
-                      Your banking details are encrypted in transit and securely processed by our payment provider. FieldsConnect does not store banking details.
-                    </p>
-
-                    {PUBLIC_PAID_MENTORSHIPS_ENABLED ? (
-                    <div className="mt-4 grid min-w-0 grid-cols-1 gap-3">
-                      <label className="flex min-w-0 flex-col gap-2 text-sm font-medium">
-                        Bank
-                        <select
-                          className="w-full min-w-0 rounded-lg border bg-white px-3 py-2"
-                          disabled={isLoadingPayoutBanks}
-                          value={payoutBankCode}
-                          onChange={(event) =>
-                            setPayoutBankCode(
-                              event.target.value
-                            )
-                          }
-                        >
-                          <option value="">
-                            {isLoadingPayoutBanks
-                              ? "Loading banks..."
-                              : "Select bank"}
-                          </option>
-                          {payoutBanks.map((bank) => (
-                            <option
-                              key={bank.code}
-                              value={bank.code}
-                            >
-                              {bank.name}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-
-                      <label className="flex min-w-0 flex-col gap-2 text-sm font-medium">
-                        Account holder name
-                        <input
-                          className="w-full min-w-0 rounded-lg border bg-white px-3 py-2"
-                          autoComplete="name"
-                          maxLength={120}
-                          value={payoutAccountName}
-                          onChange={(event) =>
-                            setPayoutAccountName(
-                              event.target.value
-                            )
-                          }
-                          placeholder="Name registered with your bank"
-                        />
-                      </label>
-
-                      <label className="flex min-w-0 flex-col gap-2 text-sm font-medium">
-                        Bank account number
-                        <div className="relative min-w-0">
-                          <input
-                            className="w-full min-w-0 rounded-lg border bg-white px-3 py-2 pr-12"
-                            autoComplete="off"
-                            inputMode="numeric"
-                            maxLength={20}
-                            type={
-                              isPayoutAccountNumberVisible
-                                ? "text"
-                                : "password"
-                            }
-                            value={payoutAccountNumber}
-                            onChange={(event) =>
-                              setPayoutAccountNumber(
-                                event.target.value.replace(
-                                  /\D/g,
-                                  ""
-                                )
-                              )
-                            }
-                            placeholder="Enter account number"
-                          />
-                          <button
-                            aria-label={
-                              isPayoutAccountNumberVisible
-                                ? "Hide bank account number"
-                                : "Show bank account number"
-                            }
-                            className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-gray-600 hover:text-black"
-                            onClick={() =>
-                              setIsPayoutAccountNumberVisible(
-                                (current) => !current
-                              )
-                            }
-                            title={
-                              isPayoutAccountNumberVisible
-                                ? "Hide account number"
-                                : "Show account number"
-                            }
-                            type="button"
-                          >
-                            {isPayoutAccountNumberVisible ? (
-                              <svg
-                                aria-hidden="true"
-                                className="h-5 w-5"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                              >
-                                <path
-                                  d="M3 3l18 18M10.6 10.7a2 2 0 002.7 2.7M9.9 4.3A10.7 10.7 0 0112 4c5.5 0 9.2 5.1 9.2 5.1a13.8 13.8 0 01-3.3 3.8M6.2 6.2C4 7.7 2.8 9.1 2.8 9.1S6.5 14.2 12 14.2c1 0 1.9-.2 2.7-.5"
-                                  stroke="currentColor"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth="1.7"
-                                />
-                              </svg>
-                            ) : (
-                              <svg
-                                aria-hidden="true"
-                                className="h-5 w-5"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                              >
-                                <path
-                                  d="M2.8 12S6.5 6.9 12 6.9 21.2 12 21.2 12 17.5 17.1 12 17.1 2.8 12 2.8 12z"
-                                  stroke="currentColor"
-                                  strokeLinejoin="round"
-                                  strokeWidth="1.7"
-                                />
-                                <circle
-                                  cx="12"
-                                  cy="12"
-                                  r="2.3"
-                                  stroke="currentColor"
-                                  strokeWidth="1.7"
-                                />
-                              </svg>
-                            )}
-                          </button>
-                        </div>
-                        <span className="text-xs font-normal text-gray-500">
-                          Use the eye icon to verify the number before saving.
-                        </span>
-                      </label>
-
-                      <button
-                        className="w-fit rounded-lg border bg-white px-4 py-2 text-sm font-medium disabled:opacity-50"
-                        disabled={isSavingPayoutAccount}
-                        onClick={() =>
-                          void savePayoutAccount()
-                        }
-                        type="button"
-                      >
-                        {isSavingPayoutAccount
-                          ? "Saving payout account..."
-                          : mentorPaymentAccount?.status ===
-                                "active" &&
-                              mentorPaymentAccount.can_receive_payments
-                            ? "Update payout account"
-                            : "Save payout account"}
-                      </button>
-
-                      {mentorPaymentAccount?.status === "pending_verification" && (
-                        <button type="button" className="w-fit rounded-lg border bg-white px-4 py-2 text-sm font-medium disabled:opacity-50" disabled={isLoadingPayoutBanks || isSavingPayoutAccount} onClick={() => void loadPayoutBanks(true)}>
-                          {isLoadingPayoutBanks ? "Checking verification..." : "Refresh verification"}
-                        </button>
-                      )}
-                      {payoutMessage && (
-                        <p className="text-sm text-gray-700">
-                          {payoutMessage}
-                        </p>
-                      )}
-                    </div>
-                    ) : (
-                      <p className="mt-3 text-sm leading-6 text-gray-600">
-                        Bank account linking and changes will open after FieldsConnect verifies
-                        its Paystack business activation, settlement details and production
-                        credentials. Existing payout records are retained. Do not enter bank
-                        account numbers in mentorship feedback or profile text.
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="w-full min-w-0 rounded-xl border bg-white p-3 sm:p-4">
-                    <h4 className="text-sm font-semibold">
-                      Mentorship pricing
-                    </h4>
-
-                    <div className="mt-4 grid min-w-0 grid-cols-1 gap-3">
-                      {(
-                        [
-                          [
-                            "3_months",
-                            "3 months",
-                            mentorSettings.accepts3Month,
-                          ],
-                          [
-                            "6_months",
-                            "6 months",
-                            mentorSettings.accepts6Month,
-                          ],
-                          [
-                            "1_year",
-                            "1 year",
-                            mentorSettings.accepts1Year,
-                          ],
-                          [
-                            "ongoing",
-                            "Full-time / ongoing",
-                            mentorSettings.acceptsOngoing,
-                          ],
-                        ] as const
-                      )
-                        .filter(
-                          ([, , accepted]) => accepted
-                        )
-                        .map(
-                          ([
-                            duration,
-                            label,
-                          ]) => {
-                            const isOngoing =
-                              duration === "ongoing";
-                            const pricing =
-                              mentorshipPricing[
-                                duration
-                              ];
-
-                            return (
-                              <div
-                                key={duration}
-                                className="grid w-full min-w-0 grid-cols-1 gap-3 rounded-lg border p-3 lg:grid-cols-[minmax(0,1fr)_140px_180px] lg:items-end"
-                              >
-                                <div>
-                                  <p className="text-sm font-medium">
-                                    {label}
-                                  </p>
-                                  <p className="mt-1 text-xs text-gray-500">
-                                    {isOngoing
-                                      ? "Free only"
-                                      : pricing.paymentMode ===
-                                          "paid"
-                                        ? "Paid mentorship"
-                                        : "Free mentorship"}
-                                  </p>
-                                </div>
-
-                                <label className="flex min-w-0 flex-col gap-2 text-xs font-medium">
-                                  Type
-                                  <select
-                                    className="rounded-lg border bg-white px-3 py-2 text-sm"
-                                    disabled={isOngoing}
-                                    value={
-                                      isOngoing
-                                        ? "free"
-                                        : pricing.paymentMode
-                                    }
-                                    onChange={(
-                                      event
-                                    ) =>
-                                      updateMentorshipPricing(
-                                        duration,
-                                        "paymentMode",
-                                        event.target.value
-                                      )
-                                    }
-                                  >
-                                    <option value="free">
-                                      Free
-                                    </option>
-                                    <option
-                                      value="paid"
-                                      disabled={
-                                        PUBLIC_PAID_MENTORSHIPS_ENABLED &&
-                                        !(
-                                          mentorPaymentAccount?.status ===
-                                            "active" &&
-                                          mentorPaymentAccount.can_receive_payments
-                                        )
-                                      }
-                                    >
-                                      Paid
-                                    </option>
-                                  </select>
-                                </label>
-
-                                <label className="flex min-w-0 flex-col gap-2 text-xs font-medium">
-                                  Programme price
-                                  <div className="flex w-full min-w-0 items-center rounded-lg border bg-white px-3">
-                                    <span className="text-sm text-gray-500">
-                                      R
-                                    </span>
-                                    <input
-                                      className="min-w-0 flex-1 px-2 py-2 text-sm outline-none disabled:bg-gray-50"
-                                      disabled={
-                                        isOngoing ||
-                                        pricing.paymentMode !==
-                                          "paid"
-                                      }
-                                      inputMode="decimal"
-                                      min="0.01"
-                                      step="0.01"
-                                      type="number"
-                                      value={pricing.price}
-                                      onChange={(
-                                        event
-                                      ) =>
-                                        updateMentorshipPricing(
-                                          duration,
-                                          "price",
-                                          event.target.value
-                                        )
-                                      }
-                                      placeholder="0.00"
-                                    />
-                                  </div>
-                                </label>
-                              </div>
-                            );
-                          }
-                        )}
-                    </div>
-
-                    {PUBLIC_PAID_MENTORSHIPS_ENABLED &&
-                      !(mentorPaymentAccount?.status === "active" &&
-                        mentorPaymentAccount.can_receive_payments) && (
-                        <p className="mt-3 text-xs text-gray-500">
-                          Set up a payout account to enable paid mentorship pricing.
-                        </p>
-                      )}
-                  </div>
-
-                </section>
+                  <Link href="/profile/mentorship-payments" className="flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border bg-gray-50 p-3 font-semibold hover:bg-gray-100 sm:p-4">
+                    <span>Mentorship payments</span>
+                    <svg aria-hidden="true" className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>
+                  </Link>
                 ) : (
                 <section className="w-full min-w-0 rounded-xl border bg-gray-50 p-3 sm:p-4" aria-label="Mentorship payments launch status">
                   <h3 className="font-semibold">Paid mentorship option coming soon</h3>
