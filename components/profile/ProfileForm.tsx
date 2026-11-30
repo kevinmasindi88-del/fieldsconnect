@@ -1724,7 +1724,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
         {isLoading ? <p className="text-sm text-gray-600">Loading mentorship payments...</p> :
           PAYMENT_SETUP_UI_ENABLED && form.mentorAvailable ? (
             <>
-                <section className="flex w-full min-w-0 flex-col gap-3 rounded-xl border bg-gray-50 p-3 sm:gap-4 sm:p-4">
+                <section className="flex w-full min-w-0 flex-col gap-3 sm:gap-4">
                   <div>
                     <h3 className="font-semibold">
                       Mentorship payments
