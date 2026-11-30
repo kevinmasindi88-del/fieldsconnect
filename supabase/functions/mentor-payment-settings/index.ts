@@ -262,23 +262,23 @@ Deno.serve(async (req: Request) => {
         left.name.localeCompare(right.name)
       );
 
-    // Provider verification can change after an account is submitted.
+    // Provider account readiness can change after an account is submitted.
     const { data: liveAccount, error: lookupError } = await adminClient
       .from("mentor_payment_accounts").select("provider_account_code")
       .eq("mentor_id",userData.user.id).eq("provider_mode","live").maybeSingle();
     if (lookupError) return jsonResponse({ok:false,error:"payment_account_lookup_failed"},500);
     let payoutAccount: {status: string; can_receive_payments: boolean} | null = null;
     if (liveAccount) {
-      let verified = false;
+      let ready = false;
       try {
         const response = await fetch("https://api.paystack.co/subaccount/" + encodeURIComponent(liveAccount.provider_account_code), {headers:{Authorization:"Bearer " + paystackSecretKey}});
         const result = await response.json() as PaystackSubaccountResponse;
         const account = result.data;
-        verified = response.ok && result.status === true && account?.subaccount_code === liveAccount.provider_account_code &&
+        ready = response.ok && result.status === true && account?.subaccount_code === liveAccount.provider_account_code &&
           account?.domain === "live" && account.currency === "ZAR" && account.active === true &&
-          account.is_verified === true && Number(account.percentage_charge) === 15;
-      } catch { /* Fail closed; do not treat an unreachable account as verified. */ }
-      payoutAccount = {status:verified?"active":"pending_verification",can_receive_payments:verified};
+          Number(account.percentage_charge) === 15;
+      } catch { /* Fail closed; do not treat an unreachable account as ready. */ }
+      payoutAccount = {status:ready?"active":"pending_verification",can_receive_payments:ready};
       const {error: statusError} = await adminClient.from("mentor_payment_accounts").update(payoutAccount)
         .eq("mentor_id",userData.user.id).eq("provider_mode","live").eq("provider_account_code",liveAccount.provider_account_code);
       if (statusError) return jsonResponse({ok:false,error:"payment_account_save_failed"},500);
@@ -516,7 +516,7 @@ Deno.serve(async (req: Request) => {
     );
   }
 
-  const ready = providerPayload.data?.is_verified === true && providerPayload.data?.active === true && Number(providerPayload.data?.percentage_charge) === 15;
+  const ready = providerPayload.data?.active === true && Number(providerPayload.data?.percentage_charge) === 15;
   const {
     error: saveError,
   } = await adminClient

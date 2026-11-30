@@ -373,7 +373,7 @@ Deno.serve(async (req: Request) => {
     const result = await response.json();
     const account = result?.data;
     if (!response.ok || result?.status !== true || account?.subaccount_code !== prepared.subaccount_code ||
-      account?.domain !== "live" || account?.currency !== "ZAR" || account?.is_verified !== true ||
+      account?.domain !== "live" || account?.currency !== "ZAR" ||
       account?.active !== true || Number(account?.percentage_charge) !== 15) {
       return jsonResponse({ok:false,error:"live_payout_not_verified"},409);
     }

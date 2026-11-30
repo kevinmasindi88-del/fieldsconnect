@@ -873,7 +873,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
       setPayoutAccountNumber("");
       setIsPayoutAccountNumberVisible(false);
       setPayoutMessage(
-        ready ? "Payout account is ready to receive mentorship payments." : "Payout account submitted. Awaiting Paystack verification."
+        ready ? "Payout account is ready to receive mentorship payments." : "Payout account is not ready. Check your bank details and try again."
       );
     } catch (error) {
       setPayoutMessage(
@@ -1408,7 +1408,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
         ) {
           if (PUBLIC_PAID_MENTORSHIPS_ENABLED && !payoutReady) {
             setMessage(
-              "Verify your live payout account before saving paid mentorship pricing."
+              "Save your payout account before saving paid mentorship pricing."
             );
             return;
           }
@@ -1748,7 +1748,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
                             : "Payout account on record"
                           : mentorPaymentAccount?.status ===
                               "pending_verification"
-                            ? "Pending verification"
+                            ? "Not configured"
                             : "Not configured"}
                       </span>
                     </div>
@@ -1907,11 +1907,6 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
                             : "Save payout account"}
                       </button>
 
-                      {mentorPaymentAccount?.status === "pending_verification" && (
-                        <button type="button" className="w-fit rounded-lg border bg-white px-4 py-2 text-sm font-medium disabled:opacity-50" disabled={isLoadingPayoutBanks || isSavingPayoutAccount} onClick={() => void loadPayoutBanks(true)}>
-                          {isLoadingPayoutBanks ? "Checking verification..." : "Refresh verification"}
-                        </button>
-                      )}
                       {payoutMessage && (
                         <p className="text-sm text-gray-700">
                           {payoutMessage}
@@ -2062,7 +2057,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
                       !(mentorPaymentAccount?.status === "active" &&
                         mentorPaymentAccount.can_receive_payments) && (
                         <p className="mt-3 text-xs text-gray-500">
-                          A verified live payout account is required before saving paid pricing.
+                          Save your payout account before saving paid pricing.
                         </p>
                       )}
                   </div>
