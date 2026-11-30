@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { MarketReviews, type RatingSummary } from "@/components/market/MarketReviews";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/browser";
 
 type Kind = "service" | "product";
@@ -36,6 +37,16 @@ export function MarketWorkflow() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
+  const [ratings, setRatings] = useState<Record<string, RatingSummary>>({});
+  const [reviewsFor, setReviewsFor] = useState<string | null>(null);
+
+  async function loadRatings() {
+    const { data, error } = await getSupabaseBrowserClient().from("market_listing_ratings").select("listing_id,average_rating,review_count");
+    if (error) throw error;
+    const next: Record<string, RatingSummary> = {};
+    for (const row of data ?? []) next[row.listing_id] = { average_rating: Number(row.average_rating), review_count: Number(row.review_count) };
+    setRatings(next);
+  }
 
   async function loadListings() {
     const supabase = getSupabaseBrowserClient();
@@ -55,6 +66,7 @@ export function MarketWorkflow() {
     setListings(rows);
     setImages(urls);
     setNames(people);
+    try { await loadRatings(); } catch { setRatings({}); }
   }
 
   useEffect(() => {
@@ -80,7 +92,7 @@ export function MarketWorkflow() {
     }
     void start();
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") { setAccess("denied"); setListings([]); setImages({}); setNames({}); setUserId(""); }
+      if (event === "SIGNED_OUT") { setAccess("denied"); setListings([]); setImages({}); setNames({}); setUserId(""); setRatings({}); setReviewsFor(null); }
     });
     return () => { active = false; subscription.unsubscribe(); };
   }, []);
@@ -142,13 +154,14 @@ export function MarketWorkflow() {
       const { error } = await supabase.from("market_listings").delete().eq("id", row.id).eq("owner_id", userId);
       if (error) throw error;
       if (row.image_path) await supabase.storage.from(bucket).remove([row.image_path]);
-      setSelected(null); await loadListings();
+      setSelected(null); setReviewsFor(null); await loadListings();
     } catch { setMessage("Could not delete the listing. Please try again."); }
     finally { setBusy(false); }
   }
 
   const visible = listings.filter(row => (filter === "all" || row.kind === filter) && (!mine || row.owner_id === userId) && (row.title + " " + row.description).toLowerCase().includes(query.trim().toLowerCase()));
   const detail = listings.find(row => row.id === selected);
+  const reviewListing = listings.find(row => row.id === reviewsFor);
   if (access !== "allowed") return <div className="mx-auto max-w-3xl px-4 py-12 text-sm text-gray-600">{access === "loading" ? "Loading Market..." : access === "error" ? "Market could not load. Please refresh." : <>Market is not available for this account. <Link className="underline" href="/profile">Back to profile</Link></>}</div>;
 
   return (
@@ -180,14 +193,20 @@ export function MarketWorkflow() {
         <p className="font-semibold">{detail.price_minor == null ? "Price on request" : money.format(detail.price_minor / 100)}</p>
         <p className="whitespace-pre-wrap text-sm text-gray-700">{detail.description}</p>
         <Link href={"/profile/" + detail.owner_id} className="text-sm underline">{names[detail.owner_id] ?? "View profile"}</Link>
+        <button type="button" className="block text-sm text-gray-700 hover:underline" onClick={() => setReviewsFor(detail.id)}><span aria-hidden="true" className="text-amber-500">★</span> {ratings[detail.id]?.review_count ? ratings[detail.id].average_rating.toFixed(1) + " (" + ratings[detail.id].review_count + ")" : "No reviews yet"}</button>
         <p className="text-xs text-gray-500">Hire and Buy checkout will be added in a later phase.</p>
       </section>}
+      {reviewListing && <MarketReviews key={reviewListing.id} listingId={reviewListing.id} listingTitle={reviewListing.title} summary={ratings[reviewListing.id]} onClose={() => setReviewsFor(null)} onSaved={loadRatings} />}
       {visible.length === 0 ? <p className="rounded-xl border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500">{listings.length ? "No matching listings." : "No listings yet. Create your first product or service."}</p> :
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
           {visible.map(row => <article key={row.id} className="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white">
-            <button type="button" className="block w-full text-left" onClick={() => setSelected(row.id)}>
+            <button type="button" className="block w-full text-left" onClick={() => { setReviewsFor(null); setSelected(row.id); }}>
               <div className="aspect-[4/3] bg-gray-100">{row.image_path && images[row.image_path] ? <img src={images[row.image_path]} alt={row.title} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-sm text-gray-500">{row.kind === "service" ? "Service" : "Product"}</div>}</div>
               <div className="space-y-1 p-3"><p className="text-xs text-gray-500">{row.kind === "service" ? "Hire · Service" : "Buy · Product"}</p><h3 className="break-words font-medium">{row.title}</h3><p className="text-sm font-semibold">{row.price_minor == null ? "Price on request" : money.format(row.price_minor / 100)}</p><p className="truncate text-xs text-gray-500">{names[row.owner_id] ?? "Member"}</p></div>
+            </button>
+            <button type="button" aria-label={"View reviews for " + row.title} className="mx-3 mb-3 flex items-center gap-1 text-xs text-gray-700 hover:underline" onClick={() => { setSelected(null); setReviewsFor(row.id); }}>
+              <span aria-hidden="true" className="text-amber-500">★</span>
+              {ratings[row.id]?.review_count ? ratings[row.id].average_rating.toFixed(1) + " (" + ratings[row.id].review_count + ")" : "No reviews yet"}
             </button>
             {row.owner_id === userId && <div className="flex flex-wrap gap-2 px-3 pb-3"><button type="button" className="text-xs font-medium underline" disabled={busy} onClick={() => openForm(row)}>Edit</button><button type="button" className="text-xs text-gray-600 underline" disabled={busy} onClick={() => void remove(row)}>Delete</button></div>}
           </article>)}
