@@ -1719,7 +1719,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
 
   if (paymentsOnly) {
     return (
-      <form onSubmit={handlePaymentPricingSubmit} className="mx-auto flex w-full min-w-0 max-w-2xl flex-col gap-3 rounded-xl border bg-white p-3 sm:gap-4 sm:p-6">
+      <form onSubmit={handlePaymentPricingSubmit} className="mx-auto flex w-full min-w-0 max-w-2xl flex-col gap-3 sm:gap-4">
         <Link href="/profile" className="w-fit text-sm font-medium text-gray-600 hover:underline">← Back to profile</Link>
         {isLoading ? <p className="text-sm text-gray-600">Loading mentorship payments...</p> :
           PAYMENT_SETUP_UI_ENABLED && form.mentorAvailable ? (
