@@ -1408,7 +1408,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
         ) {
           if (PUBLIC_PAID_MENTORSHIPS_ENABLED && !payoutReady) {
             setMessage(
-              "Set up a payout account before offering paid mentorship."
+              "Verify your live payout account before saving paid mentorship pricing."
             );
             return;
           }
@@ -2015,17 +2015,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
                                     <option value="free">
                                       Free
                                     </option>
-                                    <option
-                                      value="paid"
-                                      disabled={
-                                        PUBLIC_PAID_MENTORSHIPS_ENABLED &&
-                                        !(
-                                          mentorPaymentAccount?.status ===
-                                            "active" &&
-                                          mentorPaymentAccount.can_receive_payments
-                                        )
-                                      }
-                                    >
+                                    <option value="paid">
                                       Paid
                                     </option>
                                   </select>
@@ -2072,7 +2062,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
                       !(mentorPaymentAccount?.status === "active" &&
                         mentorPaymentAccount.can_receive_payments) && (
                         <p className="mt-3 text-xs text-gray-500">
-                          Set up a payout account to enable paid mentorship pricing.
+                          A verified live payout account is required before saving paid pricing.
                         </p>
                       )}
                   </div>
