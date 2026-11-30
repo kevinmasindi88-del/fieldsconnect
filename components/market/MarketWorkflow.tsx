@@ -1,0 +1,197 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/browser";
+
+type Kind = "service" | "product";
+type Listing = { id: string; owner_id: string; skill_id: string | null; kind: Kind; title: string; description: string; price_minor: number | null; image_path: string | null; created_at: string };
+type Skill = { id: string; name: string };
+type Filter = "all" | Kind;
+const bucket = "market-listing-images";
+const columns = "id,owner_id,skill_id,kind,title,description,price_minor,image_path,created_at";
+const money = new Intl.NumberFormat("en-ZA", { style: "currency", currency: "ZAR" });
+const control = "w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900";
+const secondary = "rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700";
+const primary = "rounded-lg bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50";
+
+export function MarketWorkflow() {
+  const [access, setAccess] = useState<"loading" | "allowed" | "denied" | "error">("loading");
+  const [userId, setUserId] = useState("");
+  const [listings, setListings] = useState<Listing[]>([]);
+  const [skills, setSkills] = useState<Skill[]>([]);
+  const [images, setImages] = useState<Record<string, string>>({});
+  const [names, setNames] = useState<Record<string, string>>({});
+  const [filter, setFilter] = useState<Filter>("all");
+  const [query, setQuery] = useState("");
+  const [mine, setMine] = useState(false);
+  const [editing, setEditing] = useState<Listing | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
+  const [kind, setKind] = useState<Kind>("service");
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [price, setPrice] = useState("");
+  const [skillId, setSkillId] = useState("");
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [selected, setSelected] = useState<string | null>(null);
+
+  async function loadListings() {
+    const supabase = getSupabaseBrowserClient();
+    const { data, error } = await supabase.from("market_listings").select(columns).order("created_at", { ascending: false });
+    if (error) throw error;
+    const rows = (data ?? []) as Listing[];
+    const paths = [...new Set(rows.flatMap(row => row.image_path ? [row.image_path] : []))];
+    const owners = [...new Set(rows.map(row => row.owner_id))];
+    const imageResult = paths.length ? await supabase.storage.from(bucket).createSignedUrls(paths, 3600) : null;
+    const profileResult = owners.length ? await supabase.from("profiles").select("id,display_name").in("id", owners) : null;
+    const urls: Record<string, string> = {};
+    for (const item of imageResult?.data ?? []) {
+      if (item.path && item.signedUrl) urls[item.path] = item.signedUrl;
+    }
+    const people: Record<string, string> = {};
+    for (const person of profileResult?.data ?? []) people[person.id] = person.display_name ?? "Member";
+    setListings(rows);
+    setImages(urls);
+    setNames(people);
+  }
+
+  useEffect(() => {
+    let active = true;
+    if (!isSupabaseConfigured()) { setAccess("error"); return; }
+    const supabase = getSupabaseBrowserClient();
+    async function start() {
+      try {
+        const { data: auth, error: authError } = await supabase.auth.getUser();
+        if (authError || !auth.user) { if (active) setAccess("denied"); return; }
+        const id = auth.user.id;
+        const { data: membership, error } = await supabase.from("market_preview_members").select("profile_id").eq("profile_id", id).maybeSingle();
+        if (error) throw error;
+        if (!active) return;
+        if (!membership) { setAccess("denied"); return; }
+        setUserId(id);
+        const { data: skillRows } = await supabase.from("skills").select("id,name").eq("profile_id", id).is("deleted_at", null).order("name");
+        if (!active) return;
+        setSkills((skillRows ?? []) as Skill[]);
+        await loadListings();
+        if (active) setAccess("allowed");
+      } catch { if (active) setAccess("error"); }
+    }
+    void start();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") { setAccess("denied"); setListings([]); setImages({}); setNames({}); setUserId(""); }
+    });
+    return () => { active = false; subscription.unsubscribe(); };
+  }, []);
+
+  function openForm(row?: Listing) {
+    setEditing(row ?? null);
+    setKind(row?.kind ?? "service");
+    setTitle(row?.title ?? "");
+    setDescription(row?.description ?? "");
+    setPrice(row?.price_minor == null ? "" : String(row.price_minor / 100));
+    setSkillId(row?.skill_id ?? "");
+    setPhoto(null);
+    setMessage("");
+    setFormOpen(true);
+  }
+
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    if (busy || access !== "allowed") return;
+    if (!title.trim()) { setMessage("Enter a listing title."); return; }
+    const amount = price.trim() === "" ? null : Math.round(Number(price) * 100);
+    if (amount !== null && (!Number.isSafeInteger(amount) || amount < 0)) { setMessage("Enter a valid price."); return; }
+    if (photo && (!["image/jpeg","image/png","image/webp"].includes(photo.type) || photo.size > 10 * 1024 * 1024)) {
+      setMessage("Choose a JPG, PNG or WebP image up to 10 MB."); return;
+    }
+    setBusy(true); setMessage("");
+    const supabase = getSupabaseBrowserClient();
+    let uploaded: string | null = null;
+    let saved = false;
+    try {
+      if (photo) {
+        const ext = photo.type === "image/png" ? "png" : photo.type === "image/webp" ? "webp" : "jpg";
+        const path = userId + "/" + crypto.randomUUID() + "." + ext;
+        const { error } = await supabase.storage.from(bucket).upload(path, photo, { contentType: photo.type });
+        if (error) throw error;
+        uploaded = path;
+      }
+      const payload = { kind, title: title.trim(), description: description.trim(), price_minor: amount, skill_id: skillId || null, image_path: uploaded ?? editing?.image_path ?? null, updated_at: new Date().toISOString() };
+      const result = editing
+        ? await supabase.from("market_listings").update(payload).eq("id", editing.id).eq("owner_id", userId).select("id").single()
+        : await supabase.from("market_listings").insert(payload).select("id").single();
+      if (result.error) throw result.error;
+      saved = true;
+      if (uploaded && editing?.image_path) await supabase.storage.from(bucket).remove([editing.image_path]);
+      setFormOpen(false); setEditing(null); setPhoto(null);
+      await loadListings();
+      setMessage("Listing saved.");
+    } catch {
+      if (uploaded && !saved) await supabase.storage.from(bucket).remove([uploaded]);
+      setMessage(saved ? "Listing saved, but the feed could not refresh. Reload the page." : "Could not save the listing. Please try again.");
+    } finally { setBusy(false); }
+  }
+
+  async function remove(row: Listing) {
+    if (busy || !window.confirm("Delete this listing?")) return;
+    setBusy(true); setMessage("");
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { error } = await supabase.from("market_listings").delete().eq("id", row.id).eq("owner_id", userId);
+      if (error) throw error;
+      if (row.image_path) await supabase.storage.from(bucket).remove([row.image_path]);
+      setSelected(null); await loadListings();
+    } catch { setMessage("Could not delete the listing. Please try again."); }
+    finally { setBusy(false); }
+  }
+
+  const visible = listings.filter(row => (filter === "all" || row.kind === filter) && (!mine || row.owner_id === userId) && (row.title + " " + row.description).toLowerCase().includes(query.trim().toLowerCase()));
+  const detail = listings.find(row => row.id === selected);
+  if (access !== "allowed") return <div className="mx-auto max-w-3xl px-4 py-12 text-sm text-gray-600">{access === "loading" ? "Loading Market..." : access === "error" ? "Market could not load. Please refresh." : <>Market is not available for this account. <Link className="underline" href="/profile">Back to profile</Link></>}</div>;
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-5 px-4 py-5 sm:px-6">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold text-gray-950">Market</h1>
+        <button type="button" className={primary} onClick={() => openForm()}>+ Create listing</button>
+      </header>
+      <input aria-label="Search Market" className={control} value={query} onChange={e => setQuery(e.target.value)} placeholder="Search products and services" />
+      <div className="flex flex-wrap items-center gap-2">
+        {([["all","All"],["service","Hire"],["product","Buy"]] as const).map(([value,label]) => <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)} className={filter === value ? primary : secondary}>{label}</button>)}
+        <button type="button" aria-pressed={mine} onClick={() => setMine(!mine)} className={mine ? primary : secondary}>My listings</button>
+      </div>
+      {message && <p role="status" className="text-sm text-gray-700">{message}</p>}
+      {formOpen && <form onSubmit={save} className="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
+        <div className="flex items-center justify-between"><h2 className="font-semibold">{editing ? "Edit listing" : "Create listing"}</h2><button type="button" className={secondary} disabled={busy} onClick={() => setFormOpen(false)}>Cancel</button></div>
+        <div className="flex gap-2"><button type="button" aria-pressed={kind === "service"} className={kind === "service" ? primary : secondary} onClick={() => setKind("service")}>Offer a service</button><button type="button" aria-pressed={kind === "product"} className={kind === "product" ? primary : secondary} onClick={() => setKind("product")}>Sell a product</button></div>
+        <label className="block text-sm font-medium">Title<input required maxLength={160} className={control} value={title} onChange={e => setTitle(e.target.value)} /></label>
+        <label className="block text-sm font-medium">Description<textarea rows={3} className={control} value={description} onChange={e => setDescription(e.target.value)} /></label>
+        <label className="block text-sm font-medium">Price (R)<input type="number" min="0" step="0.01" className={control} value={price} onChange={e => setPrice(e.target.value)} placeholder="Optional" /></label>
+        <label className="block text-sm font-medium">Related skill<select className={control} value={skillId} onChange={e => setSkillId(e.target.value)}><option value="">None</option>{skills.map(skill => <option key={skill.id} value={skill.id}>{skill.name}</option>)}</select></label>
+        <label className="block text-sm font-medium">Photo<input type="file" accept="image/jpeg,image/png,image/webp" className="mt-1 block w-full text-sm" onChange={e => setPhoto(e.target.files?.[0] ?? null)} /></label>
+        {editing?.image_path && !photo && <p className="text-xs text-gray-500">Current photo will be kept.</p>}
+        <button type="submit" className={primary} disabled={busy}>{busy ? "Saving..." : "Save listing"}</button>
+      </form>}
+      {detail && <section className="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
+        <div className="flex items-start justify-between gap-3"><h2 className="text-lg font-semibold">{detail.title}</h2><button className={secondary} type="button" onClick={() => setSelected(null)}>Close</button></div>
+        {detail.image_path && images[detail.image_path] && <img src={images[detail.image_path]} alt={detail.title} className="max-h-80 w-full rounded-lg object-contain" />}
+        <p className="font-semibold">{detail.price_minor == null ? "Price on request" : money.format(detail.price_minor / 100)}</p>
+        <p className="whitespace-pre-wrap text-sm text-gray-700">{detail.description}</p>
+        <Link href={"/profile/" + detail.owner_id} className="text-sm underline">{names[detail.owner_id] ?? "View profile"}</Link>
+        <p className="text-xs text-gray-500">Hire and Buy checkout will be added in a later phase.</p>
+      </section>}
+      {visible.length === 0 ? <p className="rounded-xl border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500">{listings.length ? "No matching listings." : "No listings yet. Create your first product or service."}</p> :
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+          {visible.map(row => <article key={row.id} className="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white">
+            <button type="button" className="block w-full text-left" onClick={() => setSelected(row.id)}>
+              <div className="aspect-[4/3] bg-gray-100">{row.image_path && images[row.image_path] ? <img src={images[row.image_path]} alt={row.title} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-sm text-gray-500">{row.kind === "service" ? "Service" : "Product"}</div>}</div>
+              <div className="space-y-1 p-3"><p className="text-xs text-gray-500">{row.kind === "service" ? "Hire · Service" : "Buy · Product"}</p><h3 className="break-words font-medium">{row.title}</h3><p className="text-sm font-semibold">{row.price_minor == null ? "Price on request" : money.format(row.price_minor / 100)}</p><p className="truncate text-xs text-gray-500">{names[row.owner_id] ?? "Member"}</p></div>
+            </button>
+            {row.owner_id === userId && <div className="flex flex-wrap gap-2 px-3 pb-3"><button type="button" className="text-xs font-medium underline" disabled={busy} onClick={() => openForm(row)}>Edit</button><button type="button" className="text-xs text-gray-600 underline" disabled={busy} onClick={() => void remove(row)}>Delete</button></div>}
+          </article>)}
+        </div>}
+    </div>
+  );
+}
