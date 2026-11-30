@@ -26,3 +26,8 @@ enabled = true
 verify_jwt = true
 import_map = "./functions/mentor-payment-settings/deno.json"
 entrypoint = "./functions/mentor-payment-settings/index.ts"
+
+[functions.paystack-mentorship-live-webhook]
+verify_jwt = false
+import_map = "./functions/paystack-mentorship-live-webhook/deno.json"
+entrypoint = "./functions/paystack-mentorship-live-webhook/index.ts"

@@ -58,3 +58,10 @@
 - https://paystack.com/docs/payments/refunds/
 - https://support.paystack.com/en/articles/2127106
 - https://support.paystack.com/en/articles/2130434
+
+## Live cutover — 30 November 2026
+
+- Dashboard screenshots confirm Live/Approved, corporate settlement account linked, available subaccount/split UI; prior test subaccount 15:85 remains unverified. Existing sandbox success is historical evidence; do not repeat full sandbox campaign.
+- Live callback remains transaction-specific. Separate live webhook endpoint: /functions/v1/paystack-mentorship-live-webhook; requires FC_PAYSTACK_LIVE_SECRET_KEY. Keep existing PAYSTACK_SECRET_KEY and test webhook unchanged. No keys in repository or chat.
+- New nullable provider_mode columns on orders and mentor accounts distinguish legacy/unclassified from explicitly live records; no historical reclassification. Live webhook verifies HMAC, provider domain, reference namespace FCM-LIVE- plus 32 lowercase hex characters, and matches only explicitly live orders before existing fulfillment RPC. Unknown live mentorship references return non-2xx for retry/investigation.
+- Public freeze stays active. Before live checkout: bind mode in trusted order creation/initialization, ensure verified live subaccounts and separate credentials, agree settlement model with provider, targeted regression, controlled live transaction and reconciliation. Live webhook only covers successful charges; refund/dispute event reconciliation still required. No live transactions authorized by this document.
