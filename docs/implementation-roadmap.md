@@ -132,3 +132,10 @@ Build the MVP ticket-by-ticket against approved documentation. Do not implement 
 - Mobile checks pass.
 - Demo users are seeded.
 - Backup/export/recovery process is documented and tested.
+
+## Phase 8: Commercial ecosystem — 30 November 2026
+
+Paystack merchant activation confirmed by email; YC co-founder matching profile submitted, awaiting review. Existing production: `fd50404566a0c03a57872cae356c91da3dfdd525` with six-picture private visual portfolios and streamlined mentorship workboards.
+
+1. Paid mentorship: preserve the public freeze; confirm provider account and settlement capabilities, isolate test/live, validate payment order/verification/idempotency, fees, refunds and reconciliation; explicitly approve controlled release.
+2. Skillz-4-Hire: marketplace discovery, Hire services and Buy products, multiple listings linked to each skill, independent publication, search and enquiries; verify provider approval for additional transaction types before charging. Mentorship participation is optional for sellers. See docs/payments/paystack-mentorship-readiness.md.

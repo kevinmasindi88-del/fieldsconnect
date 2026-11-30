@@ -1,6 +1,14 @@
 # FieldsConnect — Paystack paid-mentorship implementation gates (internal)
 
-**Status:** design and validation only. Paid checkout must remain disabled until Paystack merchant approval, policy/legal review, end-to-end sandbox tests and explicit production release.
+**Status — 30 November 2026:** Paystack Reviews confirmed FieldsConnect merchant activation (request 2046311). The provider-approval milestone is complete; verify the actual dashboard and account-specific capabilities. Public paid checkout remains disabled pending policy/legal review, isolated sandbox testing, settlement validation and explicit production release. The 22 November production freeze remains intact.
+
+## First implementation stage — test/live isolation
+
+- Existing deployed functions: initialize-mentorship-payment v5, mentor-payment-settings v4, paystack-mentorship-webhook v1. Existing live pause triggers remain in place. Development changes in this branch are not deployed.
+- Require explicit server-only `FC_PAYSTACK_MODE` (test or live) and a matching standard secret key. Verified provider transaction domain must match the configured mode. Keep test and live credentials, data and webhook destinations separate. Never log or commit secrets.
+- Before live enablement, persist the expected provider mode on each payment order and scope subaccount identifiers by mode; reject order/provider mode mismatches. Historical test orders must not be fulfilled as live. Verify actual provider signing configuration and settlement access. A key prefix is a consistency check, not evidence of account activation.
+- Existing initializer passes `transaction_charge` as an amount derived from the order's percentage, while this design prefers a percentage-based split. Do not remove the override or change settlement routing until account-specific capability, fee responsibility and the agreed FC-to-mentor payment arrangement have been confirmed and tested.
+- Run `node --experimental-strip-types --test tests/paystack-mode.test.mjs` for the pure mode-guard tests; isolated end-to-end tests remain mandatory.
 
 ## Financial model already approved internally
 

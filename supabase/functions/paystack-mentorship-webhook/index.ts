@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { resolvePaystackMode, matchesVerifiedPaystackMode } from "../_shared/paystack-mode.ts";
 
 type PaystackWebhookEvent = {
   event?: unknown;
@@ -190,6 +191,11 @@ Deno.serve(async (req: Request) => {
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const paystackSecretKey =
     Deno.env.get("PAYSTACK_SECRET_KEY");
+
+  const paystackMode = resolvePaystackMode(Deno.env.get("FC_PAYSTACK_MODE"), paystackSecretKey);
+  if (!paystackMode) {
+    return jsonResponse({ ok: false, error: "payment_mode_not_configured" }, 503);
+  }
 
   if (
     !supabaseUrl ||
@@ -428,6 +434,7 @@ Deno.serve(async (req: Request) => {
       : null;
 
   if (
+    !matchesVerifiedPaystackMode(paystackMode, verification.data.domain) ||
     verifiedReference !== reference ||
     !transactionId ||
     amountMinor === null ||

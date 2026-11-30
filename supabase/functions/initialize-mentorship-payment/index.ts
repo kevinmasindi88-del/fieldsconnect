@@ -3,6 +3,7 @@
 const PAID_MENTORSHIP_DEMO_CLOSED = true;
 
 import { createClient } from "@supabase/supabase-js";
+import { resolvePaystackMode } from "../_shared/paystack-mode.ts";
 
 type InitializeRequest = {
   orderId?: unknown;
@@ -149,6 +150,11 @@ Deno.serve(async (req: Request) => {
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const paystackSecretKey = Deno.env.get("PAYSTACK_SECRET_KEY");
+
+  const paystackMode = resolvePaystackMode(Deno.env.get("FC_PAYSTACK_MODE"), paystackSecretKey);
+  if (!paystackMode) {
+    return jsonResponse({ ok: false, error: "payment_mode_not_configured" }, 503);
+  }
 
   if (
     !supabaseUrl ||
