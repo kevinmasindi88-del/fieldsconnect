@@ -1,5 +1,4 @@
 import { createClient } from "@supabase/supabase-js";
-import { resolvePaystackMode, matchesVerifiedPaystackMode } from "../_shared/paystack-mode.ts";
 
 type PaystackWebhookEvent = {
   event?: unknown;
@@ -192,15 +191,10 @@ Deno.serve(async (req: Request) => {
   const paystackSecretKey =
     Deno.env.get("PAYSTACK_SECRET_KEY");
 
-  const paystackMode = resolvePaystackMode(Deno.env.get("FC_PAYSTACK_MODE"), paystackSecretKey);
-  if (!paystackMode) {
-    return jsonResponse({ ok: false, error: "payment_mode_not_configured" }, 503);
-  }
-
   if (
     !supabaseUrl ||
     !serviceRoleKey ||
-    !paystackSecretKey
+    !paystackSecretKey || !/^sk_test_[A-Za-z0-9]+$/.test(paystackSecretKey)
   ) {
     console.error(
       "paystack-mentorship-webhook is missing required environment variables.",
@@ -434,7 +428,7 @@ Deno.serve(async (req: Request) => {
       : null;
 
   if (
-    !matchesVerifiedPaystackMode(paystackMode, verification.data.domain) ||
+    verification.data.domain !== "test" ||
     verifiedReference !== reference ||
     !transactionId ||
     amountMinor === null ||
@@ -486,6 +480,8 @@ Deno.serve(async (req: Request) => {
     .from("mentorship_payment_orders")
     .select("id, status")
     .eq("provider_reference", reference)
+    .or("provider_mode.is.null,provider_mode.eq.test")
+    .eq("provider","paystack")
     .maybeSingle<PaymentOrderLookup>();
 
   if (orderError) {

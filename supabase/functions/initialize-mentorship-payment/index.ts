@@ -1,12 +1,11 @@
-// 22 Nov 2026: payment demo closed. This independent kill switch remains
-// active even if an old environment secret is left enabled.
-const PAID_MENTORSHIP_DEMO_CLOSED = true;
+// Live mentorship is restricted by the authenticated, server-enforced pilot gate.
 
 import { createClient } from "@supabase/supabase-js";
-import { resolvePaystackMode } from "../_shared/paystack-mode.ts";
 
 type InitializeRequest = {
   orderId?: unknown;
+  termsAccepted?: unknown;
+  termsVersion?: unknown;
 };
 
 type PrepareResult = {
@@ -65,7 +64,7 @@ function isUuid(value: unknown): value is string {
 }
 
 function createPaystackReference(): string {
-  return `FCM-${crypto.randomUUID().replaceAll("-", "")}`;
+  return `FCM-LIVE-${crypto.randomUUID().replaceAll("-", "")}`;
 }
 
 function isAllowedCallbackOrigin(value: string): boolean {
@@ -140,27 +139,17 @@ Deno.serve(async (req: Request) => {
     );
   }
 
-  // Paid mentorship is test-only until FC banking, Paystack KYC and policies are approved.
-  // Default deny: this requires a deliberate server-side production launch opt-in.
-  if (PAID_MENTORSHIP_DEMO_CLOSED || Deno.env.get("FC_PAID_MENTORSHIPS_ENABLED") !== "true") {
-    return jsonResponse({ ok: false, error: "payment_launch_deferred" }, 503);
-  }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const paystackSecretKey = Deno.env.get("PAYSTACK_SECRET_KEY");
-
-  const paystackMode = resolvePaystackMode(Deno.env.get("FC_PAYSTACK_MODE"), paystackSecretKey);
-  if (!paystackMode) {
-    return jsonResponse({ ok: false, error: "payment_mode_not_configured" }, 503);
-  }
+  const paystackSecretKey = Deno.env.get("FC_PAYSTACK_LIVE_SECRET_KEY");
 
   if (
     !supabaseUrl ||
     !anonKey ||
     !serviceRoleKey ||
-    !paystackSecretKey
+    !paystackSecretKey || !/^sk_live_[A-Za-z0-9]+$/.test(paystackSecretKey)
   ) {
     console.error(
       "initialize-mentorship-payment is missing required environment variables.",
@@ -256,6 +245,11 @@ Deno.serve(async (req: Request) => {
     );
   }
 
+  const { data: pilotAllowed, error: pilotError } = await userClient.rpc("can_use_paid_mentorship_pilot");
+  if (pilotError || pilotAllowed !== true) return jsonResponse({ok:false,error:"payment_launch_deferred"},403);
+  if (payload.termsAccepted !== true || payload.termsVersion !== "2026-11-30-live-pilot-v1") {
+    return jsonResponse({ok:false,error:"payment_terms_acceptance_required"},400);
+  }
   if (!user.email) {
     return jsonResponse(
       {
@@ -276,6 +270,18 @@ Deno.serve(async (req: Request) => {
       },
     },
   );
+
+  const {data: order, error: orderError} = await adminClient.from("mentorship_payment_orders")
+    .select("id, status, provider_mode, gross_amount_minor, payment_terms_accepted_at, payment_terms_version")
+    .eq("id",orderId).eq("mentee_id",user.id).eq("provider_mode","live").maybeSingle();
+  if (orderError || !order || order.gross_amount_minor > 10000) return jsonResponse({ok:false,error:"live_order_not_available"},409);
+  if (order.status === "awaiting_payment" && !order.payment_terms_accepted_at) {
+    const {error: acceptanceError} = await adminClient.from("mentorship_payment_orders").update({
+      payment_terms_version:"2026-11-30-live-pilot-v1",payment_terms_accepted_at:new Date().toISOString()
+    }).eq("id",orderId).eq("mentee_id",user.id).eq("provider_mode","live")
+      .eq("status","awaiting_payment").is("payment_terms_accepted_at",null);
+    if (acceptanceError) return jsonResponse({ok:false,error:"payment_terms_acceptance_failed"},409);
+  }
 
   const proposedReference = createPaystackReference();
 
@@ -356,6 +362,23 @@ Deno.serve(async (req: Request) => {
     );
   }
 
+  // Confirm the actual live provider account immediately before checkout.
+  if (typeof prepared.subaccount_code !== "string" || !prepared.subaccount_code.startsWith("ACCT_")) {
+    return jsonResponse({ok:false,error:"live_payout_not_verified"},409);
+  }
+  try {
+    const response = await fetch("https://api.paystack.co/subaccount/" + encodeURIComponent(prepared.subaccount_code), {
+      headers:{Authorization:"Bearer " + paystackSecretKey}
+    });
+    const result = await response.json();
+    const account = result?.data;
+    if (!response.ok || result?.status !== true || account?.subaccount_code !== prepared.subaccount_code ||
+      account?.domain !== "live" || account?.currency !== "ZAR" || account?.is_verified !== true ||
+      account?.active !== true || Number(account?.percentage_charge) !== 15) {
+      return jsonResponse({ok:false,error:"live_payout_not_verified"},409);
+    }
+  } catch { return jsonResponse({ok:false,error:"paystack_unreachable"},502); }
+
   if (
     prepared.authorization_url &&
     prepared.access_code
@@ -396,7 +419,7 @@ Deno.serve(async (req: Request) => {
 
   if (
     typeof prepared.reference !== "string" ||
-    !/^[A-Za-z0-9.=-]+$/.test(prepared.reference) ||
+    !/^FCM-LIVE-[0-9a-f]{32}$/.test(prepared.reference) ||
     !Number.isInteger(prepared.amount_minor) ||
     (prepared.amount_minor ?? 0) <= 0 ||
     prepared.currency !== "ZAR" ||

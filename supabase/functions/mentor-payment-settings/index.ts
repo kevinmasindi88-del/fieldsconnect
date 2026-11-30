@@ -1,9 +1,6 @@
-// 22 Nov 2026: payment demo closed. This independent kill switch remains
-// active even if an old environment secret is left enabled.
-const PAID_MENTORSHIP_DEMO_CLOSED = true;
+// Live mentorship is restricted by the authenticated, server-enforced pilot gate.
 
 import { createClient } from "@supabase/supabase-js";
-import { resolvePaystackMode } from "../_shared/paystack-mode.ts";
 
 type RequestPayload = {
   action?: unknown;
@@ -31,6 +28,10 @@ type PaystackSubaccountResponse = {
   data?: {
     subaccount_code?: string;
     active?: boolean;
+    domain?: string;
+    currency?: string;
+    is_verified?: boolean;
+    percentage_charge?: number;
   };
 };
 
@@ -93,29 +94,19 @@ Deno.serve(async (req: Request) => {
     );
   }
 
-  // Paid mentorship is test-only until FC banking, Paystack KYC and policies are approved.
-  // Default deny: this requires a deliberate server-side production launch opt-in.
-  if (PAID_MENTORSHIP_DEMO_CLOSED || Deno.env.get("FC_PAID_MENTORSHIPS_ENABLED") !== "true") {
-    return jsonResponse({ ok: false, error: "payment_launch_deferred" }, 503);
-  }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceRoleKey =
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const paystackSecretKey =
-    Deno.env.get("PAYSTACK_SECRET_KEY");
-
-  const paystackMode = resolvePaystackMode(Deno.env.get("FC_PAYSTACK_MODE"), paystackSecretKey);
-  if (!paystackMode) {
-    return jsonResponse({ ok: false, error: "payment_mode_not_configured" }, 503);
-  }
+    Deno.env.get("FC_PAYSTACK_LIVE_SECRET_KEY");
 
   if (
     !supabaseUrl ||
     !anonKey ||
     !serviceRoleKey ||
-    !paystackSecretKey
+    !paystackSecretKey || !/^sk_live_[A-Za-z0-9]+$/.test(paystackSecretKey)
   ) {
     console.error(
       "mentor-payment-settings is missing required environment variables.",
@@ -175,6 +166,9 @@ Deno.serve(async (req: Request) => {
       401,
     );
   }
+
+  const { data: pilotAllowed, error: pilotError } = await userClient.rpc("can_use_paid_mentorship_pilot");
+  if (pilotError || pilotAllowed !== true) return jsonResponse({ok:false,error:"payment_launch_deferred"},403);
 
   let payload: RequestPayload;
 
@@ -268,11 +262,28 @@ Deno.serve(async (req: Request) => {
         left.name.localeCompare(right.name)
       );
 
-    return jsonResponse({
-      ok: true,
-      state: "banks_ready",
-      banks,
-    });
+    // Provider verification can change after an account is submitted.
+    const { data: liveAccount, error: lookupError } = await adminClient
+      .from("mentor_payment_accounts").select("provider_account_code")
+      .eq("mentor_id",userData.user.id).eq("provider_mode","live").maybeSingle();
+    if (lookupError) return jsonResponse({ok:false,error:"payment_account_lookup_failed"},500);
+    let payoutAccount: {status: string; can_receive_payments: boolean} | null = null;
+    if (liveAccount) {
+      let verified = false;
+      try {
+        const response = await fetch("https://api.paystack.co/subaccount/" + encodeURIComponent(liveAccount.provider_account_code), {headers:{Authorization:"Bearer " + paystackSecretKey}});
+        const result = await response.json() as PaystackSubaccountResponse;
+        const account = result.data;
+        verified = response.ok && result.status === true && account?.subaccount_code === liveAccount.provider_account_code &&
+          account?.domain === "live" && account.currency === "ZAR" && account.active === true &&
+          account.is_verified === true && Number(account.percentage_charge) === 15;
+      } catch { /* Fail closed; do not treat an unreachable account as verified. */ }
+      payoutAccount = {status:verified?"active":"pending_verification",can_receive_payments:verified};
+      const {error: statusError} = await adminClient.from("mentor_payment_accounts").update(payoutAccount)
+        .eq("mentor_id",userData.user.id).eq("provider_mode","live").eq("provider_account_code",liveAccount.provider_account_code);
+      if (statusError) return jsonResponse({ok:false,error:"payment_account_save_failed"},500);
+    }
+    return jsonResponse({ok:true,state:"banks_ready",banks,payout_account:payoutAccount});
   }
 
   if (payload.action !== "configure_account") {
@@ -377,6 +388,7 @@ Deno.serve(async (req: Request) => {
     .from("mentor_payment_accounts")
     .select("provider_account_code")
     .eq("mentor_id", userData.user.id)
+    .eq("provider_mode", "live")
     .maybeSingle();
 
   if (accountLookupError) {
@@ -400,8 +412,19 @@ Deno.serve(async (req: Request) => {
     );
   }
 
-  const percentageCharge =
-    paymentPolicy.platform_fee_bps / 100;
+  const percentageCharge = paymentPolicy.platform_fee_bps / 100;
+  if (percentageCharge !== 15) return jsonResponse({ok:false,error:"payment_policy_unavailable"},409);
+  // Do not modify payout routing while a live payment is awaiting settlement/activation.
+  const {count: outstanding, error: outstandingError} = await adminClient.from("mentorship_payment_orders")
+    .select("id",{count:"exact",head:true}).eq("mentor_id",userData.user.id)
+    .eq("provider_mode","live").in("status",["awaiting_payment","review_required"]);
+  if (outstandingError || (outstanding ?? 0) > 0) return jsonResponse({ok:false,error:"payout_change_blocked_by_payment"},409);
+  if (existingAccount) {
+    const {error: pauseError} = await adminClient.from("mentor_payment_accounts")
+      .update({status:"pending_verification",can_receive_payments:false})
+      .eq("mentor_id",userData.user.id).eq("provider_mode","live").eq("provider_account_code",existingAccount.provider_account_code);
+    if (pauseError) return jsonResponse({ok:false,error:"payment_account_save_failed"},500);
+  }
 
   const accountName = payload.accountName.trim();
   const bankCode = payload.bankCode.trim();
@@ -472,7 +495,7 @@ Deno.serve(async (req: Request) => {
     !providerResponse.ok ||
     providerPayload.status !== true ||
     typeof providerAccountCode !== "string" ||
-    !providerAccountCode.startsWith("ACCT_")
+    !providerAccountCode.startsWith("ACCT_") || providerPayload.data?.domain !== "live" || providerPayload.data?.currency !== "ZAR"
   ) {
     console.error(
       "Paystack rejected mentor payout account configuration.",
@@ -493,6 +516,7 @@ Deno.serve(async (req: Request) => {
     );
   }
 
+  const ready = providerPayload.data?.is_verified === true && providerPayload.data?.active === true && Number(providerPayload.data?.percentage_charge) === 15;
   const {
     error: saveError,
   } = await adminClient
@@ -501,12 +525,13 @@ Deno.serve(async (req: Request) => {
       {
         mentor_id: userData.user.id,
         provider: "paystack",
+        provider_mode: "live",
         provider_account_code: providerAccountCode,
-        status: "active",
+        status: ready ? "active" : "pending_verification",
         display_name: null,
         settlement_bank_name: null,
         account_last4: null,
-        can_receive_payments: true,
+        can_receive_payments: ready,
         updated_at: new Date().toISOString(),
       },
       {
@@ -533,6 +558,6 @@ Deno.serve(async (req: Request) => {
 
   return jsonResponse({
     ok: true,
-    state: "ready",
+    state: ready ? "ready" : "pending_verification",
   });
 });
