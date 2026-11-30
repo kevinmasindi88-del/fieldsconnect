@@ -2098,15 +2098,17 @@ export function ProfileForm() {
                 </fieldset>
 
                 {PAYMENT_SETUP_UI_ENABLED ? (
-                <section className="flex w-full min-w-0 flex-col gap-3 rounded-xl border bg-gray-50 p-3 sm:gap-4 sm:p-4">
-                  <div>
-                    <h3 className="font-semibold">
-                      Mentorship payments
-                    </h3>
-                    <p className="mt-1 text-sm text-gray-600">
+                <details className="group w-full min-w-0 rounded-xl border bg-gray-50 p-3 sm:p-4">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold [&::-webkit-details-marker]:hidden">
+                    <span>Mentorship payments</span>
+                    <svg aria-hidden="true" className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </summary>
+                  <div className="mt-3 flex min-w-0 flex-col gap-3 sm:gap-4">
+                    <p className="text-sm text-gray-600">
                       Choose free or paid programme pricing.
                     </p>
-                  </div>
 
                   <div className="w-full min-w-0 rounded-xl border bg-white p-3 sm:p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -2451,7 +2453,8 @@ export function ProfileForm() {
                       )}
                   </div>
 
-                </section>
+                  </div>
+                </details>
                 ) : (
                 <section className="w-full min-w-0 rounded-xl border bg-gray-50 p-3 sm:p-4" aria-label="Mentorship payments launch status">
                   <h3 className="font-semibold">Paid mentorship option coming soon</h3>
