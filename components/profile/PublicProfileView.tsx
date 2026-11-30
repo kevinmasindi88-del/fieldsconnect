@@ -115,6 +115,7 @@ const initialMentorshipRequestForm: MentorshipRequestForm = {
 
 export function PublicProfileView({ profileId }: PublicProfileViewProps) {
   const [fromMentorshipHub, setFromMentorshipHub] = useState(false);
+  const [paidPilotEnabled, setPaidPilotEnabled] = useState(false);
   useEffect(() => {
     setFromMentorshipHub(new URLSearchParams(window.location.search).get("from") === "mentorships");
   }, [profileId]);
@@ -218,6 +219,9 @@ export function PublicProfileView({ profileId }: PublicProfileViewProps) {
         }
 
         setCurrentUserId(userId);
+        setPaidPilotEnabled(false);
+        const { data: paidPilot } = await supabase.rpc("can_use_paid_mentorship_pilot", { target_peer_id: profileId });
+        setPaidPilotEnabled(paidPilot === true);
 
         // Accepted connections unlock private profiles. Track pending requests
         // to render Connect / Request pending / Accept on private profile pages.
@@ -496,7 +500,9 @@ export function PublicProfileView({ profileId }: PublicProfileViewProps) {
 
     // Public paid offers are paused after the Paystack test/demo.
     // Do not present a paid programme as free or allow new requests for it.
-    if (offer.payment_mode === "paid") return null;
+    if (offer.payment_mode === "paid") return paidPilotEnabled
+      ? new Intl.NumberFormat("en-ZA", { style: "currency", currency: "ZAR" }).format(offer.price_amount_minor / 100)
+      : null;
 
     return "Free";
   }

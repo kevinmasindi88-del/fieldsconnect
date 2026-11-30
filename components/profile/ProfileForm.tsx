@@ -45,6 +45,7 @@ type MentorPaymentSettingsResponse = {
   ok?: boolean;
   state?: string;
   banks?: PaystackBankOption[];
+  payout_account?: MentorPaymentAccountSummary | null;
   error?: string;
 };
 
@@ -134,9 +135,7 @@ const initialMentorshipPricing: MentorshipPricingState = {
 // Paystack demonstration concluded on 22 Nov 2026. Keep all paid controls
 // hidden and inoperative; existing prices, drafts and payout records remain stored.
 // Re-enabling requires a reviewed release and independent server-side approval.
-const PUBLIC_PAID_MENTORSHIPS_ENABLED = false;
-const PAYMENT_SETUP_UI_ENABLED = false;
-const PAID_MENTORSHIP_OFFERS_ENABLED = false;
+// Live access is controlled by the authenticated pilot gate.
 
 const AVATAR_BUCKET = "profile-avatars";
 const MAX_AVATAR_SIZE_BYTES = 2 * 1024 * 1024;
@@ -415,6 +414,10 @@ export function ProfileForm() {
   const [payoutMessage, setPayoutMessage] =
     useState<string | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [paidPilotEnabled, setPaidPilotEnabled] = useState(false);
+  const PUBLIC_PAID_MENTORSHIPS_ENABLED = paidPilotEnabled;
+  const PAYMENT_SETUP_UI_ENABLED = paidPilotEnabled;
+  const PAID_MENTORSHIP_OFFERS_ENABLED = paidPilotEnabled;
   const [avatarPath, setAvatarPath] = useState<string | null>(null);
   const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null);
   const [selectedAvatarFile, setSelectedAvatarFile] =
@@ -472,6 +475,8 @@ export function ProfileForm() {
         }
 
         setCurrentUserId(userId);
+        const { data: paidPilot } = await supabase.rpc("can_use_paid_mentorship_pilot");
+        setPaidPilotEnabled(paidPilot === true);
 
         const [
           { data: profileData, error: profileError },
@@ -509,6 +514,7 @@ export function ProfileForm() {
               "status, can_receive_payments"
             )
             .eq("mentor_id", userId)
+            .eq("provider_mode", "live")
             .maybeSingle(),
           supabase
             .from("mentorship_payment_offers")
@@ -556,7 +562,7 @@ export function ProfileForm() {
 
           // Persisted drafts take priority in the setup UI, without modifying
           // existing active offers or their associated mentorship contracts.
-          const visiblePricing = PAID_MENTORSHIP_OFFERS_ENABLED
+          const visiblePricing = paidPilot === true
             ? (paymentOfferData ?? [])
             : [...(paymentOfferData ?? []), ...(paymentDraftData ?? [])];
           for (const offer of visiblePricing) {
@@ -748,12 +754,12 @@ export function ProfileForm() {
     return amountMinor;
   }
 
-  async function loadPayoutBanks() {
+  async function loadPayoutBanks(refresh = false) {
     if (
       !PUBLIC_PAID_MENTORSHIPS_ENABLED ||
       !isSupabaseConfigured() ||
       isLoadingPayoutBanks ||
-      payoutBanks.length > 0
+      (!refresh && payoutBanks.length > 0)
     ) {
       return;
     }
@@ -789,6 +795,7 @@ export function ProfileForm() {
       }
 
       setPayoutBanks(result.banks);
+      if (result.payout_account !== undefined) setMentorPaymentAccount(result.payout_account);
     } catch (error) {
       setPayoutMessage(
         await getMentorPaymentFunctionErrorMessage(
@@ -857,14 +864,15 @@ export function ProfileForm() {
         );
       }
 
+      const ready = result.state === "ready";
       setMentorPaymentAccount({
-        status: "active",
-        can_receive_payments: true,
+        status: ready ? "active" : "pending_verification",
+        can_receive_payments: ready,
       });
       setPayoutAccountNumber("");
       setIsPayoutAccountNumberVisible(false);
       setPayoutMessage(
-        "Payout account is ready to receive mentorship payments."
+        ready ? "Payout account is ready to receive mentorship payments." : "Payout account submitted. Awaiting Paystack verification."
       );
     } catch (error) {
       setPayoutMessage(
@@ -891,6 +899,7 @@ export function ProfileForm() {
     form.mentorAvailable,
     currentUserId,
     payoutBanks.length,
+    PUBLIC_PAID_MENTORSHIPS_ENABLED,
   ]);
 
   function updateMentorSetting<K extends keyof MentorSettingsState>(
@@ -2272,6 +2281,11 @@ export function ProfileForm() {
                             : "Save payout account"}
                       </button>
 
+                      {mentorPaymentAccount?.status === "pending_verification" && (
+                        <button type="button" className="w-fit rounded-lg border bg-white px-4 py-2 text-sm font-medium disabled:opacity-50" disabled={isLoadingPayoutBanks || isSavingPayoutAccount} onClick={() => void loadPayoutBanks(true)}>
+                          {isLoadingPayoutBanks ? "Checking verification..." : "Refresh verification"}
+                        </button>
+                      )}
                       {payoutMessage && (
                         <p className="text-sm text-gray-700">
                           {payoutMessage}

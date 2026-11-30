@@ -164,7 +164,7 @@ type PeopleSearchCriteria = {
 };
 
 // Paid checkout is disabled after the Paystack demo, irrespective of env flags.
-const PUBLIC_PAID_MENTORSHIPS_ENABLED = false;
+const LIVE_PILOT_TERMS_VERSION = "2026-11-30-live-pilot-v1";
 
 const PEOPLE_SEARCH_PAGE_SIZE = 20;
 
@@ -186,6 +186,8 @@ const CONNECTION_CACHE_TTL_MS = 2 * 60 * 1000;
 
 export function ConnectionWorkflow({ view = "connections" }: { view?: "connections" | "mentorship" }) {
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [PUBLIC_PAID_MENTORSHIPS_ENABLED, setPaidPilotEnabled] = useState(false);
+  const [paymentTermsAccepted, setPaymentTermsAccepted] = useState<Record<string, boolean>>({});
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [connections, setConnections] = useState<Connection[]>([]);
   const [mentorshipRequests, setMentorshipRequests] =
@@ -606,6 +608,8 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
       }
 
       setCurrentUserId(userId);
+      const { data: paidPilot } = await supabase.rpc("can_use_paid_mentorship_pilot");
+      setPaidPilotEnabled(paidPilot === true);
 
       if (
         cachedConnectionPage?.userId === userId &&
@@ -1045,7 +1049,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
         ? targetRequest.proposed_payment_mode
         : targetRequest?.requested_payment_mode;
 
-    if (action === "accept" && effectivePaymentMode === "paid") {
+    if (action === "accept" && effectivePaymentMode === "paid" && !PUBLIC_PAID_MENTORSHIPS_ENABLED) {
       setMessage("Paid mentorship is temporarily unavailable. You can decline this request or continue with free mentorship.");
       return;
     }
@@ -1117,7 +1121,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
   async function startMentorshipPayment(
     order: PaymentOrder
   ) {
-    if (!PUBLIC_PAID_MENTORSHIPS_ENABLED || !isSupabaseConfigured()) return;
+    if (!PUBLIC_PAID_MENTORSHIPS_ENABLED || !isSupabaseConfigured() || !paymentTermsAccepted[order.id]) return;
 
     setIsWorking(true);
     setMessage(null);
@@ -1131,6 +1135,8 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
           {
             body: {
               orderId: order.id,
+              termsAccepted: true,
+              termsVersion: LIVE_PILOT_TERMS_VERSION,
             },
           }
         );
@@ -1607,9 +1613,14 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                       order.status ===
                       "awaiting_payment" &&
                       isMentee && (
+                        <div className="flex flex-col gap-3">
+                          <label className="flex items-start gap-2 text-sm">
+                            <input className="mt-1 shrink-0" type="checkbox" checked={paymentTermsAccepted[order.id] === true} onChange={(event) => setPaymentTermsAccepted((previous) => ({...previous, [order.id]: event.target.checked}))} />
+                            <span>I agree to the <Link className="underline" href="/payment-terms" target="_blank" rel="noopener noreferrer">FieldsConnect Payment Terms and Conditions</Link> and the agreed mentorship terms. I understand this is a real payment, not a simulated transaction.</span>
+                          </label>
                         <button
                           className="w-fit rounded-xl bg-gray-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-800 disabled:opacity-50"
-                          disabled={isWorking}
+                          disabled={isWorking || !paymentTermsAccepted[order.id]}
                           onClick={() =>
                             void startMentorshipPayment(
                               order
@@ -1624,6 +1635,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                                 order.currency
                               )}`}
                         </button>
+                        </div>
                       )}
 
                     {PUBLIC_PAID_MENTORSHIPS_ENABLED &&
