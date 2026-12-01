@@ -37,6 +37,11 @@ export function MarketWorkflow() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
+  const [demoStep, setDemoStep] = useState<"details" | "payment" | "complete" | null>(null);
+  const [demoMethod, setDemoMethod] = useState("Card");
+  const [demoNote, setDemoNote] = useState("");
+
+  function resetDemo() { setDemoStep(null); setDemoMethod("Card"); setDemoNote(""); }
   const [ratings, setRatings] = useState<Record<string, RatingSummary>>({});
   const [reviewsFor, setReviewsFor] = useState<string | null>(null);
 
@@ -92,7 +97,7 @@ export function MarketWorkflow() {
     }
     void start();
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") { setAccess("denied"); setListings([]); setImages({}); setNames({}); setUserId(""); setRatings({}); setReviewsFor(null); }
+      if (event === "SIGNED_OUT") { setAccess("denied"); setListings([]); setImages({}); setNames({}); setUserId(""); setRatings({}); setReviewsFor(null); setSelected(null); resetDemo(); }
     });
     return () => { active = false; subscription.unsubscribe(); };
   }, []);
@@ -154,7 +159,7 @@ export function MarketWorkflow() {
       const { error } = await supabase.from("market_listings").delete().eq("id", row.id).eq("owner_id", userId);
       if (error) throw error;
       if (row.image_path) await supabase.storage.from(bucket).remove([row.image_path]);
-      setSelected(null); setReviewsFor(null); await loadListings();
+      setSelected(null); setReviewsFor(null); resetDemo(); await loadListings();
     } catch { setMessage("Could not delete the listing. Please try again."); }
     finally { setBusy(false); }
   }
@@ -188,23 +193,44 @@ export function MarketWorkflow() {
         <button type="submit" className={primary} disabled={busy}>{busy ? "Saving..." : "Save listing"}</button>
       </form>}
       {detail && <section className="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
-        <div className="flex items-start justify-between gap-3"><h2 className="text-lg font-semibold">{detail.title}</h2><button className={secondary} type="button" onClick={() => setSelected(null)}>Close</button></div>
+        <div className="flex items-start justify-between gap-3"><h2 className="text-lg font-semibold">{detail.title}</h2><button className={secondary} type="button" onClick={() => { setSelected(null); resetDemo(); }}>Close</button></div>
         {detail.image_path && images[detail.image_path] && <img src={images[detail.image_path]} alt={detail.title} className="max-h-80 w-full rounded-lg object-contain" />}
         <p className="font-semibold">{detail.price_minor == null ? "Price on request" : money.format(detail.price_minor / 100)}</p>
         <p className="whitespace-pre-wrap text-sm text-gray-700">{detail.description}</p>
         <Link href={"/profile/" + detail.owner_id} className="text-sm underline">{names[detail.owner_id] ?? "View profile"}</Link>
         <button type="button" className="block text-sm text-gray-700 hover:underline" onClick={() => setReviewsFor(detail.id)}><span aria-hidden="true" className="text-amber-500">★</span> {ratings[detail.id]?.review_count ? ratings[detail.id].average_rating.toFixed(1) + " (" + ratings[detail.id].review_count + ")" : "No reviews yet"}</button>
-        <p className="text-xs text-gray-500">Hire and Buy checkout will be added in a later phase.</p>
+        {detail.owner_id !== userId && <div className="space-y-3 border-t border-gray-200 pt-3">
+          <p className="text-xs text-gray-500">Demonstration only · No real payment, order or quote is submitted.</p>
+          {!demoStep && <button type="button" className={primary + " w-full"} onClick={() => { resetDemo(); setDemoStep("details"); }}>{detail.price_minor == null ? "Request quote" : detail.kind === "service" ? "Hire" : "Buy"}</button>}
+          {demoStep === "details" && <div className="space-y-3 rounded-lg border border-gray-200 p-3">
+            <h3 className="font-semibold">{detail.price_minor == null ? "Request a quote" : detail.kind === "service" ? "Hire service" : "Order summary"}</h3>
+            <p className="text-sm">{detail.title}</p>
+            <p className="text-sm text-gray-600">Seller: {names[detail.owner_id] ?? "Member"}</p>
+            <p className="font-semibold">{detail.price_minor == null ? "Price to be agreed" : money.format(detail.price_minor / 100)}</p>
+            {(detail.kind === "service" || detail.price_minor == null) && <label className="block text-sm">Additional details (optional)<textarea className={control} rows={3} value={demoNote} onChange={e => setDemoNote(e.target.value)} placeholder="Example requirements — demonstration only" /></label>}
+            <div className="flex gap-2"><button type="button" className={secondary} onClick={resetDemo}>Cancel</button><button type="button" className={primary} onClick={() => setDemoStep(detail.price_minor == null ? "complete" : "payment")}>{detail.price_minor == null ? "Preview quote request" : "Continue to payment"}</button></div>
+          </div>}
+          {demoStep === "payment" && detail.price_minor != null && <div className="space-y-3 rounded-lg border border-gray-200 p-3">
+            <h3 className="font-semibold">Payment preview</h3>
+            <p className="text-xs text-gray-500">Proposed Paystack checkout · Not connected to Paystack.</p>
+            <p className="text-sm">{detail.title}</p>
+            <div className="flex justify-between font-semibold"><span>Total</span><span>{money.format(detail.price_minor / 100)}</span></div>
+            <fieldset className="space-y-2"><legend className="text-sm font-medium">Payment method (illustrative)</legend>{["Card", "Instant EFT"].map(method => <label key={method} className="flex items-center gap-2 rounded-lg border border-gray-200 p-3 text-sm"><input type="radio" name="demo-payment-method" checked={demoMethod === method} onChange={() => setDemoMethod(method)} />{method}</label>)}</fieldset>
+            <p className="text-xs text-gray-500">No card or banking details are collected.</p>
+            <div className="flex gap-2"><button type="button" className={secondary} onClick={() => setDemoStep("details")}>Back</button><button type="button" className={primary} onClick={() => setDemoStep("complete")}>Simulate payment</button></div>
+          </div>}
+          {demoStep === "complete" && <div role="status" className="space-y-2 rounded-lg border border-gray-200 p-3"><h3 className="font-semibold">{detail.price_minor == null ? "Quote request preview complete" : "Payment simulation complete"}</h3><p className="text-sm text-gray-600">Demonstration only. Nothing was sent or charged.</p><button type="button" className={secondary} onClick={resetDemo}>Done</button></div>}
+        </div>}
       </section>}
       {reviewListing && <MarketReviews key={reviewListing.id} listingId={reviewListing.id} listingTitle={reviewListing.title} summary={ratings[reviewListing.id]} onClose={() => setReviewsFor(null)} onSaved={loadRatings} />}
       {visible.length === 0 ? <p className="rounded-xl border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500">{listings.length ? "No matching listings." : "No listings yet. Create your first product or service."}</p> :
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
           {visible.map(row => <article key={row.id} className="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white">
-            <button type="button" className="block w-full text-left" onClick={() => { setReviewsFor(null); setSelected(row.id); }}>
+            <button type="button" className="block w-full text-left" onClick={() => { setReviewsFor(null); resetDemo(); setSelected(row.id); }}>
               <div className="aspect-[4/3] bg-gray-100">{row.image_path && images[row.image_path] ? <img src={images[row.image_path]} alt={row.title} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-sm text-gray-500">{row.kind === "service" ? "Service" : "Product"}</div>}</div>
               <div className="space-y-1 p-3"><p className="text-xs text-gray-500">{row.kind === "service" ? "Hire · Service" : "Buy · Product"}</p><h3 className="break-words font-medium">{row.title}</h3><p className="text-sm font-semibold">{row.price_minor == null ? "Price on request" : money.format(row.price_minor / 100)}</p><p className="truncate text-xs text-gray-500">{names[row.owner_id] ?? "Member"}</p></div>
             </button>
-            <button type="button" aria-label={"View reviews for " + row.title} className="mx-3 mb-3 flex items-center gap-1 text-xs text-gray-700 hover:underline" onClick={() => { setSelected(null); setReviewsFor(row.id); }}>
+            <button type="button" aria-label={"View reviews for " + row.title} className="mx-3 mb-3 flex items-center gap-1 text-xs text-gray-700 hover:underline" onClick={() => { setSelected(null); resetDemo(); setReviewsFor(row.id); }}>
               <span aria-hidden="true" className="text-amber-500">★</span>
               {ratings[row.id]?.review_count ? ratings[row.id].average_rating.toFixed(1) + " (" + ratings[row.id].review_count + ")" : "No reviews yet"}
             </button>
