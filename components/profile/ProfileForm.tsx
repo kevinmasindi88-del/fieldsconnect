@@ -133,10 +133,7 @@ const initialMentorshipPricing: MentorshipPricingState = {
   },
 };
 
-// Paystack demonstration concluded on 22 Nov 2026. Keep all paid controls
-// hidden and inoperative; existing prices, drafts and payout records remain stored.
-// Re-enabling requires a reviewed release and independent server-side approval.
-// Live access is controlled by the authenticated pilot gate.
+// Paid mentorship is live. The existing eligibility RPC remains compatible with deployed clients.
 
 const AVATAR_BUCKET = "profile-avatars";
 const MAX_AVATAR_SIZE_BYTES = 2 * 1024 * 1024;

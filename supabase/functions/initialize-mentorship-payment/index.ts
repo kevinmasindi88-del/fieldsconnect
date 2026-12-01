@@ -1,4 +1,4 @@
-// Live mentorship is restricted by the authenticated, server-enforced pilot gate.
+// Live mentorship requires an authenticated user.
 
 import { createClient } from "@supabase/supabase-js";
 
@@ -274,7 +274,7 @@ Deno.serve(async (req: Request) => {
   const {data: order, error: orderError} = await adminClient.from("mentorship_payment_orders")
     .select("id, status, provider_mode, gross_amount_minor, payment_terms_accepted_at, payment_terms_version")
     .eq("id",orderId).eq("mentee_id",user.id).eq("provider_mode","live").maybeSingle();
-  if (orderError || !order || order.gross_amount_minor > 10000) return jsonResponse({ok:false,error:"live_order_not_available"},409);
+  if (orderError || !order) return jsonResponse({ok:false,error:"live_order_not_available"},409);
   if (order.status === "awaiting_payment" && !order.payment_terms_accepted_at) {
     const {error: acceptanceError} = await adminClient.from("mentorship_payment_orders").update({
       payment_terms_version:"2026-11-30-live-pilot-v1",payment_terms_accepted_at:new Date().toISOString()

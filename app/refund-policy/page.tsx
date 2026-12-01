@@ -21,9 +21,8 @@ export default function RefundPolicyPage() {
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">Payments and customer care</p>
         <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Paid Mentorship: Cancellations & Refunds</h1>
         <p className="mt-4 max-w-3xl text-base leading-7 text-slate-600">
-          This policy explains how FieldsConnect (Pty) Ltd intends to handle cancellation and refund
-          requests when paid mentorship becomes available. Paid mentorship payments are not currently enabled.
-          Applicable transaction terms will be presented before any future payment.
+          This policy explains how FieldsConnect (Pty) Ltd handles cancellation and refund
+          requests for paid mentorship. Applicable transaction terms are presented before payment.
         </p>
 
         <div className="mt-8 space-y-5">
@@ -31,7 +30,7 @@ export default function RefundPolicyPage() {
             <h2 className="text-xl font-bold">1. Payment processing and service delivery</h2>
             <p className="mt-3 text-sm leading-7 text-slate-600">
               Paid mentorship is an online service between participating mentors and mentees, facilitated by
-              FieldsConnect. There are no physical goods or shipping. Where available, payments will be
+              FieldsConnect. There are no physical goods or shipping. Payments are
               processed through Paystack, and a mentorship will follow the agreed programme and schedule
               shown before purchase. The price, scope, any service start date and cancellation conditions
               applicable to the particular mentorship will be shown before payment.
