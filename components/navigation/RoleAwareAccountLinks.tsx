@@ -246,7 +246,7 @@ export function RoleAwareAccountLinks({
       <InstallFieldsConnect />
 
       {hasMarketAccess && (
-        <Link className={accountLinkClass(pathname.startsWith("/market"))} href="/market" onClick={closeAccountDropdown}>Market</Link>
+        <Link className={accountLinkClass(pathname.startsWith("/market"))} href="/market" onClick={closeAccountDropdown}>Kiosk</Link>
       )}
 
       {hasDadAccess && (
