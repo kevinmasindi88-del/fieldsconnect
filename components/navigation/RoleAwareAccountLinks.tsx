@@ -271,39 +271,18 @@ export function RoleAwareAccountLinks({
         Feedback
       </Link>
 
-      {canAccessFeedbackReview && (
+      {(canAccessFeedbackReview || canAccessFcTeam || canAccessModeration) && (
         <Link
           className={accountLinkClass(
-            pathname.startsWith("/feedback/manage")
+            pathname === "/admin-access" ||
+            pathname.startsWith("/feedback/manage") ||
+            pathname.startsWith("/feedback/team") ||
+            pathname.startsWith("/moderation")
           )}
-          href="/feedback/manage"
+          href="/admin-access"
           onClick={closeAccountDropdown}
         >
-          Feedback Review
-        </Link>
-      )}
-
-      {canAccessFcTeam && (
-        <Link
-          className={accountLinkClass(
-            pathname.startsWith("/feedback/team")
-          )}
-          href="/feedback/team"
-          onClick={closeAccountDropdown}
-        >
-          FC Team
-        </Link>
-      )}
-
-      {canAccessModeration && (
-        <Link
-          className={accountLinkClass(
-            pathname.startsWith("/moderation/dashboard")
-          )}
-          href="/moderation/dashboard"
-          onClick={closeAccountDropdown}
-        >
-          Moderation
+          Admin access
         </Link>
       )}
     </>
