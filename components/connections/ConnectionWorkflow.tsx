@@ -1616,7 +1616,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                         <div className="flex flex-col gap-3">
                           <label className="flex items-start gap-2 text-sm">
                             <input className="mt-1 shrink-0" type="checkbox" checked={paymentTermsAccepted[order.id] === true} onChange={(event) => setPaymentTermsAccepted((previous) => ({...previous, [order.id]: event.target.checked}))} />
-                            <span>I agree to the <Link className="underline" href="/payment-terms" target="_blank" rel="noopener noreferrer">FieldsConnect Payment Terms and Conditions</Link> and the agreed mentorship terms. I understand this is a real payment, not a simulated transaction.</span>
+                            <span>I agree to the <Link className="underline" href="/payment-terms" target="_blank" rel="noopener noreferrer">FieldsConnect Payment Terms and Conditions</Link> and the agreed mentorship terms.</span>
                           </label>
                         <button
                           className="w-fit rounded-xl bg-gray-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-800 disabled:opacity-50"
