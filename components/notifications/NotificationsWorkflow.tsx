@@ -38,6 +38,17 @@ type Notification = {
   | "fc_team_leave_requested"
   | "fc_feedback_unassigned"
     | "suspension_revoked"
+    | "mentorship_request"
+    | "mentorship_accepted"
+    | "mentorship_declined"
+    | "mentorship_change_proposed"
+    | "mentorship_payment_required"
+    | "mentorship_paused"
+    | "mentorship_resumed"
+    | "mentorship_completion_requested"
+    | "mentorship_completed"
+    | "mentorship_completion_declined"
+    | "mentorship_ended_early"
     | "mentorship_completion_feedback"
     | "fc_news_review_requested"
     | "fc_news_changes_requested"
@@ -53,6 +64,7 @@ type Notification = {
     | "comment"
     | "moderation_ticket"
     | "mentorship"
+    | "mentorship_request"
     | "fc_news"
     | "skill";
   entity_id: string | null;
@@ -629,14 +641,24 @@ export function NotificationsWorkflow() {
             const isUnread = !notification.read_at;
             const postId = getNotificationPostId(notification);
 
-            if (notification.notification_type === "new_message") {
+            const mentorshipPath = notification.entity_id
+              ? notification.entity_type === "mentorship"
+                ? `/mentorships/${encodeURIComponent(notification.entity_id)}`
+                : notification.entity_type === "mentorship_request"
+                  ? `/mentorships?request=${encodeURIComponent(notification.entity_id)}`
+                  : null
+              : null;
+
+            if (notification.notification_type === "new_message" || mentorshipPath) {
               return (
                 <button
                   key={notification.id}
-                  aria-label={`Open conversation: ${getNotificationTitle(notification)}`}
+                  aria-label={`${mentorshipPath ? "Open mentorship" : "Open conversation"}: ${getNotificationTitle(notification)}`}
                   className={`flex w-full min-w-0 gap-2.5 rounded-xl border p-3 text-left transition-colors duration-200 hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-60 sm:gap-3 sm:p-4 ${isUnread ? "bg-gray-100" : "bg-white"}`}
                   disabled={isWorking}
-                  onClick={() => void openMessageNotification(notification)}
+                  onClick={() => void (mentorshipPath
+                    ? openNotificationPath(notification, mentorshipPath)
+                    : openMessageNotification(notification))}
                   type="button"
                 >
                   <ProfileAvatar
@@ -663,9 +685,9 @@ export function NotificationsWorkflow() {
                     <span className="text-xs text-gray-500">
                       {formatDate(notification.created_at)}
                     </span>
-                    <span className="text-xs font-semibold text-blue-700">
+                    {!mentorshipPath && <span className="text-xs font-semibold text-blue-700">
                       Open conversation
-                    </span>
+                    </span>}
                   </div>
                 </button>
               );

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Children, useEffect, useMemo, useRef, useState } from "react";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/browser";
 import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
@@ -185,6 +186,15 @@ let cachedConnectionPage: ConnectionPageSnapshot | null = null;
 const CONNECTION_CACHE_TTL_MS = 2 * 60 * 1000;
 
 export function ConnectionWorkflow({ view = "connections" }: { view?: "connections" | "mentorship" }) {
+  const router = useRouter();
+  const [notificationRequestId, setNotificationRequestId] = useState<string | null>(null);
+  const notificationScrolledRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (view === "mentorship") {
+      const id = new URLSearchParams(window.location.search).get("request");
+      setNotificationRequestId(id && /^[0-9a-f-]{36}$/i.test(id) ? id : null);
+    }
+  }, [view]);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [PUBLIC_PAID_MENTORSHIPS_ENABLED, setPaidPilotEnabled] = useState(false);
   const [paymentTermsAccepted, setPaymentTermsAccepted] = useState<Record<string, boolean>>({});
@@ -435,6 +445,34 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
         )
     );
 
+  const focusedCycle = notificationRequestId ? participantMentorships.find((item) => item.request_id === notificationRequestId) : undefined;
+  const focusedOrder = notificationRequestId ? standalonePaidOrders.find((item) => item.request_id === notificationRequestId) : undefined;
+  const focusedRequest = notificationRequestId ? mentorshipRequests.find((item) => item.id === notificationRequestId && (item.mentor_id === currentUserId || item.mentee_id === currentUserId)) : undefined;
+  const focusedRequestVisible = Boolean(focusedRequest && (incomingMentorshipRequests.some((item) => item.id === focusedRequest.id) || outgoingMentorshipRequests.some((item) => item.id === focusedRequest.id)));
+  const focusedOrderHistorical = Boolean(focusedOrder && historicalPaidOrders.some((item) => item.id === focusedOrder.id));
+
+  useEffect(() => {
+    if (view !== "mentorship" || isLoading || !notificationRequestId) return;
+    if (focusedCycle) {
+      router.replace(`/mentorships/${encodeURIComponent(focusedCycle.id)}`);
+      return;
+    }
+    if (focusedOrderHistorical && !isMentorshipHistoryOpen) {
+      setIsMentorshipHistoryOpen(true);
+      return;
+    }
+    const target = focusedOrder ? `mentorship-order-${focusedOrder.id}` : `mentorship-request-${notificationRequestId}`;
+    if (notificationScrolledRef.current === target) return;
+    const frame = window.requestAnimationFrame(() => {
+      const element = document.getElementById(target);
+      if (element) {
+        element.scrollIntoView({ block: "center" });
+        notificationScrolledRef.current = target;
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [view, isLoading, notificationRequestId, focusedCycle, focusedOrder, focusedRequest, focusedOrderHistorical, isMentorshipHistoryOpen, router]);
+
   const incomingRequests = connections.filter(
     (connection) => connection.recipient_id === currentUserId && connection.status === "pending"
   );
@@ -612,6 +650,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
       setPaidPilotEnabled(paidPilot === true);
 
       if (
+        !(view === "mentorship" && new URLSearchParams(window.location.search).has("request")) &&
         cachedConnectionPage?.userId === userId &&
         Date.now() - cachedConnectionPage.timestamp < CONNECTION_CACHE_TTL_MS
       ) {
@@ -1504,6 +1543,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                 return (
                   <article
                     key={`payment-${order.id}`}
+                    id={`mentorship-order-${order.id}`}
                     className="flex flex-col gap-4 rounded-xl border bg-white p-4"
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -1834,6 +1874,12 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
         <>
           {view === "mentorship" && (
             <>
+              {focusedRequest && !focusedRequestVisible && !focusedCycle && !focusedOrder && (
+                <article id={`mentorship-request-${focusedRequest.id}`} className="rounded-xl border bg-white p-4">
+                  <h2 className="font-semibold">{focusedRequest.mentorship_field}</h2>
+                  <p className="mt-1 text-sm text-gray-600">Mentorship request · {focusedRequest.status.replace(/_/g, " ")}</p>
+                </article>
+              )}
               <ConnectionSection title="Find a mentor">
                 <form
                   className="rounded-xl border bg-white p-4"
@@ -1936,6 +1982,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                 return (
                   <article
                     key={request.id}
+                    id={`mentorship-request-${request.id}`}
                     className="flex flex-col gap-4 rounded-xl border bg-white p-4"
                   >
                     <div className="flex flex-col gap-3 sm:flex-row">
@@ -2176,6 +2223,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                 return (
                   <article
                     key={request.id}
+                    id={`mentorship-request-${request.id}`}
                     className="flex flex-col gap-3 rounded-xl border bg-white p-4"
                   >
                     <div className="flex flex-col gap-3 sm:flex-row">
@@ -2273,8 +2321,10 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
           </ConnectionSection>
 
           <ConnectionSection
+            key={focusedOrder && !focusedOrderHistorical ? `notification-${focusedOrder.id}` : "active-cycles"}
             title={`Active Mentorship Cycles · ${activeCycleItems.length}`}
             collapsible
+            defaultExpanded={Boolean(focusedOrder && !focusedOrderHistorical)}
           >
             {activeCycleItems.length === 0 ? (
               <EmptyState text="No active or pending mentorship cycles yet." />
@@ -2737,13 +2787,15 @@ function ConnectionSection({
   children,
   headerAction,
   collapsible = false,
+  defaultExpanded = false,
 }: {
   title: string;
   children: React.ReactNode;
   headerAction?: React.ReactNode;
   collapsible?: boolean;
+  defaultExpanded?: boolean;
 }) {
-  const [isCollapsed, setIsCollapsed] = useState(collapsible);
+  const [isCollapsed, setIsCollapsed] = useState(collapsible && !defaultExpanded);
 
   return (
     <section className="flex flex-col gap-3">

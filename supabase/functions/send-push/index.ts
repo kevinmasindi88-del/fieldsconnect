@@ -5,6 +5,8 @@ type NotificationRecord = {
   id: string;
   recipient_id: string;
   notification_type: string;
+  entity_type?: string | null;
+  entity_id?: string | null;
   title: string;
   body: string | null;
 };
@@ -139,6 +141,14 @@ Deno.serve(async (req: Request) => {
   const authoritativeUnreadCount =
     unreadCountError ? undefined : unreadCount ?? 0;
 
+  const mentorshipPath = notification.entity_id && /^[0-9a-f-]{36}$/i.test(notification.entity_id)
+    ? notification.entity_type === "mentorship"
+      ? `/mentorships/${notification.entity_id}`
+      : notification.entity_type === "mentorship_request"
+        ? `/mentorships?request=${notification.entity_id}`
+        : null
+    : null;
+
   const message = JSON.stringify({
     web_push: 8030,
     notificationId: notification.id,
@@ -150,7 +160,7 @@ Deno.serve(async (req: Request) => {
         notification.body ||
         "You have a new notification.",
       navigate:
-        "https://fieldsconnect.app/notifications",
+        mentorshipPath ?? "https://fieldsconnect.app/notifications",
       tag: `fc-${notification.id}`,
     },
   });
