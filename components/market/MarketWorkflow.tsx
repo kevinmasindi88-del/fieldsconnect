@@ -200,26 +200,23 @@ export function MarketWorkflow() {
         <Link href={"/profile/" + detail.owner_id} className="text-sm underline">{names[detail.owner_id] ?? "View profile"}</Link>
         <button type="button" className="block text-sm text-gray-700 hover:underline" onClick={() => setReviewsFor(detail.id)}><span aria-hidden="true" className="text-amber-500">★</span> {ratings[detail.id]?.review_count ? ratings[detail.id].average_rating.toFixed(1) + " (" + ratings[detail.id].review_count + ")" : "No reviews yet"}</button>
         {detail.owner_id !== userId && <div className="space-y-3 border-t border-gray-200 pt-3">
-          <p className="text-xs text-gray-500">Demonstration only · No real payment, order or quote is submitted.</p>
           {!demoStep && <button type="button" className={primary + " w-full"} onClick={() => { resetDemo(); setDemoStep("details"); }}>{detail.price_minor == null ? "Request quote" : detail.kind === "service" ? "Hire" : "Buy"}</button>}
           {demoStep === "details" && <div className="space-y-3 rounded-lg border border-gray-200 p-3">
             <h3 className="font-semibold">{detail.price_minor == null ? "Request a quote" : detail.kind === "service" ? "Hire service" : "Order summary"}</h3>
             <p className="text-sm">{detail.title}</p>
             <p className="text-sm text-gray-600">Seller: {names[detail.owner_id] ?? "Member"}</p>
             <p className="font-semibold">{detail.price_minor == null ? "Price to be agreed" : money.format(detail.price_minor / 100)}</p>
-            {(detail.kind === "service" || detail.price_minor == null) && <label className="block text-sm">Additional details (optional)<textarea className={control} rows={3} value={demoNote} onChange={e => setDemoNote(e.target.value)} placeholder="Example requirements — demonstration only" /></label>}
-            <div className="flex gap-2"><button type="button" className={secondary} onClick={resetDemo}>Cancel</button><button type="button" className={primary} onClick={() => setDemoStep(detail.price_minor == null ? "complete" : "payment")}>{detail.price_minor == null ? "Preview quote request" : "Continue to payment"}</button></div>
+            {(detail.kind === "service" || detail.price_minor == null) && <label className="block text-sm">Additional details (optional)<textarea className={control} rows={3} value={demoNote} onChange={e => setDemoNote(e.target.value)} placeholder="Enter additional details" /></label>}
+            <div className="flex gap-2"><button type="button" className={secondary} onClick={resetDemo}>Cancel</button><button type="button" className={primary} onClick={() => setDemoStep(detail.price_minor == null ? "complete" : "payment")}>{detail.price_minor == null ? "Review request" : "Continue to payment"}</button></div>
           </div>}
           {demoStep === "payment" && detail.price_minor != null && <div className="space-y-3 rounded-lg border border-gray-200 p-3">
-            <h3 className="font-semibold">Payment preview</h3>
-            <p className="text-xs text-gray-500">Proposed Paystack checkout · Not connected to Paystack.</p>
+            <h3 className="font-semibold">Payment</h3>
             <p className="text-sm">{detail.title}</p>
             <div className="flex justify-between font-semibold"><span>Total</span><span>{money.format(detail.price_minor / 100)}</span></div>
-            <fieldset className="space-y-2"><legend className="text-sm font-medium">Payment method (illustrative)</legend>{["Card", "Instant EFT"].map(method => <label key={method} className="flex items-center gap-2 rounded-lg border border-gray-200 p-3 text-sm"><input type="radio" name="demo-payment-method" checked={demoMethod === method} onChange={() => setDemoMethod(method)} />{method}</label>)}</fieldset>
-            <p className="text-xs text-gray-500">No card or banking details are collected.</p>
-            <div className="flex gap-2"><button type="button" className={secondary} onClick={() => setDemoStep("details")}>Back</button><button type="button" className={primary} onClick={() => setDemoStep("complete")}>Simulate payment</button></div>
+            <fieldset className="space-y-2"><legend className="text-sm font-medium">Payment method</legend>{["Card", "Instant EFT"].map(method => <label key={method} className="flex items-center gap-2 rounded-lg border border-gray-200 p-3 text-sm"><input type="radio" name="demo-payment-method" checked={demoMethod === method} onChange={() => setDemoMethod(method)} />{method}</label>)}</fieldset>
+            <div className="flex gap-2"><button type="button" className={secondary} onClick={() => setDemoStep("details")}>Back</button><button type="button" className={primary} onClick={() => setDemoStep("complete")}>Continue</button></div>
           </div>}
-          {demoStep === "complete" && <div role="status" className="space-y-2 rounded-lg border border-gray-200 p-3"><h3 className="font-semibold">{detail.price_minor == null ? "Quote request preview complete" : "Payment simulation complete"}</h3><p className="text-sm text-gray-600">Demonstration only. Nothing was sent or charged.</p><button type="button" className={secondary} onClick={resetDemo}>Done</button></div>}
+          {demoStep === "complete" && <div role="status" className="space-y-2 rounded-lg border border-gray-200 p-3"><h3 className="font-semibold">{detail.price_minor == null ? "Quote request summary" : "Payment summary"}</h3><p className="text-sm">{detail.title}</p>{detail.price_minor == null ? <p className="text-sm text-gray-600">Price to be agreed</p> : <><p className="text-sm">{demoMethod}</p><p className="font-semibold">{money.format(detail.price_minor / 100)}</p><p className="text-sm text-gray-600">Payment not submitted</p></>}<button type="button" className={secondary} onClick={resetDemo}>Done</button></div>}
         </div>}
       </section>}
       {reviewListing && <MarketReviews key={reviewListing.id} listingId={reviewListing.id} listingTitle={reviewListing.title} summary={ratings[reviewListing.id]} onClose={() => setReviewsFor(null)} onSaved={loadRatings} />}
