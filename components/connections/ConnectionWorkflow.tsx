@@ -1685,7 +1685,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                         <p className="text-sm text-gray-600">
                           Waiting for the mentee to complete
                           payment. The mentorship will only
-                          activate after server verification.
+                          activate after verification.
                         </p>
                       )}
                   </article>
