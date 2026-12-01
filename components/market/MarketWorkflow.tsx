@@ -162,15 +162,15 @@ export function MarketWorkflow() {
   const visible = listings.filter(row => (filter === "all" || row.kind === filter) && (!mine || row.owner_id === userId) && (row.title + " " + row.description).toLowerCase().includes(query.trim().toLowerCase()));
   const detail = listings.find(row => row.id === selected);
   const reviewListing = listings.find(row => row.id === reviewsFor);
-  if (access !== "allowed") return <div className="mx-auto max-w-3xl px-4 py-12 text-sm text-gray-600">{access === "loading" ? "Loading Market..." : access === "error" ? "Market could not load. Please refresh." : <>Market is not available for this account. <Link className="underline" href="/profile">Back to profile</Link></>}</div>;
+  if (access !== "allowed") return <div className="mx-auto max-w-3xl px-4 py-12 text-sm text-gray-600">{access === "loading" ? "Loading Kiosk..." : access === "error" ? "Kiosk could not load. Please refresh." : <>Kiosk is not available for this account. <Link className="underline" href="/profile">Back to profile</Link></>}</div>;
 
   return (
     <div className="mx-auto max-w-5xl space-y-5 px-4 py-5 sm:px-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold text-gray-950">Market</h1>
+        <h1 className="text-2xl font-semibold text-gray-950">Kiosk</h1>
         <button type="button" className={primary} onClick={() => openForm()}>+ Create listing</button>
       </header>
-      <input aria-label="Search Market" className={control} value={query} onChange={e => setQuery(e.target.value)} placeholder="Search products and services" />
+      <input aria-label="Search Kiosk" className={control} value={query} onChange={e => setQuery(e.target.value)} placeholder="Search products and services" />
       <div className="flex flex-wrap items-center gap-2">
         {([["all","All"],["service","Hire"],["product","Buy"]] as const).map(([value,label]) => <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)} className={filter === value ? primary : secondary}>{label}</button>)}
         <button type="button" aria-pressed={mine} onClick={() => setMine(!mine)} className={mine ? primary : secondary}>My listings</button>
