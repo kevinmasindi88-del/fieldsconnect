@@ -102,7 +102,7 @@ export function LibraryWorkflow() {
   const [privacyConfirmed, setPrivacyConfirmed] =
     useState(false);
 
-  const [securityConfirmed, setSecurityConfirmed] =
+  const [uploaderDeclarationConfirmed, setUploaderDeclarationConfirmed] =
     useState(false);
 
   const [accuracyConfirmed, setAccuracyConfirmed] =
@@ -479,13 +479,9 @@ export function LibraryWorkflow() {
       return;
     }
 
-    if (
-      !privacyConfirmed ||
-      !securityConfirmed ||
-      !accuracyConfirmed
-    ) {
+    if (!uploaderDeclarationConfirmed) {
       setMessage(
-        "Complete all required uploader declarations."
+        "Confirm the uploader declaration."
       );
       return;
     }
@@ -532,11 +528,11 @@ export function LibraryWorkflow() {
             statutoryExceptionExplanation.trim() || null,
 
           declared_privacy_confirmed:
-            privacyConfirmed,
+            uploaderDeclarationConfirmed,
           declared_security_confirmed:
-            securityConfirmed,
+            uploaderDeclarationConfirmed,
           declared_accuracy_confirmed:
-            accuracyConfirmed,
+            uploaderDeclarationConfirmed,
         }
       );
 
@@ -556,9 +552,7 @@ export function LibraryWorkflow() {
       setLicencePermissionDetails("");
       setStatutoryExceptionExplanation("");
 
-      setPrivacyConfirmed(false);
-      setSecurityConfirmed(false);
-      setAccuracyConfirmed(false);
+      setUploaderDeclarationConfirmed(false);
 
       setMessage(
         rightsBasis === "statutory_exception"
@@ -1100,61 +1094,22 @@ export function LibraryWorkflow() {
                 </label>
               )}
 
-              <label className="flex min-w-0 items-start gap-3 text-sm leading-6">
+              <label className="flex min-w-0 items-start gap-2 text-sm leading-5">
                 <input
-                  checked={privacyConfirmed}
+                  checked={uploaderDeclarationConfirmed}
                   className="mt-1 shrink-0"
                   onChange={(event) =>
-                    setPrivacyConfirmed(
-                      event.target.checked
-                    )
+                    setUploaderDeclarationConfirmed(event.target.checked)
                   }
+                  required
                   type="checkbox"
                 />
-
                 <span>
-                  I confirm that this resource does not
-                  contain personal, private or confidential
-                  information that I am not authorised to
-                  disclose.
-                </span>
-              </label>
-
-              <label className="flex min-w-0 items-start gap-3 text-sm leading-6">
-                <input
-                  checked={securityConfirmed}
-                  className="mt-1 shrink-0"
-                  onChange={(event) =>
-                    setSecurityConfirmed(
-                      event.target.checked
-                    )
-                  }
-                  type="checkbox"
-                />
-
-                <span>
-                  I confirm that this file does not contain
-                  malware, harmful code, stolen information
-                  or material intended to compromise a
-                  person or system.
-                </span>
-              </label>
-
-              <label className="flex min-w-0 items-start gap-3 text-sm leading-6">
-                <input
-                  checked={accuracyConfirmed}
-                  className="mt-1 shrink-0"
-                  onChange={(event) =>
-                    setAccuracyConfirmed(
-                      event.target.checked
-                    )
-                  }
-                  type="checkbox"
-                />
-
-                <span>
-                  I confirm that this declaration is true
-                  and complete to the best of my knowledge.
+                  I confirm that this resource contains no personal, private or
+                  confidential information I am not authorised to disclose, and
+                  no malware, harmful code, stolen information or material intended
+                  to compromise a person or system. This declaration is true and
+                  complete to the best of my knowledge.
                 </span>
               </label>
             </section>
@@ -1307,9 +1262,7 @@ export function LibraryWorkflow() {
             (resourceType === "uploaded_file"
               ? !selectedFile ||
                 !rightsBasis ||
-                !privacyConfirmed ||
-                !securityConfirmed ||
-                !accuracyConfirmed
+                !uploaderDeclarationConfirmed
               : !externalUrl.trim() ||
                 !sourceTitle.trim() ||
                 !sourcePublisher.trim() ||
