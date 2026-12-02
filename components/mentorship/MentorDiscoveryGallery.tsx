@@ -116,7 +116,8 @@ export function MentorDiscoveryGallery({ viewerId, connectedIdsKey, paidEnabled,
   const [hasNext, setHasNext] = useState(false);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [touching, setTouching] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [reload, setReload] = useState(0);
@@ -124,7 +125,11 @@ export function MentorDiscoveryGallery({ viewerId, connectedIdsKey, paidEnabled,
   const nextOffset = useRef(0);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setPaused(true);
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncPreference = () => setReducedMotion(preference.matches);
+    syncPreference();
+    preference.addEventListener("change", syncPreference);
+    return () => preference.removeEventListener("change", syncPreference);
   }, []);
 
   useEffect(() => {
@@ -168,19 +173,19 @@ export function MentorDiscoveryGallery({ viewerId, connectedIdsKey, paidEnabled,
   }, [loading, failed, index, deck.length, hasNext, offset]);
 
   useEffect(() => {
-    if (paused || hovered || focused || searchActive || loading || failed || (deck.length <= GROUP_SIZE && !hasNext && offset === 0)) return;
+    if (reducedMotion || touching || hovered || focused || searchActive || loading || failed || (deck.length <= GROUP_SIZE && !hasNext && offset === 0)) return;
     const timer = window.setInterval(() => {
       if (!document.hidden) advance();
     }, ROTATION_MS);
     return () => window.clearInterval(timer);
-  }, [paused, hovered, focused, searchActive, loading, failed, deck.length, hasNext, offset, advance]);
+  }, [reducedMotion, touching, hovered, focused, searchActive, loading, failed, deck.length, hasNext, offset, advance]);
 
   const visible = deck.slice(index, index + GROUP_SIZE);
   const canShuffle = deck.length > 1 || hasNext || offset !== 0;
 
   return (
     <section className="min-w-0 rounded-2xl border border-slate-200 bg-gradient-to-br from-sky-50 via-white to-blue-50 p-3 sm:p-4"
-      aria-label="Discover mentors" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
+      aria-label="Discover mentors" onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(true); }} onPointerLeave={() => setHovered(false)}
       onFocusCapture={() => setFocused(true)} onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
       }}>
@@ -195,16 +200,12 @@ export function MentorDiscoveryGallery({ viewerId, connectedIdsKey, paidEnabled,
             className="flex h-10 w-10 items-center justify-center rounded-full border border-blue-200 bg-white text-blue-700 hover:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-40">
             <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h3c4 0 6 12 11 12h4m-4-4 4 4-4 4M3 18h3c1.4 0 2.5-1.4 3.6-3.5m4.8-5C15.5 7.3 16.6 6 18 6h3m-4-4 4 4-4 4"/></svg>
           </button>
-          <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Resume mentor rotation" : "Pause mentor rotation"} title={paused ? "Resume rotation" : "Pause rotation"} aria-pressed={paused}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-blue-600">
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{paused ? <path d="m8 5 12 7-12 7z"/> : <><path d="M9 5v14M15 5v14"/></>}</svg>
-          </button>
         </div>
       </div>
       {loading ? <p className="py-5 text-sm text-slate-600">Finding mentors…</p>
         : failed ? <button type="button" onClick={() => setReload((n) => n + 1)} className="rounded-lg border bg-white px-3 py-2 text-sm">Retry mentor discovery</button>
         : visible.length === 0 ? <div className="grid gap-2"><p className="py-2 text-sm text-slate-600">No public mentors are currently available to show here.</p><button type="button" onClick={() => { if (offset !== 0) setOffset(0); else setReload((n) => n + 1); }} className="w-fit rounded-lg border bg-white px-3 py-2 text-sm">Refresh</button></div>
-        : <div ref={scroller} className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain pb-2 sm:gap-3" onTouchStart={() => setPaused(true)} aria-label="Mentor profiles">
+        : <div ref={scroller} className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain pb-2 sm:gap-3" onTouchStart={() => setTouching(true)} onTouchEnd={() => setTouching(false)} onTouchCancel={() => setTouching(false)} aria-label="Mentor profiles">
           {visible.map((mentor) => (
             <article key={mentor.id} className="flex w-[148px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm sm:w-[176px] lg:w-[calc((100%_-_2.25rem)/4)]">
               <Link href={`/profile/${mentor.id}?from=mentorships`} className="flex min-h-[108px] items-center justify-center bg-gradient-to-br from-sky-100 via-blue-50 to-indigo-100 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600" aria-label={`View ${mentor.display_name}'s profile`}>

@@ -1891,8 +1891,8 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                 >
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
                     <label className="flex min-w-0 flex-1 flex-col gap-2 text-sm font-medium">
-                      Search available mentors
                       <input
+                        aria-label="Search available mentors"
                         className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-normal placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                         onChange={(event) => setSearchTerm(event.target.value)}
                         placeholder="Search by name, field or skill"
