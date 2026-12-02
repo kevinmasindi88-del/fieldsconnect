@@ -43,6 +43,7 @@ type Notification = {
     | "mentorship_declined"
     | "mentorship_change_proposed"
     | "mentorship_payment_required"
+    | "mentorship_payment_confirmed"
     | "mentorship_paused"
     | "mentorship_resumed"
     | "mentorship_completion_requested"

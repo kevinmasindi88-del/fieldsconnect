@@ -25,6 +25,7 @@ const PUSH_TYPES = new Set([
   "connection_accepted",
   "mentorship_request",
   "mentorship_accepted",
+  "mentorship_payment_confirmed",
   "mentorship_declined",
   "mentorship_paused",
   "mentorship_resumed",
