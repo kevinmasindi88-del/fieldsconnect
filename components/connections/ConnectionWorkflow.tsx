@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Children, useEffect, useMemo, useRef, useState } from "react";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/browser";
 import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
+import { MentorDiscoveryGallery } from "@/components/mentorship/MentorDiscoveryGallery";
 import { MentorRating, type MentorRatingSummary } from "@/components/mentorship/MentorRating";
 import {
   getActionErrorMessage,
@@ -1913,6 +1914,19 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                     <p className="mt-2 text-sm text-red-700">{peopleSearchError}</p>
                   )}
                 </form>
+
+                {currentUserId && (
+                  <MentorDiscoveryGallery
+                    key={currentUserId}
+                    viewerId={currentUserId}
+                    connectedIdsKey={connections
+                      .filter((connection) => connection.status === "accepted" || connection.status === "pending")
+                      .map((connection) => connection.requester_id === currentUserId ? connection.recipient_id : connection.requester_id)
+                      .sort().join(",")}
+                    paidEnabled={PUBLIC_PAID_MENTORSHIPS_ENABLED}
+                    searchActive={hasSearchedPeople}
+                  />
+                )}
 
                 <div id="mentor-search-results" className="grid gap-3" aria-live="polite" aria-busy={isSearchingPeople}>
                   {!hasSearchedPeople ? null : isSearchingPeople && mentorSearchProfiles.length === 0 ? (
