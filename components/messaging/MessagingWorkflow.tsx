@@ -1040,7 +1040,7 @@ export function MessagingWorkflow() {
       const item = channel.item;
       return (
         <button key={`system-${item.id}`}
-          className={`w-full rounded-xl border p-3 text-left ${activeSystemMessageId === item.id ? "bg-gray-100" : ""}`}
+          className={`w-full rounded-xl border p-3 text-left transition hover:border-blue-200 hover:bg-blue-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${activeSystemMessageId === item.id ? "border-blue-200 bg-blue-50" : "border-slate-200 bg-white"}`}
           onClick={() => openSystemMessage(item)} type="button">
           <span className="flex min-w-0 items-center gap-3">
             <FcLogoAvatar size={mobile ? 36 : 32} />
@@ -1059,7 +1059,7 @@ export function MessagingWorkflow() {
     const unreadCount = unreadMessagesBySender.get(otherUserId) ?? 0;
     return (
       <button key={`chat-${connection.id}`}
-        className={`w-full rounded-xl border p-3 text-left ${activeConnectionId === connection.id ? "bg-gray-100" : ""}`}
+        className={`w-full rounded-xl border p-3 text-left transition hover:border-blue-200 hover:bg-blue-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${activeConnectionId === connection.id ? "border-blue-200 bg-blue-50" : "border-slate-200 bg-white"}`}
         disabled={isWorking} onClick={() => openConversation(connection)} type="button">
         <span className="flex min-w-0 items-center gap-3">
           <span className="relative shrink-0">
@@ -1093,7 +1093,7 @@ export function MessagingWorkflow() {
   return (
     <section className="mx-auto grid w-full max-w-6xl gap-4 px-3 pb-1 pt-4 sm:gap-6 sm:px-6 sm:py-8 lg:grid-cols-[320px_minmax(0,1fr)]">
       <aside
-        className={`min-w-0 rounded-xl border bg-white p-3 sm:p-4 ${
+        className={`min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm p-3 sm:p-4 ${
           hasActiveThread
             ? "hidden lg:block"
             : "block"
@@ -1110,11 +1110,11 @@ export function MessagingWorkflow() {
         )}
 
         <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 className="text-base font-semibold">Messages</h2>
+          <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 text-blue-700"><svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16v12H9l-5 4V4ZM8 8h8M8 12h6"/></svg></span>Messages</h2>
           <button
             aria-label={conversationSearchOpen ? "Close conversation search" : "Search conversations"}
             aria-expanded={conversationSearchOpen}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-blue-100 bg-blue-50 text-blue-700 hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
             onClick={() => {
               setConversationSearchOpen((open) => !open);
               setConversationSearch("");
@@ -1134,7 +1134,7 @@ export function MessagingWorkflow() {
             <input
               aria-label="Search conversations by name"
               autoFocus
-              className="w-full min-w-0 rounded-lg border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
               onChange={(event) => setConversationSearch(event.target.value)}
               placeholder="Search people by name..."
               type="search"
@@ -1149,11 +1149,11 @@ export function MessagingWorkflow() {
           </p>
         ) : connections.length === 0 &&
           systemInboxMessages.length === 0 ? (
-          <p className="rounded-xl border border-dashed p-4 text-sm text-gray-600">
+          <p className="rounded-xl bg-gradient-to-r from-sky-50 via-blue-50 to-slate-50 p-4 text-sm text-slate-600">
             No messages yet.
           </p>
         ) : filteredChannels.length === 0 ? (
-          <p className="rounded-xl border border-dashed p-4 text-sm text-gray-600">
+          <p className="rounded-xl bg-gradient-to-r from-sky-50 via-blue-50 to-slate-50 p-4 text-sm text-slate-600">
             No conversations match your search.
           </p>
         ) : (
@@ -1178,17 +1178,17 @@ export function MessagingWorkflow() {
 
       <main
         data-message-report-boundary
-        className={`h-[78dvh] min-h-[500px] min-w-0 flex-col overflow-hidden rounded-xl border bg-white sm:h-[72vh] sm:min-h-[520px] lg:flex ${
+        className={`h-[78dvh] min-h-[500px] min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:h-[72vh] sm:min-h-[520px] lg:flex ${
           hasActiveThread
             ? "flex"
             : "hidden"
         }`}
       >
-        <div className="flex min-w-0 items-center gap-3 border-b p-3 sm:p-4">
+        <div className="flex min-w-0 items-center gap-3 border-b border-slate-100 bg-gradient-to-r from-sky-50 to-white p-3 sm:p-4">
           {hasActiveThread && (
             <button
               aria-label="Back to messages"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border text-lg lg:hidden"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-lg text-blue-700 hover:bg-blue-200 lg:hidden"
               onClick={
                 closeMobileConversation
               }
@@ -1212,7 +1212,7 @@ export function MessagingWorkflow() {
             </div>
           ) : activeProfile ? (
             <Link
-              className="flex min-w-0 items-center gap-3 rounded-lg hover:bg-gray-50"
+              className="flex min-w-0 items-center gap-3 rounded-xl hover:bg-blue-50"
               href={`/profile/${activeProfile.id}`}
             >
               <span className="relative shrink-0">
@@ -1256,7 +1256,7 @@ export function MessagingWorkflow() {
 
         <div
           ref={messageScrollRef}
-          className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-auto p-3 sm:p-4"
+          className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-auto bg-slate-50/60 p-3 sm:p-4"
           onScroll={handleMessageScroll}
         >
           {activeSystemMessage ? (
@@ -1272,14 +1272,14 @@ export function MessagingWorkflow() {
                 <span className="h-px flex-1 bg-gray-200" />
               </div>
 
-              <article className="flex max-w-[88%] gap-2 self-start rounded-xl border p-3 text-sm sm:max-w-2xl sm:gap-3">
+              <article className="flex max-w-[88%] gap-2 self-start rounded-2xl border border-slate-200 bg-white p-3 text-sm shadow-sm sm:max-w-2xl sm:gap-3">
                 <FcLogoAvatar size={28} />
 
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-medium sm:text-sm">
                     {activeSystemMessage.sender_label}
                   </p>
-                  <p className="mt-1 whitespace-pre-wrap leading-snug text-gray-800">
+                  <p className="mt-1 whitespace-pre-wrap break-words leading-snug text-gray-800 [overflow-wrap:anywhere]">
                     {activeSystemMessage.body}
                   </p>
                   <p className="mt-1 text-left text-[10px] text-gray-500">
@@ -1292,14 +1292,14 @@ export function MessagingWorkflow() {
             </>
           ) : !activeConversationId ? null : activeMessages.length ===
             0 ? (
-            <p className="rounded-xl border border-dashed p-4 text-sm text-gray-600">
+            <p className="rounded-xl bg-gradient-to-r from-sky-50 via-blue-50 to-slate-50 p-4 text-sm text-slate-600">
               No messages yet. Send the first message in this 1:1 conversation.
             </p>
           ) : (
             <>
               {hasOlderMessages && (
                 <button
-                  className="self-center rounded-full border px-3 py-1 text-xs font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50"
+                  className="self-center rounded-full border border-blue-100 bg-white px-3 py-1 text-xs font-medium text-blue-700 hover:bg-blue-50 disabled:opacity-50"
                   disabled={
                     isLoadingOlderMessages
                   }
@@ -1366,10 +1366,10 @@ export function MessagingWorkflow() {
 
                     <article
 
-                      className={`flex max-w-[88%] gap-2 rounded-xl border p-3 text-sm sm:max-w-2xl sm:gap-3 ${
+                      className={`flex max-w-[88%] gap-2 rounded-2xl border p-3 text-sm shadow-sm sm:max-w-2xl sm:gap-3 ${
                         isOwn
-                          ? "self-end bg-gray-100"
-                          : "self-start"
+                          ? "self-end rounded-br-sm border-blue-100 bg-blue-50"
+                          : "self-start rounded-bl-sm border-slate-200 bg-white"
                       }`}
                     >
                       {sender ? (
@@ -1431,7 +1431,7 @@ export function MessagingWorkflow() {
                           )}
                         </div>
 
-                        <p className="mt-1 whitespace-pre-wrap leading-snug text-gray-800">
+                        <p className="mt-1 whitespace-pre-wrap break-words leading-snug text-gray-800 [overflow-wrap:anywhere]">
                           {item.body}
                         </p>
 
@@ -1459,10 +1459,10 @@ export function MessagingWorkflow() {
         {!activeSystemMessage && (
         <form
           onSubmit={sendMessage}
-          className="flex flex-col gap-3 border-t p-3 sm:flex-row sm:p-4"
+          className="flex items-end gap-2 border-t border-slate-100 bg-white p-3 sm:gap-3 sm:p-4"
         >
           <input
-            className="min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm"
+            className="min-h-11 min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
             disabled={
               !activeConversationId ||
               isWorking
@@ -1477,7 +1477,7 @@ export function MessagingWorkflow() {
           />
 
           <button
-            className="min-h-10 rounded-xl bg-gray-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50"
+            className="min-h-11 shrink-0 rounded-xl bg-blue-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50"
             disabled={
               !activeConversationId ||
               !draftMessage.trim() ||

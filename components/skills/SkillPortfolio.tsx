@@ -50,8 +50,8 @@ async function compressImage(file:File): Promise<Blob> {
 
 const money = (value: number) => new Intl.NumberFormat("en-ZA",{style:"currency",currency:"ZAR"}).format(value);
 const errorText = (error: unknown) => error && typeof error === "object" && "message" in error ? String(error.message) : "Something went wrong. Please try again.";
-const inputClass = "min-w-0 w-full rounded-xl border px-3 py-2 text-sm";
-const buttonClass = "min-h-10 rounded-xl border px-3 py-2 text-sm font-semibold disabled:opacity-50";
+const inputClass = "min-w-0 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100";
+const buttonClass = "min-h-10 rounded-xl border border-blue-200 bg-white px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50";
 
 function PortfolioPicture({path,index,onOpen}: {path:string;index:number;onOpen:(url:string)=>void}) {
   const tileRef=useRef<HTMLDivElement>(null);
@@ -277,7 +277,7 @@ export function SkillPortfolio({skillId,fromProfile,startEditing=false}: {skillI
   return (
     <section className="mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-4 px-4 py-5 sm:px-6">
       <Link href={backHref} className="w-fit text-sm font-medium text-gray-600 hover:underline">← Back to {fromProfile ? "profile" : "skills"}</Link>
-      <header className="rounded-2xl border bg-white p-4 sm:p-5">
+      <header className="rounded-2xl border border-slate-200 bg-gradient-to-br from-sky-50 via-white to-blue-50 p-4 shadow-sm sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className="break-words text-2xl font-semibold">{skill.name}</h1>
@@ -289,13 +289,13 @@ export function SkillPortfolio({skillId,fromProfile,startEditing=false}: {skillI
           </span>
         </div>
         <div className="mt-3 flex flex-wrap gap-2 text-xs">
-          <span className="rounded-full border px-2.5 py-1">Proficiency: {skill.rating??"Not rated"}</span>
-          {isOwner && <span className="rounded-full border px-2.5 py-1">{skill.is_published?"Published":"Unpublished"}</span>}
+          <span className="rounded-full bg-blue-100 px-2.5 py-1 font-medium text-blue-700">Proficiency: {skill.rating??"Not rated"}</span>
+          {isOwner && <span className={`rounded-full px-2.5 py-1 font-medium ${skill.is_published ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-700"}`}>{skill.is_published?"Published":"Unpublished"}</span>}
         </div>
       </header>
-      {message && <p role="status" className="rounded-xl border p-3 text-sm">{message}</p>}
-      <section className="rounded-2xl border bg-white p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold">About this skill</h2>{isOwner&&!editing&&<button type="button" aria-label="Edit skill" title="Edit skill" onClick={()=>{setDraft(portfolio);setSkillDraft({name:skill.name,description:skill.description??"",rating:String(skill.rating??3),published:skill.is_published});setEditing(true);}} className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-gray-700 hover:bg-gray-50"><PencilIcon className="h-5 w-5"/></button>}</div>
+      {message && <p role="status" className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm">{message}</p>}
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold">About this skill</h2>{isOwner&&!editing&&<button type="button" aria-label="Edit skill" title="Edit skill" onClick={()=>{setDraft(portfolio);setSkillDraft({name:skill.name,description:skill.description??"",rating:String(skill.rating??3),published:skill.is_published});setEditing(true);}} className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-700 hover:bg-blue-100"><PencilIcon className="h-5 w-5"/></button>}</div>
         {!editing && skill.description && <p className="mt-3 whitespace-pre-wrap break-words text-sm text-gray-700">{skill.description}</p>}
         {editing&&isOwner ? (
           <form onSubmit={save} className="mt-4 grid gap-4">
@@ -309,25 +309,25 @@ export function SkillPortfolio({skillId,fromProfile,startEditing=false}: {skillI
             {draft.offers_service && <div className="grid gap-2 sm:grid-cols-2"><label className="grid gap-1 text-sm">Service pricing<select className={inputClass} value={draft.service_pricing} disabled={busy} onChange={e=>setDraft(d=>({...d,service_pricing:e.target.value as Portfolio["service_pricing"]}))}><option value="quote">Quote on request</option><option value="fixed">Fixed price</option><option value="hourly">Hourly rate</option></select></label>{draft.service_pricing!=="quote"&&<label className="grid gap-1 text-sm">Service price (ZAR)<input className={inputClass} type="number" min="0.01" max="9999999999.99" step="0.01" required disabled={busy} value={draft.service_price??""} onChange={e=>setDraft(d=>({...d,service_price:e.target.value===""?null:Number(e.target.value)}))}/></label>}</div>}
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.offers_product} onChange={e=>setDraft(d=>({...d,offers_product:e.target.checked}))} disabled={busy}/> Sell a product</label>
             {draft.offers_product && <div className="grid gap-2 sm:grid-cols-2"><label className="grid gap-1 text-sm">Product pricing<select className={inputClass} value={draft.product_pricing} disabled={busy} onChange={e=>setDraft(d=>({...d,product_pricing:e.target.value as Portfolio["product_pricing"]}))}><option value="quote">Quote on request</option><option value="fixed">Fixed price</option></select></label>{draft.product_pricing==="fixed"&&<label className="grid gap-1 text-sm">Product price (ZAR)<input className={inputClass} type="number" min="0.01" max="9999999999.99" step="0.01" required disabled={busy} value={draft.product_price??""} onChange={e=>setDraft(d=>({...d,product_price:e.target.value===""?null:Number(e.target.value)}))}/></label>}</div>}
-            <div className="flex flex-wrap gap-2"><button type="submit" disabled={busy} className="min-h-10 rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Save changes</button><button type="button" disabled={busy} className={buttonClass} onClick={()=>{setEditing(false);setDraft(portfolio);}}>Cancel</button></div>
+            <div className="flex flex-wrap gap-2"><button type="submit" disabled={busy} className="min-h-10 rounded-xl bg-blue-700 hover:bg-blue-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Save changes</button><button type="button" disabled={busy} className={buttonClass} onClick={()=>{setEditing(false);setDraft(portfolio);}}>Cancel</button></div>
           </form>
         ) : (
           <>
             {portfolio.detailed_description && <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6 text-gray-700">{portfolio.detailed_description}</p>}
             {!skill.description&&!portfolio.detailed_description&&<p className="mt-3 text-sm text-gray-500">No description yet.</p>}
-            {portfolio.offers_mentorship&&<p className="mt-3 w-fit rounded-full border px-3 py-1 text-xs font-medium">Available to mentor</p>}
+            {portfolio.offers_mentorship&&<p className="mt-3 w-fit rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">Available to mentor</p>}
             {(portfolio.offers_service||portfolio.offers_product)&&<div className="mt-4 grid gap-2 sm:grid-cols-2">
-              {portfolio.offers_service&&<div className="rounded-xl border p-3"><p className="text-xs text-gray-600">Service</p><p className="mt-1 break-words font-semibold">{portfolio.service_pricing==="quote"?"Quote on request":money(Number(portfolio.service_price))+(portfolio.service_pricing==="hourly"?" / hour":"")}</p></div>}
-              {portfolio.offers_product&&<div className="rounded-xl border p-3"><p className="text-xs text-gray-600">Product</p><p className="mt-1 break-words font-semibold">{portfolio.product_pricing==="quote"?"Quote on request":money(Number(portfolio.product_price))}</p></div>}
+              {portfolio.offers_service&&<div className="rounded-xl border border-slate-200 bg-slate-50 p-3"><p className="text-xs text-gray-600">Service</p><p className="mt-1 break-words font-semibold">{portfolio.service_pricing==="quote"?"Quote on request":money(Number(portfolio.service_price))+(portfolio.service_pricing==="hourly"?" / hour":"")}</p></div>}
+              {portfolio.offers_product&&<div className="rounded-xl border border-slate-200 bg-slate-50 p-3"><p className="text-xs text-gray-600">Product</p><p className="mt-1 break-words font-semibold">{portfolio.product_pricing==="quote"?"Quote on request":money(Number(portfolio.product_price))}</p></div>}
             </div>}
-            {!isOwner&&(portfolio.offers_mentorship||portfolio.offers_service||portfolio.offers_product)&&<Link href={"/profile/"+skill.profile_id} className="mt-4 inline-flex rounded-xl border px-4 py-2 text-sm font-semibold">Contact through profile</Link>}
+            {!isOwner&&(portfolio.offers_mentorship||portfolio.offers_service||portfolio.offers_product)&&<Link href={"/profile/"+skill.profile_id} className="mt-4 inline-flex rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-100">Contact through profile</Link>}
           </>
         )}
       </section>
-      <section className="min-w-0 rounded-2xl border bg-white p-4 sm:p-5">
+      <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold">Visual portfolio</h2></div>
         {isOwner && (
-          <div className="mt-3 grid gap-2 rounded-xl border p-3">
+          <div className="mt-3 grid gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
             <input id="portfolio-file" ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={event=>{
               const selected=event.currentTarget.files?.[0];
               const replaceName=replacementRef.current;
@@ -337,7 +337,7 @@ export function SkillPortfolio({skillId,fromProfile,startEditing=false}: {skillI
             }}/>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm font-medium">{media.length} / {MAX_IMAGES} pictures</p>
-              <button type="button" disabled={mediaBusy||media.length>=MAX_IMAGES} onClick={()=>choosePicture()} className="min-h-10 rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{uploadProgress??"Upload picture"}</button>
+              <button type="button" disabled={mediaBusy||media.length>=MAX_IMAGES} onClick={()=>choosePicture()} className="min-h-10 rounded-xl bg-blue-700 hover:bg-blue-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{uploadProgress??"Upload picture"}</button>
             </div>
             <p className="text-xs text-gray-500">JPEG, PNG or WebP · Automatically compressed to max 1 MB</p>
             {media.length>=MAX_IMAGES&&<p className="text-xs text-gray-600">Portfolio full. Remove or replace a picture.</p>}
@@ -345,10 +345,10 @@ export function SkillPortfolio({skillId,fromProfile,startEditing=false}: {skillI
           </div>
         )}
         {galleryMessage && <div role="status" className="mt-3 rounded-lg border p-3 text-sm">{galleryMessage} <button type="button" onClick={()=>void loadGallery()} disabled={galleryLoading||mediaBusy} className="font-semibold underline">Retry</button></div>}
-        {galleryLoading ? <p className="mt-4 text-sm text-gray-600">Loading media...</p> : media.length===0 ? <p className="mt-4 rounded-xl border border-dashed p-4 text-sm text-gray-600">No portfolio pictures yet.</p> : (
+        {galleryLoading ? <p className="mt-4 text-sm text-gray-600">Loading media...</p> : media.length===0 ? <p className="mt-4 rounded-xl bg-gradient-to-r from-sky-50 via-blue-50 to-slate-50 p-4 text-sm text-gray-600">No portfolio pictures yet.</p> : (
           <div className="mt-4 min-w-0" style={{containerType:"inline-size"}}>
           <div role="region" aria-label="Portfolio pictures" tabIndex={media.length>4?0:undefined} className="grid grid-cols-2 items-start gap-2 overflow-y-auto" style={media.length>4?{maxHeight:isOwner?"calc(100cqw + 4.5rem)":"100cqw"}:undefined}>
-            {media.map((item,index)=><article key={item.name+":"+galleryVersion} className="min-w-0 overflow-hidden rounded-xl border">
+            {media.map((item,index)=><article key={item.name+":"+galleryVersion} className="min-w-0 overflow-hidden rounded-xl border border-slate-200">
               <PortfolioPicture path={folder+"/"+item.name} index={index+1} onOpen={setViewerUrl}/>
               {isOwner && <div className="flex h-9 items-center justify-center gap-1 px-1 text-xs">
                 {removeConfirm!==item.name&&<button type="button" disabled={mediaBusy} onClick={()=>choosePicture(item.name)} className="rounded-md px-1.5 py-1 font-medium hover:bg-gray-100 disabled:opacity-50">Replace</button>}
