@@ -1669,13 +1669,13 @@ export function MentorshipWorkspace({
     return (
       <section className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 py-8 sm:px-6">
         <Link
-          className="w-fit text-sm font-medium text-blue-700 underline"
+          className="w-fit text-sm font-medium text-blue-700 hover:underline"
           href="/mentorships"
         >
           Back to mentorships
         </Link>
 
-        <p className="rounded-xl border p-4 text-sm text-gray-700">
+        <p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-gray-700">
           {message ??
             "This mentorship is unavailable or you do not have access to it."}
         </p>
@@ -1691,27 +1691,27 @@ export function MentorshipWorkspace({
     const milestoneById = new Map(milestoneOptions.map((milestone) => [milestone.id, milestone]));
     return (
       <section className="mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-4 overflow-x-hidden px-4 py-6 sm:px-6 sm:py-8">
-        <Link className="w-fit text-sm font-medium text-blue-700 underline" href={cycleHref}>
+        <Link className="w-fit text-sm font-medium text-blue-700 hover:underline" href={cycleHref}>
           Back to mentorship cycle
         </Link>
-        <header className="flex flex-wrap items-start justify-between gap-3">
+        <header className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-gradient-to-br from-sky-50 via-white to-blue-50 p-4 sm:p-5">
           <div className="min-w-0">
             <p className="break-words text-sm font-medium text-blue-700">{mentorship.mentorship_field}</p>
-            <h1 className="mt-1 text-2xl font-semibold">{view === "milestones" ? "Milestones" : "Action points"}</h1>
+            <h1 className="mt-1 break-words text-2xl font-semibold leading-tight text-slate-900">{view === "milestones" ? "Milestones" : "Action points"}</h1>
           </div>
-          <span className="w-fit rounded-full border px-3 py-1 text-sm font-medium capitalize">{formatStatus(mentorship.status)}</span>
+          <span className={`w-fit rounded-full px-3 py-1 text-xs font-semibold capitalize ${cycleStatusTone(mentorship.status)}`}>{formatStatus(mentorship.status)}</span>
         </header>
         <nav aria-label="Mentorship workboard" className="grid grid-cols-2 gap-2">
-          <Link aria-current={view === "milestones" ? "page" : undefined} href={milestonesHref} className={`rounded-xl border px-3 py-3 text-center text-sm font-semibold ${view === "milestones" ? "bg-gray-950 text-white" : "bg-white"}`}>Milestones ({counts.milestones})</Link>
-          <Link aria-current={view === "action-points" ? "page" : undefined} href={actionPointsHref} className={`rounded-xl border px-3 py-3 text-center text-sm font-semibold ${view === "action-points" ? "bg-gray-950 text-white" : "bg-white"}`}>Action points ({counts.actions})</Link>
+          <Link aria-current={view === "milestones" ? "page" : undefined} href={milestonesHref} className={`rounded-xl border border-blue-100 px-3 py-3 text-center text-sm font-semibold ${view === "milestones" ? "bg-blue-700 text-white shadow-sm" : "bg-white text-blue-700 hover:bg-blue-50"}`}>Milestones ({counts.milestones})</Link>
+          <Link aria-current={view === "action-points" ? "page" : undefined} href={actionPointsHref} className={`rounded-xl border border-blue-100 px-3 py-3 text-center text-sm font-semibold ${view === "action-points" ? "bg-blue-700 text-white shadow-sm" : "bg-white text-blue-700 hover:bg-blue-50"}`}>Action points ({counts.actions})</Link>
         </nav>
         {message && <p role="status" className="rounded-xl border bg-white p-4 text-sm text-gray-700">{message}</p>}
-        {isWorkspaceReadOnly && <p className="rounded-xl border bg-gray-50 p-4 text-sm text-gray-700">Read-only mentorship record</p>}
+        {isWorkspaceReadOnly && <p className="rounded-xl border border-slate-100 bg-slate-50 p-4 text-sm text-gray-700">Read-only mentorship record</p>}
         {view === "milestones" ? (
           <>
           {canManageMilestones && (
-            <section className="min-w-0 max-w-full overflow-hidden rounded-2xl border bg-white p-4 sm:p-5">
-            <h2 className="text-xl font-semibold">
+            <section className="min-w-0 max-w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm p-4 sm:p-5">
+            <h2 className="text-lg font-semibold text-slate-900 sm:text-xl">
               Add milestone
             </h2>
 
@@ -1728,7 +1728,7 @@ export function MentorshipWorkspace({
                 Title
 
                 <input
-                  className="min-w-0 w-full rounded-xl border px-4 py-3 font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                  className="min-w-0 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   disabled={isSubmittingMilestone}
                   maxLength={160}
                   minLength={2}
@@ -1747,7 +1747,7 @@ export function MentorshipWorkspace({
                 Description
 
                 <textarea
-                  className="min-h-24 min-w-0 w-full resize-y rounded-xl border px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                  className="min-h-24 min-w-0 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   disabled={isSubmittingMilestone}
                   maxLength={3000}
                   onChange={(event) =>
@@ -1764,7 +1764,7 @@ export function MentorshipWorkspace({
                 Target date
 
                 <input
-                  className="min-w-0 w-full rounded-xl border px-4 py-3 font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                  className="min-w-0 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   disabled={isSubmittingMilestone}
                   max={
                     mentorship.expected_end_date ??
@@ -1785,7 +1785,7 @@ export function MentorshipWorkspace({
               </label>
 
               <button
-                className="min-h-11 w-fit rounded-xl bg-gray-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-11 w-fit rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={
                   isSubmittingMilestone ||
                   milestoneTitle.trim().length < 2
@@ -1810,7 +1810,7 @@ export function MentorshipWorkspace({
                 ["awaiting-review", "Awaiting review", counts.awaitingReview, actionPointsHref + "?filter=awaiting-review"],
                 ["finished", "Finished", finishedActionCount, actionPointsHref + "?filter=finished"],
               ] as const).map(([filter, label, count, href]) => (
-                <Link key={filter} href={href} aria-current={actionFilter === filter ? "page" : undefined} className={`rounded-full border px-3 py-2 text-xs font-medium ${actionFilter === filter ? "bg-gray-950 text-white" : "bg-white"}`}>{label} ({count})</Link>
+                <Link key={filter} href={href} aria-current={actionFilter === filter ? "page" : undefined} className={`rounded-full border border-blue-100 px-3 py-2 text-xs font-medium ${actionFilter === filter ? "bg-blue-700 text-white shadow-sm" : "bg-white text-blue-700 hover:bg-blue-50"}`}>{label} ({count})</Link>
               ))}
             </nav>
       {!isWorkspaceReadOnly && (
@@ -1837,7 +1837,7 @@ export function MentorshipWorkspace({
                 Title
 
                 <input
-                  className="min-w-0 w-full rounded-xl border px-4 py-3 font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                  className="min-w-0 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   disabled={isSubmittingActionItem}
                   maxLength={200}
                   minLength={2}
@@ -1856,7 +1856,7 @@ export function MentorshipWorkspace({
                 Description
 
                 <textarea
-                  className="min-h-24 min-w-0 w-full resize-y rounded-xl border px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                  className="min-h-24 min-w-0 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   disabled={isSubmittingActionItem}
                   maxLength={3000}
                   onChange={(event) =>
@@ -1873,7 +1873,7 @@ export function MentorshipWorkspace({
                 Assign to
 
                 <select
-                  className="min-w-0 w-full rounded-xl border px-4 py-3 font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                  className="min-w-0 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   disabled={isSubmittingActionItem}
                   onChange={(event) =>
                     setActionItemAssignee(
@@ -1908,7 +1908,7 @@ export function MentorshipWorkspace({
                 Linked milestone
 
                 <select
-                  className="min-w-0 w-full rounded-xl border px-4 py-3 font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                  className="min-w-0 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   disabled={isSubmittingActionItem}
                   onChange={(event) =>
                     setActionItemMilestoneId(
@@ -1936,7 +1936,7 @@ export function MentorshipWorkspace({
                 Due date
 
                 <input
-                  className="min-w-0 w-full rounded-xl border px-4 py-3 font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                  className="min-w-0 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   disabled={isSubmittingActionItem}
                   max={
                     (() => {
@@ -1983,7 +1983,7 @@ export function MentorshipWorkspace({
               </label>
 
               <button
-                className="min-h-11 w-fit rounded-xl bg-gray-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-11 w-fit rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={
                   isSubmittingActionItem ||
                   actionItemTitle.trim().length < 2 ||
@@ -2010,22 +2010,22 @@ export function MentorshipWorkspace({
 
 
   return (
-    <section className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-6 overflow-x-hidden px-4 py-6 sm:gap-8 sm:px-6 sm:py-8">
+    <section className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-4 overflow-x-hidden px-4 py-6 sm:gap-5 sm:px-6 sm:py-8">
       <div>
         <Link
-          className="text-sm font-medium text-blue-700 underline"
+          className="text-sm font-medium text-blue-700 hover:underline"
           href="/mentorships"
         >
           Back to mentorships
         </Link>
 
-        <div className="mt-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+        <div className="mt-3 flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-gradient-to-br from-sky-50 via-white to-blue-50 p-4 sm:flex-row sm:items-start sm:p-5">
           <div>
             <p className="text-sm font-medium text-blue-700">
               Private mentorship workspace
             </p>
 
-            <h1 className="mt-1 text-3xl font-semibold">
+            <h1 className="mt-1 break-words text-2xl font-semibold leading-tight text-slate-900 sm:text-3xl">
               {mentorship.mentorship_field}
             </h1>
 
@@ -2038,7 +2038,7 @@ export function MentorshipWorkspace({
             </p>
           </div>
 
-          <span className="w-fit rounded-full border px-3 py-1 text-sm font-medium capitalize">
+          <span className={`w-fit rounded-full px-3 py-1 text-xs font-semibold capitalize ${cycleStatusTone(mentorship.status)}`}>
             {formatStatus(mentorship.status)}
           </span>
         </div>
@@ -2094,7 +2094,7 @@ export function MentorshipWorkspace({
         }`}
         title="Mentorship agreement"
       >
-        <div className="mt-4 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 text-sm lg:grid-cols-4">
           <SummaryItem
             label="Duration"
             value={formatDuration(
@@ -2170,8 +2170,8 @@ export function MentorshipWorkspace({
           )}
         </div>
 
-        <div className="mt-5">
-          <h3 className="text-sm font-semibold">
+        <div className="mt-3 rounded-xl bg-slate-50 p-3">
+          <h3 className="text-sm font-semibold text-slate-900">
             Shared objective
           </h3>
 
@@ -2181,7 +2181,7 @@ export function MentorshipWorkspace({
         </div>
       </MobileWorkspaceSection>
       {isWorkspaceReadOnly && (
-        <div className="rounded-2xl border bg-gray-50 p-5">
+        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
           <h2 className="break-words font-semibold">
             Read-only mentorship record
           </h2>
@@ -2213,8 +2213,8 @@ export function MentorshipWorkspace({
         contentClassName="max-h-[72vh] overflow-y-auto pr-2 sm:max-h-none sm:overflow-visible sm:pr-0"
       >
         <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,35fr)_minmax(0,65fr)]">
-        <section className="order-2 min-w-0 max-w-full overflow-hidden rounded-2xl border bg-white p-4 sm:p-5 lg:order-1">
-          <h2 className="text-xl font-semibold">
+        <section className="order-2 min-w-0 max-w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm p-4 sm:p-5 lg:order-1">
+          <h2 className="text-lg font-semibold text-slate-900 sm:text-xl">
             Shared updates
           </h2>
 
@@ -2232,7 +2232,7 @@ export function MentorshipWorkspace({
               Update type
 
               <select
-                className="min-w-0 w-full rounded-xl border px-4 py-3 font-normal"
+                className="min-w-0 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-normal"
                 disabled={isSubmittingUpdate}
                 onChange={(event) =>
                   setUpdateType(
@@ -2261,7 +2261,7 @@ export function MentorshipWorkspace({
               Update
 
               <textarea
-                className="min-h-32 min-w-0 w-full resize-y rounded-xl border px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                className="min-h-32 min-w-0 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                 disabled={isSubmittingUpdate}
                 maxLength={5000}
                 minLength={2}
@@ -2275,7 +2275,7 @@ export function MentorshipWorkspace({
             </label>
 
             <button
-              className="min-h-11 w-fit rounded-xl bg-gray-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-11 w-fit rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
               disabled={
                 isSubmittingUpdate ||
                 updateBody.trim().length < 2
@@ -2301,7 +2301,7 @@ export function MentorshipWorkspace({
 
                 return (
                   <article
-                    className="min-w-0 max-w-full overflow-hidden rounded-xl border p-4"
+                    className="min-w-0 max-w-full overflow-hidden rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4"
                     key={update.id}
                   >
                     <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
@@ -2333,7 +2333,7 @@ export function MentorshipWorkspace({
                         </div>
                       </div>
 
-                      <span className="w-fit rounded-full border px-3 py-1 text-xs font-medium capitalize">
+                      <span className="w-fit rounded-full bg-blue-50 px-3 py-1 text-xs font-medium capitalize text-blue-700">
                         {formatStatus(
                           update.update_type
                         )}
@@ -2477,15 +2477,17 @@ function MobileWorkspaceSection({
   children: React.ReactNode;
 }) {
   return (
-    <section className={`min-w-0 rounded-2xl border bg-white ${allowOverflow ? "overflow-visible" : "overflow-hidden"}`}>
+    <section className={`min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm ${allowOverflow ? "overflow-visible" : "overflow-hidden"}`}>
       <button
         aria-expanded={isOpen}
-        className="flex min-h-11 w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left sm:hidden"
+        className="flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl px-3.5 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:hidden"
         onClick={onToggle}
         type="button"
       >
-        <span className="min-w-0">
-          <span className="block font-semibold">
+        <span className="flex min-w-0 items-center gap-3">
+          <CycleSectionIcon title={title} />
+          <span className="min-w-0">
+          <span className="block font-semibold text-slate-900">
             {title}
           </span>
 
@@ -2494,11 +2496,12 @@ function MobileWorkspaceSection({
               {summary}
             </span>
           )}
+          </span>
         </span>
 
         <svg
           aria-hidden="true"
-          className={`h-5 w-5 shrink-0 transition-transform ${
+          className={`h-8 w-8 shrink-0 rounded-full bg-blue-50 p-1.5 text-blue-700 transition-transform ${
             isOpen ? "rotate-180" : ""
           }`}
           fill="none"
@@ -2514,8 +2517,10 @@ function MobileWorkspaceSection({
         </svg>
       </button>
 
-      <div className="hidden border-b px-5 py-4 sm:block">
-        <h2 className="text-xl font-semibold">
+      <div className="hidden items-center gap-3 border-b border-slate-100 px-5 py-4 sm:flex">
+        <CycleSectionIcon title={title} />
+        <div className="min-w-0">
+        <h2 className="text-lg font-semibold text-slate-900 sm:text-xl">
           {title}
         </h2>
 
@@ -2524,6 +2529,7 @@ function MobileWorkspaceSection({
             {summary}
           </p>
         )}
+        </div>
       </div>
 
       <div
@@ -2548,7 +2554,7 @@ function ParticipantCard({
   mentorshipId: string;
 }) {
   return (
-    <article className="min-w-0 max-w-full overflow-visible rounded-2xl border bg-white p-4 sm:p-5">
+    <article className="min-w-0 max-w-full overflow-visible rounded-2xl border border-slate-200 bg-white shadow-sm p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
           {label}
@@ -2610,12 +2616,12 @@ function SummaryItem({
   value: string;
 }) {
   return (
-    <div>
-      <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+    <div className="min-w-0 rounded-xl bg-slate-50 p-3">
+      <p className="text-xs font-medium text-slate-500">
         {label}
       </p>
 
-      <p className="mt-1 font-medium">
+      <p className="mt-1 break-words font-semibold text-slate-900">
         {value}
       </p>
     </div>
@@ -2661,7 +2667,7 @@ function CompletionFeedbackPanel({
       : "private";
 
   return (
-    <div className="mt-5 rounded-xl border p-4">
+    <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
       <h3 className="break-words font-semibold">
         Completion feedback
       </h3>
@@ -2674,7 +2680,7 @@ function CompletionFeedbackPanel({
         <div className="mt-4 space-y-3">
           {feedbackEntries.map((entry) => (
             <div
-              className="rounded-xl border bg-gray-50 p-4"
+              className="rounded-xl border border-slate-100 bg-slate-50 p-4"
               key={entry.id}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -2709,7 +2715,7 @@ function CompletionFeedbackPanel({
 
       {currentUserFeedback ? (
         isMentee && currentUserFeedback.mentor_rating === null ? (
-          <div className="mt-4 rounded-xl border border-dashed p-4">
+          <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
             <p className="text-sm text-gray-700">
               Your earlier written feedback will be linked to this star rating. It remains read-only.
             </p>
@@ -2740,7 +2746,7 @@ function CompletionFeedbackPanel({
             </button>
           </div>
         ) : (
-          <p className="mt-4 rounded-xl border border-dashed p-4 text-sm text-gray-600">
+          <p className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-gray-600">
             Your completion feedback and rating (if applicable) are read-only.
           </p>
         )
@@ -2771,7 +2777,7 @@ function CompletionFeedbackPanel({
           </label>
           <textarea
             id="completion-feedback-comment"
-            className="min-h-28 w-full resize-y rounded-xl border px-4 py-3 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+            className="min-h-28 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
             maxLength={2000}
             onChange={(event) =>
               setFeedbackText(event.target.value)
@@ -3018,13 +3024,13 @@ function LifecyclePanel({
       className={
         embedded
           ? "min-w-0 max-w-full"
-          : "min-w-0 max-w-full overflow-hidden rounded-2xl border bg-white p-4 sm:p-5"
+          : "min-w-0 max-w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm p-4 sm:p-5"
       }
     >
       {!embedded && (
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
           <div>
-            <h2 className="text-xl font-semibold">
+            <h2 className="text-lg font-semibold text-slate-900 sm:text-xl">
               Mentorship lifecycle
             </h2>
 
@@ -3033,7 +3039,7 @@ function LifecyclePanel({
             </p>
           </div>
 
-          <span className="h-fit rounded-full border px-3 py-1 text-xs capitalize">
+          <span className={`h-fit w-fit rounded-full px-3 py-1 text-xs font-semibold capitalize ${cycleStatusTone(mentorship.status)}`}>
             {formatStatus(mentorship.status)}
           </span>
         </div>
@@ -3043,7 +3049,7 @@ function LifecyclePanel({
         "extension_pending" &&
         extensionRequest?.status ===
           "pending" && (
-          <div className="mt-4 rounded-xl border border-dashed p-4">
+          <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
             <p className="text-sm font-semibold">
               Extension requested
             </p>
@@ -3094,7 +3100,7 @@ function LifecyclePanel({
             ) : (
               <div className="mt-4 grid gap-3">
                 <textarea
-                  className="min-h-24 min-w-0 w-full resize-y rounded-xl border px-4 py-3 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                  className="min-h-24 min-w-0 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   maxLength={1000}
                   onChange={(event) =>
                     setExtensionResponseNote(
@@ -3107,7 +3113,7 @@ function LifecyclePanel({
 
                 <div className="flex flex-wrap gap-3">
                   <button
-                    className="min-h-10 rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                    className="min-h-10 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
                     disabled={
                       extensionAction !== null
                     }
@@ -3124,7 +3130,7 @@ function LifecyclePanel({
                   </button>
 
                   <button
-                    className="min-h-10 rounded-xl border px-4 py-2 text-sm font-semibold disabled:opacity-50"
+                    className="min-h-10 rounded-xl border border-blue-200 bg-white px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50"
                     disabled={
                       extensionAction !== null ||
                       extensionResponseNote.trim()
@@ -3148,7 +3154,7 @@ function LifecyclePanel({
         )}
 
       {mentorship.status === "paused" && (
-        <div className="mt-4 rounded-xl border border-dashed p-4 text-sm text-gray-700">
+        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-gray-700">
           <p className="break-words font-semibold">
             Mentorship paused
           </p>
@@ -3170,7 +3176,7 @@ function LifecyclePanel({
 
           {canManagePauseResume ? (
             <button
-              className="mt-4 min-h-10 rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+              className="mt-4 min-h-10 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
               disabled={
                 lifecycleAction !== null
               }
@@ -3195,7 +3201,7 @@ function LifecyclePanel({
 
       {mentorship.status ===
         "completion_requested" && (
-        <div className="mt-4 rounded-xl border border-dashed p-4">
+        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
           <p className="text-sm font-semibold">
             Completion requested
           </p>
@@ -3224,7 +3230,7 @@ function LifecyclePanel({
           ) : (
             <div className="mt-4 grid gap-3">
               <textarea
-                className="min-h-24 min-w-0 w-full resize-y rounded-xl border px-4 py-3 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                className="min-h-24 min-w-0 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                 maxLength={2000}
                 onChange={(event) =>
                   setCompletionResponseNote(
@@ -3237,7 +3243,7 @@ function LifecyclePanel({
 
               <div className="flex flex-wrap gap-3">
                 <button
-                  className="min-h-10 rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                  className="min-h-10 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
                   disabled={
                     lifecycleAction !== null
                   }
@@ -3252,7 +3258,7 @@ function LifecyclePanel({
                 </button>
 
                 <button
-                  className="min-h-10 rounded-xl border px-4 py-2 text-sm font-semibold disabled:opacity-50"
+                  className="min-h-10 rounded-xl border border-blue-200 bg-white px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50"
                   disabled={
                     lifecycleAction !== null ||
                     completionResponseNote.trim()
@@ -3279,13 +3285,13 @@ function LifecyclePanel({
           "completion_requested" && (
           <div className="mt-5 grid gap-5 lg:grid-cols-2">
             {canManagePauseResume ? (
-              <div className="min-w-0 max-w-full overflow-hidden rounded-xl border p-4">
+              <div className="min-w-0 max-w-full overflow-hidden rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4">
                 <h3 className="break-words font-semibold">
                   Pause mentorship
                 </h3>
 
                 <textarea
-                  className="mt-3 min-h-24 w-full resize-y rounded-xl border px-4 py-3 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                  className="mt-3 min-h-24 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   maxLength={1000}
                   onChange={(event) =>
                     setPauseReason(
@@ -3297,7 +3303,7 @@ function LifecyclePanel({
                 />
 
                 <button
-                  className="mt-3 min-h-10 rounded-xl border px-4 py-2 text-sm font-semibold disabled:opacity-50"
+                  className="mt-3 min-h-10 rounded-xl border border-blue-200 bg-white px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50"
                   disabled={
                     lifecycleAction !== null ||
                     pauseReason.trim().length < 5
@@ -3313,7 +3319,7 @@ function LifecyclePanel({
                 </button>
               </div>
             ) : (
-              <div className="rounded-xl border border-dashed p-4">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
                 <h3 className="break-words font-semibold">
                   Pause mentorship
                 </h3>
@@ -3324,13 +3330,13 @@ function LifecyclePanel({
               </div>
             )}
 
-            <div className="min-w-0 max-w-full overflow-hidden rounded-xl border p-4">
+            <div className="min-w-0 max-w-full overflow-hidden rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4">
               <h3 className="break-words font-semibold">
                 Request completion
               </h3>
 
               <textarea
-                className="mt-3 min-h-24 w-full resize-y rounded-xl border px-4 py-3 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                className="mt-3 min-h-24 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                 maxLength={2000}
                 onChange={(event) =>
                   setCompletionRequestNote(
@@ -3342,7 +3348,7 @@ function LifecyclePanel({
               />
 
               {hasUnfinishedWork && (
-                <div className="mt-3 rounded-xl border border-dashed p-3 text-sm text-gray-700">
+                <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-gray-700">
                   <p className="break-words font-semibold">
                     Completion is not yet available
                   </p>
@@ -3374,7 +3380,7 @@ function LifecyclePanel({
               )}
 
               <button
-                className="mt-3 min-h-10 rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                className="mt-3 min-h-10 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
                 disabled={
                   lifecycleAction !== null ||
                   hasUnfinishedWork ||
@@ -3395,7 +3401,7 @@ function LifecyclePanel({
         )}
 
       {!isTerminal && (
-        <details className="mt-5 rounded-xl border p-4">
+        <details className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
           <summary className="cursor-pointer text-sm font-semibold">
             End mentorship early
           </summary>
@@ -3405,7 +3411,7 @@ function LifecyclePanel({
           </p>
 
           <textarea
-            className="mt-3 min-h-24 w-full resize-y rounded-xl border px-4 py-3 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+            className="mt-3 min-h-24 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
             maxLength={2000}
             onChange={(event) =>
               setEarlyEndingReason(
@@ -3417,7 +3423,7 @@ function LifecyclePanel({
           />
 
           <button
-            className="mt-3 min-h-10 rounded-xl border px-4 py-2 text-sm font-semibold disabled:opacity-50"
+            className="mt-3 min-h-10 rounded-xl border border-blue-200 bg-white px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50"
             disabled={
               lifecycleAction !== null ||
               earlyEndingReason.trim().length <
@@ -3438,7 +3444,7 @@ function LifecyclePanel({
       {!isTerminal &&
         mentorship.status !==
           "extension_pending" && (
-          <div className="mt-5 rounded-xl border p-4">
+          <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
             <h3 className="break-words font-semibold">
               Request extension
             </h3>
@@ -3448,7 +3454,7 @@ function LifecyclePanel({
                 Ongoing mentorships do not require an extension.
               </p>
             ) : !canRequestExtension ? (
-              <div className="mt-3 rounded-xl border border-dashed p-3 text-sm text-gray-700">
+              <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-gray-700">
                 <p className="break-words font-semibold">
                   Extension is not yet available
                 </p>
@@ -3497,7 +3503,7 @@ function LifecyclePanel({
                 </label>
 
                 <textarea
-                  className="min-h-24 min-w-0 w-full resize-y rounded-xl border px-4 py-3 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                  className="min-h-24 min-w-0 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   maxLength={1000}
                   onChange={(event) =>
                     setExtensionReason(
@@ -3509,7 +3515,7 @@ function LifecyclePanel({
                 />
 
                 <button
-                  className="w-fit min-h-10 rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                  className="w-fit min-h-10 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
                   disabled={
                     extensionAction !== null ||
                     extensionReason.trim().length <
@@ -3548,7 +3554,7 @@ function LifecyclePanel({
       )}
 
       {isTerminal && (
-        <p className="mt-4 rounded-xl border border-dashed p-4 text-sm text-gray-600">
+        <p className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-gray-600">
           This mentorship is closed and retained as read-only history.
         </p>
       )}
@@ -3561,9 +3567,9 @@ function WorkboardPagination({ page, total, onChange }: { page: number; total: n
   if (pageCount <= 1) return null;
   return (
     <nav aria-label="Record pagination" className="mt-4 flex flex-wrap items-center justify-between gap-2">
-      <button type="button" disabled={page <= 1} onClick={() => onChange(page - 1)} className="min-h-10 rounded-xl border bg-white px-3 py-2 text-sm font-medium disabled:opacity-40">Previous</button>
+      <button type="button" disabled={page <= 1} onClick={() => onChange(page - 1)} className="min-h-10 rounded-xl border border-blue-200 bg-white px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50 disabled:opacity-40">Previous</button>
       <span className="text-xs text-gray-600" aria-live="polite">Page {page} of {pageCount} · {total} records</span>
-      <button type="button" disabled={page >= pageCount} onClick={() => onChange(page + 1)} className="min-h-10 rounded-xl border bg-white px-3 py-2 text-sm font-medium disabled:opacity-40">Next</button>
+      <button type="button" disabled={page >= pageCount} onClick={() => onChange(page + 1)} className="min-h-10 rounded-xl border border-blue-200 bg-white px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50 disabled:opacity-40">Next</button>
     </nav>
   );
 }
@@ -3578,12 +3584,13 @@ function WorkSummaryCard({
   href: string;
 }) {
   return (
-    <Link href={href} className="block min-w-0 rounded-xl border bg-gray-50 p-3 transition hover:border-blue-500 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600">
-      <p className="flex min-h-8 items-center text-[13px] font-medium uppercase leading-4 text-gray-500">{label}</p>
-      <div className="mt-1 flex items-center justify-between gap-2">
-        <p className="text-2xl font-semibold">{value}</p>
-        <span aria-hidden="true" className="text-gray-500">›</span>
+    <Link href={href} className="flex min-w-0 flex-col gap-2 rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-blue-50 p-3 shadow-sm transition hover:border-blue-400 focus-visible:outline-2 focus-visible:outline-blue-600">
+      <div className="flex items-center justify-between gap-2">
+        <CycleSectionIcon title={label} />
+        <span aria-hidden="true" className="text-lg leading-none text-blue-600">›</span>
       </div>
+      <p className="text-2xl font-semibold tabular-nums text-slate-900">{value}</p>
+      <p className="break-words text-xs font-medium leading-4 text-slate-600 sm:text-sm">{label}</p>
     </Link>
   );
 }
@@ -3608,8 +3615,8 @@ function MilestoneList({
   updatingMilestoneId: string | null;
 }) {
   return (
-    <section className="min-w-0 max-w-full overflow-hidden rounded-2xl border bg-white p-4 sm:p-5">
-      <h2 className="text-xl font-semibold">
+    <section className="min-w-0 max-w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm p-4 sm:p-5">
+      <h2 className="text-lg font-semibold text-slate-900 sm:text-xl">
         Milestones
       </h2>
 
@@ -3651,7 +3658,7 @@ function MilestoneList({
 
             return (
               <article
-                className="min-w-0 max-w-full overflow-hidden rounded-xl border p-4"
+                className="min-w-0 max-w-full overflow-hidden rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4"
                 key={milestone.id}
               >
                 <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
@@ -3701,7 +3708,7 @@ function MilestoneList({
                     </div>
                   </div>
 
-                  <span className="h-fit rounded-full border px-2 py-1 text-xs capitalize">
+                  <span className={`h-fit w-fit rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${cycleStatusTone(milestone.status)}`}>
                     {formatStatus(
                       milestone.status
                     )}
@@ -3714,7 +3721,7 @@ function MilestoneList({
                     "planned" &&
                     !canComplete && (
                     <button
-                      className="min-h-10 rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                      className="min-h-10 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
                       disabled={isUpdating}
                       onClick={() =>
                         void updateMilestoneStatus(
@@ -3737,7 +3744,7 @@ function MilestoneList({
                       "planned"
                   ) && (
                     <button
-                      className="min-h-10 rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                      className="min-h-10 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
                       disabled={
                         isUpdating ||
                         !canComplete
@@ -3766,7 +3773,7 @@ function MilestoneList({
                     milestone.status !==
                       "cancelled" && (
                       <button
-                        className="min-h-10 rounded-xl border px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+                        className="min-h-10 rounded-xl border border-blue-200 bg-white px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
                         disabled={
                           isUpdating ||
                           !canCancel
@@ -3793,7 +3800,7 @@ function MilestoneList({
                 {unfinishedActionCount > 0 &&
                   milestone.status ===
                     "in_progress" && (
-                    <p className="mt-3 rounded-xl border border-dashed p-3 text-sm text-gray-600">
+                    <p className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-gray-600">
                       Complete or cancel the{" "}
                       {unfinishedActionCount} linked{" "}
                       {unfinishedActionCount === 1
@@ -3967,8 +3974,8 @@ function ActionItemList({
   }
 
   return (
-    <section className="min-w-0 max-w-full overflow-hidden rounded-2xl border bg-white p-4 sm:p-5">
-      <h2 className="text-xl font-semibold">
+    <section className="min-w-0 max-w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm p-4 sm:p-5">
+      <h2 className="text-lg font-semibold text-slate-900 sm:text-xl">
         Action points
       </h2>
 
@@ -4004,11 +4011,12 @@ function ActionItemList({
 
             return (
               <article
-                className="min-w-0 max-w-full overflow-hidden rounded-xl border p-4"
+                className="min-w-0 max-w-full overflow-hidden rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4"
                 key={item.id}
               >
                 <button
-                  className="w-full text-left"
+                  className="w-full rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  aria-expanded={isSelected}
                   onClick={() =>
                     setSelectedActionItemId(
                       isSelected
@@ -4023,7 +4031,7 @@ function ActionItemList({
                       {item.title}
                     </h3>
 
-                    <span className="h-fit rounded-full border px-2 py-1 text-xs capitalize">
+                    <span className={`h-fit w-fit rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${cycleStatusTone(item.status)}`}>
                       {formatStatus(item.status)}
                     </span>
                   </div>
@@ -4067,7 +4075,7 @@ function ActionItemList({
                 {isSelected && (
                   <div className="mt-5 border-t pt-5">
                     {item.completion_summary && (
-                      <div className="rounded-xl border bg-gray-50 p-4">
+                      <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
                         <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
                           Completion summary
                         </p>
@@ -4090,7 +4098,7 @@ function ActionItemList({
                     )}
 
                     {item.completion_review && (
-                      <div className="mt-3 rounded-xl border bg-gray-50 p-4">
+                      <div className="mt-3 rounded-xl border border-slate-100 bg-slate-50 p-4">
                         <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
                           Completion review
                         </p>
@@ -4113,7 +4121,7 @@ function ActionItemList({
                     {isAssignedParticipant &&
                       item.status === "open" && (
                         <button
-                          className="mt-4 min-h-11 rounded-xl bg-gray-950 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
+                          className="mt-4 min-h-11 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
                           disabled={isUpdating}
                           onClick={() =>
                             void startActionItem(
@@ -4159,7 +4167,7 @@ function ActionItemList({
                             Completion summary
 
                             <textarea
-                              className="min-h-32 min-w-0 w-full resize-y rounded-xl border px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                              className="min-h-32 min-w-0 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                               disabled={isUpdating}
                               maxLength={5000}
                               minLength={10}
@@ -4177,7 +4185,7 @@ function ActionItemList({
                           </label>
 
                           <button
-                            className="min-h-11 w-fit rounded-xl bg-gray-950 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
+                            className="min-h-11 w-fit rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
                             disabled={
                               isUpdating ||
                               completionSummary
@@ -4196,7 +4204,7 @@ function ActionItemList({
                     {item.status ===
                       "awaiting_review" &&
                       !isCreator && (
-                        <p className="mt-4 rounded-xl border border-dashed p-3 text-sm text-gray-600">
+                        <p className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-gray-600">
                           This completion is awaiting
                           review by the participant who
                           assigned it.
@@ -4211,7 +4219,7 @@ function ActionItemList({
                             Completion rating
 
                             <select
-                              className="min-w-0 w-full rounded-xl border px-4 py-3 font-normal"
+                              className="min-w-0 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-normal"
                               disabled={isUpdating}
                               onChange={(event) =>
                                 setReviewRating(
@@ -4250,7 +4258,7 @@ function ActionItemList({
                             Review comments
 
                             <textarea
-                              className="min-h-24 min-w-0 w-full resize-y rounded-xl border px-4 py-3 font-normal leading-6"
+                              className="min-h-24 min-w-0 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-normal leading-6"
                               disabled={isUpdating}
                               maxLength={3000}
                               onChange={(event) =>
@@ -4265,7 +4273,7 @@ function ActionItemList({
 
                           <div className="flex flex-wrap gap-3">
                             <button
-                              className="min-h-11 rounded-xl bg-gray-950 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
+                              className="min-h-11 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
                               disabled={
                                 isUpdating ||
                                 !reviewRating
@@ -4282,7 +4290,7 @@ function ActionItemList({
                             </button>
 
                             <button
-                              className="min-h-11 rounded-xl border px-5 py-3 text-sm font-semibold disabled:opacity-50"
+                              className="min-h-11 rounded-xl border border-blue-200 bg-white px-5 py-3 text-sm font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50"
                               disabled={
                                 isUpdating ||
                                 reviewComment
@@ -4343,8 +4351,8 @@ function WorkspaceList({
   emptyText: string;
 }) {
   return (
-    <section className="min-w-0 max-w-full overflow-hidden rounded-2xl border bg-white p-4 sm:p-5">
-      <h2 className="text-xl font-semibold">
+    <section className="min-w-0 max-w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm p-4 sm:p-5">
+      <h2 className="text-lg font-semibold text-slate-900 sm:text-xl">
         {title}
       </h2>
 
@@ -4354,7 +4362,7 @@ function WorkspaceList({
         ) : (
           items.map((item) => (
             <article
-              className="min-w-0 max-w-full overflow-hidden rounded-xl border p-4"
+              className="min-w-0 max-w-full overflow-hidden rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4"
               key={item.id}
             >
               <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
@@ -4362,7 +4370,7 @@ function WorkspaceList({
                   {item.title}
                 </h3>
 
-                <span className="h-fit rounded-full border px-2 py-1 text-xs capitalize">
+                <span className={`h-fit w-fit rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${cycleStatusTone(item.status)}`}>
                   {item.status}
                 </span>
               </div>
@@ -4392,10 +4400,32 @@ function EmptyState({
   text: string;
 }) {
   return (
-    <p className="rounded-xl border border-dashed p-4 text-sm text-gray-600">
-      {text}
-    </p>
+    <div className="flex items-center gap-3 rounded-xl bg-gradient-to-r from-sky-50 via-blue-50 to-slate-50 p-3 text-sm text-slate-600"><CycleSectionIcon title="Empty" /><p className="min-w-0 leading-snug">{text}</p></div>
   );
+}
+
+function cycleStatusTone(status: string) {
+  if (["active", "completed", "accepted", "paid"].includes(status)) return "bg-emerald-50 text-emerald-700";
+  if (["paused", "ending", "extension_pending", "completion_requested", "pending", "awaiting_review", "revision_requested"].includes(status)) return "bg-amber-50 text-amber-800";
+  if (["open", "planned", "in_progress"].includes(status)) return "bg-blue-50 text-blue-700";
+  return "bg-slate-100 text-slate-700";
+}
+
+function CycleSectionIcon({ title }: { title: string }) {
+  const kind = title.toLowerCase();
+  return <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      {kind.includes("participant") ? <><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"/></>
+        : kind.includes("agreement") ? <><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></>
+        : kind.includes("milestone") ? <><path d="M5 21V4m0 1c5-5 9 4 15 0v10c-6 4-10-5-15 0"/></>
+        : kind.includes("action") ? <><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 10 2 2 4-4M8 16h8"/></>
+        : kind.includes("awaiting") ? <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>
+        : kind.includes("finished") ? <><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></>
+        : kind.includes("cycle") ? <><path d="M20 7a9 9 0 0 0-15-2L2 8m0-5v5h5M4 17a9 9 0 0 0 15 2l3-3m0 5v-5h-5"/></>
+        : kind.includes("workboard") ? <><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></>
+        : <><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 12h8"/></>}
+    </svg>
+  </span>;
 }
 
 function formatDuration(
