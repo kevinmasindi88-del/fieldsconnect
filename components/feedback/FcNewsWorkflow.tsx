@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { PostRichContent, compressTimelineImage } from "@/components/timeline/PostRichContent";
 import {
   getSupabaseBrowserClient,
   isSupabaseConfigured,
@@ -25,6 +26,7 @@ type FcNewsItem = {
   author_id: string;
   title: string;
   body: string;
+  image_path: string | null;
   status: FcNewsStatus;
   reviewer_id: string | null;
   reviewer_comments: string | null;
@@ -101,6 +103,36 @@ export function FcNewsWorkflow({
 
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [imagePath, setImagePath] = useState<string | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!imageFile) { setImagePreview(null); return; }
+    const url = URL.createObjectURL(imageFile);
+    setImagePreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [imageFile]);
+
+  function selectImage(file: File | undefined) {
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 12 * 1024 * 1024) {
+      setMessage("Choose a JPG, PNG or WebP image up to 12 MB.");
+      return;
+    }
+    setMessage(null);
+    setImageFile(file);
+  }
+
+  async function uploadNewsImage() {
+    if (!imageFile) return imagePath;
+    if (!currentUserId) throw new Error("Sign in to attach an image.");
+    const compressed = await compressTimelineImage(imageFile);
+    const path = `${currentUserId}/${crypto.randomUUID()}.jpg`;
+    const { error } = await getSupabaseBrowserClient().storage.from("timeline-images").upload(path, compressed, { contentType: "image/jpeg", upsert: false });
+    if (error) throw error;
+    return path;
+  }
 
   const [editingId, setEditingId] =
     useState<string | null>(null);
@@ -178,7 +210,7 @@ export function FcNewsWorkflow({
       const { data, error } = await supabase
         .from("fc_news")
         .select(
-          "id, author_id, title, body, status, reviewer_id, reviewer_comments, submitted_at, reviewed_at, approved_at, published_at, published_post_id, created_at, updated_at"
+          "id, author_id, title, body, image_path, status, reviewer_id, reviewer_comments, submitted_at, reviewed_at, approved_at, published_at, published_post_id, created_at, updated_at"
         )
         .order("created_at", {
           ascending: false,
@@ -312,10 +344,11 @@ export function FcNewsWorkflow({
         getSupabaseBrowserClient();
 
       const { error } = await supabase.rpc(
-        "create_fc_news",
+        "create_fc_news_with_image",
         {
           news_title: trimmedTitle,
           news_body: trimmedBody,
+          news_image_path: await uploadNewsImage(),
         }
       );
 
@@ -323,6 +356,8 @@ export function FcNewsWorkflow({
 
       setTitle("");
       setBody("");
+      setImagePath(null);
+      setImageFile(null);
 
       setMessage("FC News draft created.");
 
@@ -343,6 +378,8 @@ export function FcNewsWorkflow({
     setEditingId(item.id);
     setTitle(item.title);
     setBody(item.body);
+    setImagePath(item.image_path);
+    setImageFile(null);
 
     window.scrollTo({
       top: 0,
@@ -354,6 +391,8 @@ export function FcNewsWorkflow({
     setEditingId(null);
     setTitle("");
     setBody("");
+    setImagePath(null);
+    setImageFile(null);
   }
 
   async function saveEdit(
@@ -381,11 +420,12 @@ export function FcNewsWorkflow({
         getSupabaseBrowserClient();
 
       const { error } = await supabase.rpc(
-        "update_fc_news",
+        "update_fc_news_with_image",
         {
           news_id: editingId,
           news_title: trimmedTitle,
           news_body: trimmedBody,
+          news_image_path: await uploadNewsImage(),
         }
       );
 
@@ -597,10 +637,7 @@ export function FcNewsWorkflow({
                 : "Create FC News"}
             </h3>
 
-            <p className="mt-1 text-sm text-gray-600">
-              Pilot version supports text-only official
-              updates.
-            </p>
+
           </div>
 
           <label className="grid gap-2 text-sm font-medium">
@@ -634,6 +671,21 @@ export function FcNewsWorkflow({
               value={body}
             />
           </label>
+
+          <div className="grid gap-2">
+            {imagePreview ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img src={imagePreview} alt="FC News image preview" className="max-h-64 w-full rounded-xl border object-contain" />
+            ) : imagePath ? <PostRichContent body="" imagePath={imagePath} /> : null}
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-5 w-5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                {imageFile || imagePath ? "Replace image" : "Add image"}
+                <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={isWorking} onChange={(event) => { selectImage(event.target.files?.[0]); event.target.value = ""; }} />
+              </label>
+              {(imageFile || imagePath) && <button type="button" className="rounded-lg border px-3 py-2 text-sm" disabled={isWorking} onClick={() => { setImageFile(null); setImagePath(null); }}>Remove</button>}
+            </div>
+          </div>
 
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             <button
@@ -711,6 +763,8 @@ export function FcNewsWorkflow({
                 <p className="whitespace-pre-wrap text-sm leading-6 text-gray-700">
                   {item.body}
                 </p>
+
+                {item.image_path && <PostRichContent body="" imagePath={item.image_path} />}
 
                 {item.reviewer_comments && (
                   <div className="rounded-xl bg-amber-50 p-3 text-sm text-gray-800">
@@ -871,6 +925,8 @@ export function FcNewsWorkflow({
                   <p className="whitespace-pre-wrap text-sm leading-6 text-gray-700">
                     {item.body}
                   </p>
+
+                  {item.image_path && <PostRichContent body="" imagePath={item.image_path} />}
 
                   {isOwnSubmission ? (
                     <p className="rounded-xl bg-gray-50 p-3 text-sm text-gray-600">
