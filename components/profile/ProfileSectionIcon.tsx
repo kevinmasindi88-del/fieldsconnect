@@ -1,0 +1,5 @@
+export function ProfileSectionIcon({kind}: {kind: "person" | "details" | "privacy" | "mentor" | "payment" | "skills" | "library"}) {
+  return <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700"><svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    {kind==="person"?<><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></>:kind==="details"?<><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></>:kind==="privacy"?<><path d="m12 3 8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></>:kind==="mentor"?<><path d="m2 9 10-5 10 5-10 5zM6 11v6c4 3 8 3 12 0v-6M22 9v7"/></>:kind==="payment"?<><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></>:kind==="skills"?<><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></>:<><path d="M12 7c-3-2-6-3-10-2v14c4-1 7-.5 10 2M12 7c3-2 6-3 10-2v14c-4-1-7-.5-10 2M12 7v14"/></>}
+  </svg></span>;
+}

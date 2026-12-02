@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { ProfileSectionIcon } from "@/components/profile/ProfileSectionIcon";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/browser";
 import {
   getActionErrorMessage,
@@ -1723,15 +1724,15 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
             <>
                 <section className="flex w-full min-w-0 flex-col gap-3 sm:gap-4">
                   <div>
-                    <h3 className="font-semibold">
-                      Mentorship payments
+                    <h3 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
+                      <ProfileSectionIcon kind="payment" />Mentorship payments
                     </h3>
                     <p className="mt-1 text-sm text-gray-600">
                       Choose free or paid programme pricing.
                     </p>
                   </div>
 
-                  <div className="w-full min-w-0 rounded-xl border bg-white p-3 sm:p-4">
+                  <div className="w-full min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h4 className="text-sm font-semibold">
                         Payout account
@@ -1750,7 +1751,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
                       </span>
                     </div>
 
-                    <p className="mt-3 rounded-lg border border-dashed p-3 text-xs leading-5 text-gray-600">
+                    <p className="mt-3 rounded-xl bg-slate-50 p-3 text-xs leading-5 text-gray-600">
                       Your banking details are encrypted in transit and securely processed by our payment provider. FieldsConnect does not store banking details.
                     </p>
 
@@ -1759,7 +1760,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
                       <label className="flex min-w-0 flex-col gap-2 text-sm font-medium">
                         Bank
                         <select
-                          className="w-full min-w-0 rounded-lg border bg-white px-3 py-2"
+                          className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                           disabled={isLoadingPayoutBanks}
                           value={payoutBankCode}
                           onChange={(event) =>
@@ -1787,7 +1788,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
                       <label className="flex min-w-0 flex-col gap-2 text-sm font-medium">
                         Account holder name
                         <input
-                          className="w-full min-w-0 rounded-lg border bg-white px-3 py-2"
+                          className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                           autoComplete="name"
                           maxLength={120}
                           value={payoutAccountName}
@@ -1804,7 +1805,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
                         Bank account number
                         <div className="relative min-w-0">
                           <input
-                            className="w-full min-w-0 rounded-lg border bg-white px-3 py-2 pr-12"
+                            className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 pr-12"
                             autoComplete="off"
                             inputMode="numeric"
                             maxLength={20}
@@ -1888,7 +1889,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
                       </label>
 
                       <button
-                        className="w-fit rounded-lg border bg-white px-4 py-2 text-sm font-medium disabled:opacity-50"
+                        className="w-fit rounded-xl border border-blue-200 bg-white px-4 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50 disabled:opacity-50"
                         disabled={isSavingPayoutAccount}
                         onClick={() =>
                           void savePayoutAccount()
@@ -1920,7 +1921,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
                     )}
                   </div>
 
-                  <div className="w-full min-w-0 rounded-xl border bg-white p-3 sm:p-4">
+                  <div className="w-full min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
                     <h4 className="text-sm font-semibold">
                       Mentorship pricing
                     </h4>
@@ -1987,7 +1988,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
                                 <label className="flex min-w-0 flex-col gap-2 text-xs font-medium">
                                   Type
                                   <select
-                                    className="rounded-lg border bg-white px-3 py-2 text-sm"
+                                    className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 text-sm"
                                     disabled={isOngoing}
                                     value={
                                       isOngoing
@@ -2060,7 +2061,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
                   </div>
 
                 </section>
-              <button type="submit" className="w-fit rounded-lg bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50" disabled={isSaving || isSavingPayoutAccount}>{isSaving ? "Saving..." : "Save pricing"}</button>
+              <button type="submit" className="w-fit rounded-xl bg-blue-700 hover:bg-blue-800 px-4 py-2 text-sm font-medium text-white disabled:opacity-50" disabled={isSaving || isSavingPayoutAccount}>{isSaving ? "Saving..." : "Save pricing"}</button>
             </>
           ) : (
             <p className="text-sm text-gray-600">Mentorship payments are not available for this profile. Save your mentor settings first.</p>
@@ -2073,20 +2074,20 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
   return (
     <form
       onSubmit={handleSubmit}
-      className="mx-auto flex w-full min-w-0 max-w-2xl flex-col gap-3 rounded-xl border bg-white p-3 sm:gap-4 sm:p-6"
+      className="mx-auto flex w-full min-w-0 max-w-2xl flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:gap-4 sm:p-6"
     >
       {isLoading ? (
         <p className="text-sm text-gray-600">Loading profile...</p>
       ) : (
         <>
-          <section className="flex min-w-0 flex-col gap-3 rounded-xl border p-3 sm:gap-4 sm:p-4">
-            <h2 className="text-lg font-semibold">
-              Profile picture
+          <section className="flex min-w-0 flex-col gap-3 rounded-2xl border border-blue-100 bg-gradient-to-br from-sky-50 via-white to-blue-50 p-3 sm:gap-4 sm:p-4">
+            <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
+              <ProfileSectionIcon kind="person" />Profile picture
             </h2>
 
             <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start">
               <div className="flex shrink-0 flex-col items-center gap-2 sm:items-start">
-                <div className={`flex items-center justify-center overflow-hidden rounded-full border bg-gray-50 text-sm text-gray-500 ${selectedAvatarFile ? "h-56 w-56" : "h-32 w-32"}`}>
+                <div className={`flex items-center justify-center overflow-hidden rounded-full border-4 border-white bg-blue-50 text-sm text-blue-700 ring-2 ring-blue-100 ${selectedAvatarFile ? "h-56 w-56" : "h-32 w-32"}`}>
                   {selectedAvatarFile ? (
                     <canvas
                       ref={avatarCanvasRef}
@@ -2139,7 +2140,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
                   <div className="relative inline-flex items-center">
                     <button
                       type="button"
-                      className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-900"
+                      className="rounded-xl border border-blue-200 bg-white px-4 py-2 text-sm font-medium text-gray-900"
                       disabled={isAvatarWorking}
                       onClick={() => avatarFileInputRef.current?.click()}
                     >
@@ -2150,7 +2151,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
                         type="button"
                         aria-label="Cancel photo selection"
                         title="Cancel and restore original picture"
-                        className="absolute left-full ml-2 inline-flex h-10 w-10 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 disabled:opacity-50"
+                        className="absolute left-full ml-2 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-blue-200 bg-white text-gray-700 disabled:opacity-50"
                         disabled={isAvatarWorking}
                         onClick={() => {
                           if (avatarFileInputRef.current) avatarFileInputRef.current.value = "";
@@ -2164,7 +2165,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
                 </div>
 
                 {selectedAvatarFile && (
-                  <div className="hidden min-w-0 gap-3 rounded-xl border bg-gray-50 p-3 sm:grid">
+                  <div className="hidden min-w-0 gap-3 rounded-xl border border-blue-100 bg-blue-50 p-3 sm:grid">
                     <label className="grid min-w-0 gap-1 text-sm font-medium">
                       Zoom
                       <input
@@ -2189,7 +2190,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
 
                 <div className={`grid min-w-0 gap-2 ${avatarPath ? "grid-cols-2" : "grid-cols-1"}`}>
                   <button
-                    className="w-full min-w-0 rounded-lg bg-black px-2 py-2 text-sm font-medium text-white disabled:opacity-50"
+                    className="w-full min-w-0 rounded-xl bg-blue-700 hover:bg-blue-800 px-2 py-2 text-sm font-medium text-white disabled:opacity-50"
                     disabled={
                       !selectedAvatarFile ||
                       isAvatarWorking
@@ -2225,10 +2226,12 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
             </div>
           </section>
 
+          <section className="flex min-w-0 flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:p-4">
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900"><ProfileSectionIcon kind="details" />Profile details</h2>
           <label className="flex min-w-0 flex-col gap-2 text-sm font-medium">
             Display name
             <input
-              className="w-full min-w-0 rounded-lg border px-3 py-2"
+              className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
               value={form.displayName}
               onChange={(event) => updateField("displayName", event.target.value)}
               required
@@ -2238,7 +2241,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
           <label className="flex min-w-0 flex-col gap-2 text-sm font-medium">
             Role type
             <select
-              className="w-full min-w-0 rounded-lg border px-3 py-2"
+              className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
               value={form.roleType}
               onChange={(event) => updateField("roleType", event.target.value as RoleType)}
             >
@@ -2252,7 +2255,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
           <label className="flex min-w-0 flex-col gap-2 text-sm font-medium">
             Field
             <input
-              className="w-full min-w-0 rounded-lg border px-3 py-2"
+              className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
               value={form.field}
               onChange={(event) => updateField("field", event.target.value)}
               placeholder="Example: Pharmacy, Engineering, Finance"
@@ -2262,18 +2265,20 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
           <label className="flex min-w-0 flex-col gap-2 text-sm font-medium">
             Bio
             <textarea
-              className="min-h-28 w-full min-w-0 rounded-lg border px-3 py-2"
+              className="min-h-28 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
               value={form.bio}
               onChange={(event) => updateField("bio", event.target.value)}
               placeholder="Briefly introduce yourself."
             />
           </label>
 
-          <div className="flex min-w-0 flex-col gap-2">
+          </section>
+          <section className="flex min-w-0 flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-3 sm:p-4">
+            <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900"><ProfileSectionIcon kind="privacy" />Privacy</h2>
             <label className="flex min-w-0 flex-col gap-2 text-sm font-medium">
               Profile visibility
               <select
-                className="w-full min-w-0 rounded-lg border px-3 py-2"
+                className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                 value={form.profileVisibility}
                 aria-describedby={
                   form.profileVisibility === "private"
@@ -2293,7 +2298,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
               <p
                 id="public-profile-visibility-help"
                 role="status"
-                className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs leading-5 text-gray-700"
+                className="rounded-xl border border-blue-100 bg-blue-50 px-3 py-2 text-xs leading-5 text-gray-700"
               >
                 Other members can view your public profile and published skills, as well as library files.
               </p>
@@ -2302,17 +2307,17 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
               <p
                 id="private-profile-visibility-help"
                 role="status"
-                className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs leading-5 text-gray-700"
+                className="rounded-xl border border-blue-100 bg-blue-50 px-3 py-2 text-xs leading-5 text-gray-700"
               >
                 Your profile will appear under search results but your profile details, skills and library files cannot be viewed.
               </p>
             )}
-          </div>
+          </section>
 
-          <section className="flex w-full min-w-0 flex-col gap-3 rounded-xl border p-3 sm:gap-4 sm:p-4">
+          <section className="flex w-full min-w-0 flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:gap-4 sm:p-4">
             <div>
-              <h2 className="text-lg font-semibold">
-                Mentorship
+              <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
+                <ProfileSectionIcon kind="mentor" />Mentorship
               </h2>
             </div>
 
@@ -2341,7 +2346,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
                 <label className="flex min-w-0 flex-col gap-2 text-sm font-medium">
                   Mentorship summary
                   <textarea
-                    className="min-h-24 w-full min-w-0 rounded-lg border px-3 py-2"
+                    className="min-h-24 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                     maxLength={1000}
                     value={mentorSettings.mentorshipSummary}
                     onChange={(event) =>
@@ -2360,7 +2365,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
                 <label className="flex min-w-0 flex-col gap-2 text-sm font-medium">
                   Mentoring fields
                   <input
-                    className="w-full min-w-0 rounded-lg border px-3 py-2"
+                    className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                     value={mentorSettings.mentoringFields}
                     onChange={(event) =>
                       updateMentorSetting(
@@ -2410,7 +2415,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
                 <label className="flex min-w-0 flex-col gap-2 text-sm font-medium">
                   Preferred contact frequency
                   <select
-                    className="w-full min-w-0 rounded-lg border px-3 py-2"
+                    className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                     value={mentorSettings.preferredFrequency}
                     onChange={(event) =>
                       updateMentorSetting(
@@ -2431,7 +2436,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
                 <label className="flex min-w-0 flex-col gap-2 text-sm font-medium">
                   Maximum active mentees
                   <input
-                    className="w-full min-w-0 rounded-lg border px-3 py-2"
+                    className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                     min={1}
                     max={50}
                     step={1}
@@ -2455,7 +2460,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
                   </legend>
 
                   <div className="grid min-w-0 grid-cols-2 gap-2">
-                    <label className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm">
+                    <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 text-sm">
                       <input
                         type="checkbox"
                         checked={mentorSettings.accepts3Month}
@@ -2469,7 +2474,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
                       3 months
                     </label>
 
-                    <label className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm">
+                    <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 text-sm">
                       <input
                         type="checkbox"
                         checked={mentorSettings.accepts6Month}
@@ -2483,7 +2488,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
                       6 months
                     </label>
 
-                    <label className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm">
+                    <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 text-sm">
                       <input
                         type="checkbox"
                         checked={mentorSettings.accepts1Year}
@@ -2497,7 +2502,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
                       1 year
                     </label>
 
-                    <label className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm">
+                    <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 text-sm">
                       <input
                         type="checkbox"
                         checked={mentorSettings.acceptsOngoing}
@@ -2514,12 +2519,12 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
                 </fieldset>
 
                 {PAYMENT_SETUP_UI_ENABLED ? (
-                  <Link href="/profile/mentorship-payments" className="flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border bg-gray-50 p-3 font-semibold hover:bg-gray-100 sm:p-4">
-                    <span>Mentorship payments</span>
+                  <Link href="/profile/mentorship-payments" className="flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50 p-3 font-semibold hover:bg-blue-100 sm:p-4">
+                    <span className="flex min-w-0 items-center gap-2 text-blue-700"><ProfileSectionIcon kind="payment" />Mentorship payments</span>
                     <svg aria-hidden="true" className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>
                   </Link>
                 ) : (
-                <section className="w-full min-w-0 rounded-xl border bg-gray-50 p-3 sm:p-4" aria-label="Mentorship payments launch status">
+                <section className="w-full min-w-0 rounded-xl border border-blue-100 bg-blue-50 p-3 sm:p-4" aria-label="Mentorship payments launch status">
                   <h3 className="font-semibold">Paid mentorship option coming soon</h3>
                 </section>
                 )}
@@ -2544,7 +2549,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
           </section>
 
           <button
-            className="w-fit rounded-lg bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+            className="min-h-11 w-full rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 disabled:opacity-50 sm:w-fit"
             type="submit"
             disabled={isSaving}
           >
