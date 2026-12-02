@@ -289,7 +289,7 @@ export function SkillsWorkflow() {
         />
 
         <button
-          className="w-full min-h-11 rounded-xl bg-blue-700 px-4 py-2 transition hover:bg-blue-800 text-sm font-medium text-white disabled:opacity-50 sm:w-fit"
+          className="w-full min-h-11 rounded-xl bg-black px-4 py-2 transition hover:bg-neutral-800 text-sm font-medium text-white disabled:opacity-50 sm:w-fit"
           disabled={!name.trim() || isWorking}
           type="submit"
         >
@@ -552,7 +552,7 @@ function SkillCard({
         )}
       </div>
 
-      {compactPublished && <Link href={`/skills/${skill.id}`} className="w-fit shrink-0 self-start text-xs font-semibold rounded-lg bg-blue-50 px-3 py-2 text-blue-700 underline-offset-4 hover:bg-blue-100 hover:underline sm:text-sm">View more</Link>}
+      {compactPublished && <Link href={`/skills/${skill.id}`} className="w-fit shrink-0 self-start text-xs font-semibold rounded-lg bg-black px-3 py-2 text-white underline-offset-4 hover:bg-neutral-800 hover:underline sm:text-sm">View more</Link>}
 
       {children && (
         <div className="shrink-0">{children}</div>

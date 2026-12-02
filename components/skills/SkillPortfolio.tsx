@@ -309,7 +309,7 @@ export function SkillPortfolio({skillId,fromProfile,startEditing=false}: {skillI
             {draft.offers_service && <div className="grid gap-2 sm:grid-cols-2"><label className="grid gap-1 text-sm">Service pricing<select className={inputClass} value={draft.service_pricing} disabled={busy} onChange={e=>setDraft(d=>({...d,service_pricing:e.target.value as Portfolio["service_pricing"]}))}><option value="quote">Quote on request</option><option value="fixed">Fixed price</option><option value="hourly">Hourly rate</option></select></label>{draft.service_pricing!=="quote"&&<label className="grid gap-1 text-sm">Service price (ZAR)<input className={inputClass} type="number" min="0.01" max="9999999999.99" step="0.01" required disabled={busy} value={draft.service_price??""} onChange={e=>setDraft(d=>({...d,service_price:e.target.value===""?null:Number(e.target.value)}))}/></label>}</div>}
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.offers_product} onChange={e=>setDraft(d=>({...d,offers_product:e.target.checked}))} disabled={busy}/> Sell a product</label>
             {draft.offers_product && <div className="grid gap-2 sm:grid-cols-2"><label className="grid gap-1 text-sm">Product pricing<select className={inputClass} value={draft.product_pricing} disabled={busy} onChange={e=>setDraft(d=>({...d,product_pricing:e.target.value as Portfolio["product_pricing"]}))}><option value="quote">Quote on request</option><option value="fixed">Fixed price</option></select></label>{draft.product_pricing==="fixed"&&<label className="grid gap-1 text-sm">Product price (ZAR)<input className={inputClass} type="number" min="0.01" max="9999999999.99" step="0.01" required disabled={busy} value={draft.product_price??""} onChange={e=>setDraft(d=>({...d,product_price:e.target.value===""?null:Number(e.target.value)}))}/></label>}</div>}
-            <div className="flex flex-wrap gap-2"><button type="submit" disabled={busy} className="min-h-10 rounded-xl bg-blue-700 hover:bg-blue-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Save changes</button><button type="button" disabled={busy} className={buttonClass} onClick={()=>{setEditing(false);setDraft(portfolio);}}>Cancel</button></div>
+            <div className="flex flex-wrap gap-2"><button type="submit" disabled={busy} className="min-h-10 rounded-xl bg-black hover:bg-neutral-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Save changes</button><button type="button" disabled={busy} className={buttonClass} onClick={()=>{setEditing(false);setDraft(portfolio);}}>Cancel</button></div>
           </form>
         ) : (
           <>
@@ -320,7 +320,7 @@ export function SkillPortfolio({skillId,fromProfile,startEditing=false}: {skillI
               {portfolio.offers_service&&<div className="rounded-xl border border-slate-200 bg-slate-50 p-3"><p className="text-xs text-gray-600">Service</p><p className="mt-1 break-words font-semibold">{portfolio.service_pricing==="quote"?"Quote on request":money(Number(portfolio.service_price))+(portfolio.service_pricing==="hourly"?" / hour":"")}</p></div>}
               {portfolio.offers_product&&<div className="rounded-xl border border-slate-200 bg-slate-50 p-3"><p className="text-xs text-gray-600">Product</p><p className="mt-1 break-words font-semibold">{portfolio.product_pricing==="quote"?"Quote on request":money(Number(portfolio.product_price))}</p></div>}
             </div>}
-            {!isOwner&&(portfolio.offers_mentorship||portfolio.offers_service||portfolio.offers_product)&&<Link href={"/profile/"+skill.profile_id} className="mt-4 inline-flex rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-100">Contact through profile</Link>}
+            {!isOwner&&(portfolio.offers_mentorship||portfolio.offers_service||portfolio.offers_product)&&<Link href={"/profile/"+skill.profile_id} className="mt-4 inline-flex rounded-xl border border-black bg-black px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-800">Contact through profile</Link>}
           </>
         )}
       </section>
@@ -337,7 +337,7 @@ export function SkillPortfolio({skillId,fromProfile,startEditing=false}: {skillI
             }}/>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm font-medium">{media.length} / {MAX_IMAGES} pictures</p>
-              <button type="button" disabled={mediaBusy||media.length>=MAX_IMAGES} onClick={()=>choosePicture()} className="min-h-10 rounded-xl bg-blue-700 hover:bg-blue-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{uploadProgress??"Upload picture"}</button>
+              <button type="button" disabled={mediaBusy||media.length>=MAX_IMAGES} onClick={()=>choosePicture()} className="min-h-10 rounded-xl bg-black hover:bg-neutral-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{uploadProgress??"Upload picture"}</button>
             </div>
             <p className="text-xs text-gray-500">JPEG, PNG or WebP · Automatically compressed to max 1 MB</p>
             {media.length>=MAX_IMAGES&&<p className="text-xs text-gray-600">Portfolio full. Remove or replace a picture.</p>}

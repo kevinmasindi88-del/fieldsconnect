@@ -1521,7 +1521,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
         )}
 
         <Link
-          className="inline-flex min-h-10 w-full items-center justify-center rounded-xl bg-blue-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-800 sm:w-fit"
+          className="inline-flex min-h-10 w-full items-center justify-center rounded-xl bg-black px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 sm:w-fit"
           href={`/mentorships/${mentorship.id}`}
         >
           {isHistorical
@@ -1643,7 +1643,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                     {order.status === "paid" &&
                       order.mentorship_id && (
                         <Link
-                          className="w-fit rounded-xl bg-blue-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-800"
+                          className="w-fit rounded-xl bg-black px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-800"
                           href={`/mentorships/${order.mentorship_id}`}
                         >
                           Open mentorship
@@ -1660,7 +1660,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                             <span>I agree to the <Link className="underline" href="/payment-terms" target="_blank" rel="noopener noreferrer">FieldsConnect Payment Terms and Conditions</Link> and the agreed mentorship terms.</span>
                           </label>
                         <button
-                          className="w-fit rounded-xl bg-blue-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-800 disabled:opacity-50"
+                          className="w-fit rounded-xl bg-black px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:opacity-50"
                           disabled={isWorking || !paymentTermsAccepted[order.id]}
                           onClick={() =>
                             void startMentorshipPayment(
@@ -1901,7 +1901,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                       />
                     </label>
                     <button
-                      className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-50"
+                      className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-black px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-50"
                       disabled={isSearchingPeople}
                       type="submit"
                       aria-controls="mentor-search-results"
@@ -1964,7 +1964,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                           mentorRating={mentorRatingsById[profile.id] ?? null}
                         >
                           <Link
-                            className="inline-flex min-h-10 items-center rounded-xl bg-blue-700 px-3 py-2 text-sm font-medium text-white"
+                            className="inline-flex min-h-10 items-center rounded-xl bg-black px-3 py-2 text-sm font-medium text-white"
                             href={`/profile/${profile.id}?from=mentorships#mentorship-request`}
                           >
                             Request mentorship
@@ -2063,7 +2063,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
 
                     <div className="flex flex-wrap gap-2">
                       <button
-                        className="min-h-10 rounded-xl bg-blue-700 px-3 py-2 text-sm font-medium text-white transition hover:bg-blue-800 disabled:opacity-50"
+                        className="min-h-10 rounded-xl bg-black px-3 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:opacity-50"
                         disabled={isWorking}
                         onClick={() =>
                           respondToMentorshipRequest(
@@ -2204,7 +2204,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
 
                         <div>
                           <button
-                            className="min-h-10 rounded-xl bg-blue-700 px-3 py-2 text-sm font-medium text-white transition hover:bg-blue-800 disabled:opacity-50"
+                            className="min-h-10 rounded-xl bg-black px-3 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:opacity-50"
                             disabled={
                               isWorking ||
                               counterproposalMessage.trim().length === 0
@@ -2302,7 +2302,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                     {request.status === "change_proposed" && (
                       <div className="flex flex-wrap gap-2">
                         <button
-                          className="min-h-10 rounded-xl bg-blue-700 px-3 py-2 text-sm font-medium text-white transition hover:bg-blue-800 disabled:opacity-50"
+                          className="min-h-10 rounded-xl bg-black px-3 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:opacity-50"
                           disabled={isWorking}
                           onClick={() =>
                             respondToMentorshipRequest(
@@ -2459,7 +2459,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                 </label>
 
                 <button
-                  className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-50"
+                  className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-black px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-50"
                   disabled={isSearchingPeople}
                   type="submit"
                 >
@@ -2525,7 +2525,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                         )
                       ) : (
                         <button
-                          className="min-h-10 rounded-xl bg-blue-700 px-3 py-2 text-sm font-medium text-white transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50"
+                          className="min-h-10 rounded-xl bg-black px-3 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50"
                           disabled={isWorking}
                           onClick={() => sendRequest(profile.id)}
                           type="button"
@@ -2566,7 +2566,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                   <ConnectionCard key={connection.id} profile={profile} mentorshipStyle>
                     <div className="flex flex-wrap gap-2">
                       <button
-                        className="min-h-10 rounded-xl bg-blue-700 px-3 py-2 text-sm font-medium text-white transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50"
+                        className="min-h-10 rounded-xl bg-black px-3 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50"
                         disabled={isWorking}
                         onClick={() => updateRequest(connection.id, "accepted")}
                       >

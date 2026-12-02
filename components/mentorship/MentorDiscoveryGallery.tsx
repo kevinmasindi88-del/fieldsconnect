@@ -219,7 +219,7 @@ export function MentorDiscoveryGallery({ viewerId, connectedIdsKey, paidEnabled,
                   {mentor.free && <span className="rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-medium text-emerald-700">Free</span>}
                   {mentor.paid && <span className="rounded-full bg-blue-50 px-2 py-1 text-[10px] font-medium text-blue-700">Paid</span>}
                 </div>
-                <Link href={`/profile/${mentor.id}?from=mentorships#mentorship-request`} className="mt-auto flex min-h-9 items-center justify-center rounded-lg bg-blue-50 px-2 py-2 text-center text-xs font-semibold text-blue-700 hover:bg-blue-100 focus-visible:ring-2 focus-visible:ring-blue-600">View mentor</Link>
+                <Link href={`/profile/${mentor.id}?from=mentorships#mentorship-request`} className="mt-auto flex min-h-9 items-center justify-center rounded-lg bg-black px-2 py-2 text-center text-xs font-semibold text-white hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-blue-600">View mentor</Link>
               </div>
             </article>
           ))}

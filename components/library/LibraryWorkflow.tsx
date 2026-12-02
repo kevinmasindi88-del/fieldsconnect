@@ -1256,7 +1256,7 @@ export function LibraryWorkflow() {
         </label>
 
         <button
-          className="min-h-10 w-full rounded-xl bg-blue-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50 sm:w-fit"
+          className="min-h-10 w-full rounded-xl bg-black px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50 sm:w-fit"
           disabled={
             !title.trim() ||
             (resourceType === "uploaded_file"
@@ -1385,7 +1385,7 @@ export function LibraryWorkflow() {
                     />
                   </label>
                   <button
-                    className="min-h-10 rounded-xl bg-blue-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="min-h-10 rounded-xl bg-black px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
                     disabled={!hasLibrarySearchCriteria}
                     type="submit"
                   >
@@ -1452,7 +1452,7 @@ export function LibraryWorkflow() {
               <div className="flex flex-wrap items-center gap-2">
                 {hasSearchedLibrary && visibleLibraryResults.length > 0 && (
                   <button
-                    className="min-h-10 rounded-xl bg-blue-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                    className="min-h-10 rounded-xl bg-black px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
                     onClick={() => setIsResultListOpen((current) => !current)}
                     type="button"
                   >
@@ -1652,7 +1652,7 @@ function DocumentCard({
       <div className="flex flex-wrap gap-2">
         <button
           aria-label="Open resource"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-blue-700 bg-blue-700 text-white transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-black bg-black text-white transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50"
           disabled={isWorking}
           onClick={onOpen}
           title="Open"

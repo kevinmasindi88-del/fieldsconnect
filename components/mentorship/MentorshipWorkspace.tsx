@@ -1702,8 +1702,8 @@ export function MentorshipWorkspace({
           <span className={`w-fit rounded-full px-3 py-1 text-xs font-semibold capitalize ${cycleStatusTone(mentorship.status)}`}>{formatStatus(mentorship.status)}</span>
         </header>
         <nav aria-label="Mentorship workboard" className="grid grid-cols-2 gap-2">
-          <Link aria-current={view === "milestones" ? "page" : undefined} href={milestonesHref} className={`rounded-xl border border-blue-100 px-3 py-3 text-center text-sm font-semibold ${view === "milestones" ? "bg-blue-700 text-white shadow-sm" : "bg-white text-blue-700 hover:bg-blue-50"}`}>Milestones ({counts.milestones})</Link>
-          <Link aria-current={view === "action-points" ? "page" : undefined} href={actionPointsHref} className={`rounded-xl border border-blue-100 px-3 py-3 text-center text-sm font-semibold ${view === "action-points" ? "bg-blue-700 text-white shadow-sm" : "bg-white text-blue-700 hover:bg-blue-50"}`}>Action points ({counts.actions})</Link>
+          <Link aria-current={view === "milestones" ? "page" : undefined} href={milestonesHref} className={`rounded-xl border border-blue-100 px-3 py-3 text-center text-sm font-semibold ${view === "milestones" ? "bg-black text-white shadow-sm" : "bg-white text-blue-700 hover:bg-blue-50"}`}>Milestones ({counts.milestones})</Link>
+          <Link aria-current={view === "action-points" ? "page" : undefined} href={actionPointsHref} className={`rounded-xl border border-blue-100 px-3 py-3 text-center text-sm font-semibold ${view === "action-points" ? "bg-black text-white shadow-sm" : "bg-white text-blue-700 hover:bg-blue-50"}`}>Action points ({counts.actions})</Link>
         </nav>
         {message && <p role="status" className="rounded-xl border bg-white p-4 text-sm text-gray-700">{message}</p>}
         {isWorkspaceReadOnly && <p className="rounded-xl border border-slate-100 bg-slate-50 p-4 text-sm text-gray-700">Read-only mentorship record</p>}
@@ -1785,7 +1785,7 @@ export function MentorshipWorkspace({
               </label>
 
               <button
-                className="min-h-11 w-fit rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-11 w-fit rounded-xl bg-black px-5 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={
                   isSubmittingMilestone ||
                   milestoneTitle.trim().length < 2
@@ -1810,7 +1810,7 @@ export function MentorshipWorkspace({
                 ["awaiting-review", "Awaiting review", counts.awaitingReview, actionPointsHref + "?filter=awaiting-review"],
                 ["finished", "Finished", finishedActionCount, actionPointsHref + "?filter=finished"],
               ] as const).map(([filter, label, count, href]) => (
-                <Link key={filter} href={href} aria-current={actionFilter === filter ? "page" : undefined} className={`rounded-full border border-blue-100 px-3 py-2 text-xs font-medium ${actionFilter === filter ? "bg-blue-700 text-white shadow-sm" : "bg-white text-blue-700 hover:bg-blue-50"}`}>{label} ({count})</Link>
+                <Link key={filter} href={href} aria-current={actionFilter === filter ? "page" : undefined} className={`rounded-full border border-blue-100 px-3 py-2 text-xs font-medium ${actionFilter === filter ? "bg-black text-white shadow-sm" : "bg-white text-blue-700 hover:bg-blue-50"}`}>{label} ({count})</Link>
               ))}
             </nav>
       {!isWorkspaceReadOnly && (
@@ -1983,7 +1983,7 @@ export function MentorshipWorkspace({
               </label>
 
               <button
-                className="min-h-11 w-fit rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-11 w-fit rounded-xl bg-black px-5 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={
                   isSubmittingActionItem ||
                   actionItemTitle.trim().length < 2 ||
@@ -2275,7 +2275,7 @@ export function MentorshipWorkspace({
             </label>
 
             <button
-              className="min-h-11 w-fit rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-11 w-fit rounded-xl bg-black px-5 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
               disabled={
                 isSubmittingUpdate ||
                 updateBody.trim().length < 2
@@ -2737,7 +2737,7 @@ function CompletionFeedbackPanel({
               </div>
             </fieldset>
             <button
-              className="mt-3 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+              className="mt-3 rounded-xl bg-black px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
               type="button"
               disabled={submitting || mentorRating === null}
               onClick={() => { void submitExistingRating(); }}
@@ -2793,7 +2793,7 @@ function CompletionFeedbackPanel({
 
           <div className="mt-3 flex justify-end">
             <button
-              className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-xl bg-black px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
               disabled={
                 submitting ||
                 feedbackText.trim().length < 10 ||
@@ -3113,7 +3113,7 @@ function LifecyclePanel({
 
                 <div className="flex flex-wrap gap-3">
                   <button
-                    className="min-h-10 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                    className="min-h-10 rounded-xl bg-black px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
                     disabled={
                       extensionAction !== null
                     }
@@ -3176,7 +3176,7 @@ function LifecyclePanel({
 
           {canManagePauseResume ? (
             <button
-              className="mt-4 min-h-10 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+              className="mt-4 min-h-10 rounded-xl bg-black px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
               disabled={
                 lifecycleAction !== null
               }
@@ -3243,7 +3243,7 @@ function LifecyclePanel({
 
               <div className="flex flex-wrap gap-3">
                 <button
-                  className="min-h-10 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                  className="min-h-10 rounded-xl bg-black px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
                   disabled={
                     lifecycleAction !== null
                   }
@@ -3380,7 +3380,7 @@ function LifecyclePanel({
               )}
 
               <button
-                className="mt-3 min-h-10 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                className="mt-3 min-h-10 rounded-xl bg-black px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
                 disabled={
                   lifecycleAction !== null ||
                   hasUnfinishedWork ||
@@ -3515,7 +3515,7 @@ function LifecyclePanel({
                 />
 
                 <button
-                  className="w-fit min-h-10 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                  className="w-fit min-h-10 rounded-xl bg-black px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
                   disabled={
                     extensionAction !== null ||
                     extensionReason.trim().length <
@@ -3721,7 +3721,7 @@ function MilestoneList({
                     "planned" &&
                     !canComplete && (
                     <button
-                      className="min-h-10 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                      className="min-h-10 rounded-xl bg-black px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
                       disabled={isUpdating}
                       onClick={() =>
                         void updateMilestoneStatus(
@@ -3744,7 +3744,7 @@ function MilestoneList({
                       "planned"
                   ) && (
                     <button
-                      className="min-h-10 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                      className="min-h-10 rounded-xl bg-black px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
                       disabled={
                         isUpdating ||
                         !canComplete
@@ -4121,7 +4121,7 @@ function ActionItemList({
                     {isAssignedParticipant &&
                       item.status === "open" && (
                         <button
-                          className="mt-4 min-h-11 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
+                          className="mt-4 min-h-11 rounded-xl bg-black px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
                           disabled={isUpdating}
                           onClick={() =>
                             void startActionItem(
@@ -4185,7 +4185,7 @@ function ActionItemList({
                           </label>
 
                           <button
-                            className="min-h-11 w-fit rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
+                            className="min-h-11 w-fit rounded-xl bg-black px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
                             disabled={
                               isUpdating ||
                               completionSummary
@@ -4273,7 +4273,7 @@ function ActionItemList({
 
                           <div className="flex flex-wrap gap-3">
                             <button
-                              className="min-h-11 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
+                              className="min-h-11 rounded-xl bg-black px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
                               disabled={
                                 isUpdating ||
                                 !reviewRating

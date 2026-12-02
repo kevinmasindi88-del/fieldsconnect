@@ -355,7 +355,7 @@ export function LibraryTermsGate({
         )}
 
         <button
-          className="min-h-11 w-full rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50 sm:w-fit"
+          className="min-h-11 w-full rounded-xl bg-black px-5 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50 sm:w-fit"
           disabled={
             isAccepting ||
             !rightsAcknowledged ||

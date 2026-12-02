@@ -842,13 +842,13 @@ export function PublicProfileView({ profileId }: PublicProfileViewProps) {
             ) : incomingPending ? (
               <button type="button" onClick={() => void acceptPrivateProfileRequest()}
                 disabled={isWorking}
-                className="min-h-11 rounded-xl bg-blue-700 hover:bg-blue-800 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50">
+                className="min-h-11 rounded-xl bg-black hover:bg-neutral-800 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50">
                 {isWorking ? "Accepting..." : "Accept connection"}
               </button>
             ) : acceptedButUnavailable ? null : (
               <button type="button" onClick={() => void connectFromPrivateProfile()}
                 disabled={isWorking}
-                className="min-h-11 rounded-xl bg-blue-700 hover:bg-blue-800 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50">
+                className="min-h-11 rounded-xl bg-black hover:bg-neutral-800 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50">
                 {isWorking ? "Sending..." : "Connect"}
               </button>
             )}
@@ -1229,7 +1229,7 @@ export function PublicProfileView({ profileId }: PublicProfileViewProps) {
               </div>
 
               <button
-                className="w-fit rounded-xl bg-blue-700 hover:bg-blue-800 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                className="w-fit rounded-xl bg-black hover:bg-neutral-800 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
                 disabled={isSubmittingRequest}
                 type="submit"
               >
@@ -1301,7 +1301,7 @@ export function PublicProfileView({ profileId }: PublicProfileViewProps) {
                 </div>
 
                 <button
-                  className="w-fit rounded-xl bg-blue-700 hover:bg-blue-800 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                  className="w-fit rounded-xl bg-black hover:bg-neutral-800 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
                   disabled={isWorking}
                   onClick={() => openDocument(document)}
                   type="button"

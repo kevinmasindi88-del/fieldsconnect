@@ -2061,7 +2061,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
                   </div>
 
                 </section>
-              <button type="submit" className="w-fit rounded-xl bg-blue-700 hover:bg-blue-800 px-4 py-2 text-sm font-medium text-white disabled:opacity-50" disabled={isSaving || isSavingPayoutAccount}>{isSaving ? "Saving..." : "Save pricing"}</button>
+              <button type="submit" className="w-fit rounded-xl bg-black hover:bg-neutral-800 px-4 py-2 text-sm font-medium text-white disabled:opacity-50" disabled={isSaving || isSavingPayoutAccount}>{isSaving ? "Saving..." : "Save pricing"}</button>
             </>
           ) : (
             <p className="text-sm text-gray-600">Mentorship payments are not available for this profile. Save your mentor settings first.</p>
@@ -2190,7 +2190,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
 
                 <div className={`grid min-w-0 gap-2 ${avatarPath ? "grid-cols-2" : "grid-cols-1"}`}>
                   <button
-                    className="w-full min-w-0 rounded-xl bg-blue-700 hover:bg-blue-800 px-2 py-2 text-sm font-medium text-white disabled:opacity-50"
+                    className="w-full min-w-0 rounded-xl bg-black hover:bg-neutral-800 px-2 py-2 text-sm font-medium text-white disabled:opacity-50"
                     disabled={
                       !selectedAvatarFile ||
                       isAvatarWorking
@@ -2549,7 +2549,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
           </section>
 
           <button
-            className="min-h-11 w-full rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 disabled:opacity-50 sm:w-fit"
+            className="min-h-11 w-full rounded-xl bg-black px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-neutral-800 disabled:opacity-50 sm:w-fit"
             type="submit"
             disabled={isSaving}
           >
