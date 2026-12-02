@@ -900,17 +900,17 @@ export function LibraryWorkflow() {
   }
 
   return (
-    <section className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 sm:gap-8 sm:px-6 sm:py-8">
+    <section className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-6 sm:gap-5 sm:px-6 sm:py-8">
       {message && <p className={getMessageAlertClass(message)}>{message}</p>}
 
-      <form onSubmit={uploadDocument} className="flex flex-col gap-4 rounded-xl border bg-white p-4">
-        <h2 className="text-xl font-semibold">Add Library resource</h2>
+      <form onSubmit={uploadDocument} className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900 sm:text-xl"><LibraryIcon kind="add" />Add Library resource</h2>
 
         <div className="flex flex-col gap-1">
           <label className="flex flex-col gap-2 text-sm font-medium">
             Title
             <input
-              className="rounded-lg border px-3 py-2"
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               placeholder="Example: CV template, bursary guide, study notes"
@@ -926,7 +926,7 @@ export function LibraryWorkflow() {
           <label className="flex flex-col gap-2 text-sm font-medium">
             Description
             <textarea
-              className="min-h-24 rounded-lg border px-3 py-2"
+              className="min-h-24 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
               value={description}
               onChange={(event) => setDescription(event.target.value)}
               placeholder="Briefly describe what this resource is for."
@@ -939,7 +939,7 @@ export function LibraryWorkflow() {
           </legend>
 
           <div className="grid min-w-0 grid-cols-2 gap-2 sm:gap-3">
-            <label className="flex min-w-0 items-center gap-2 rounded-xl border px-2 py-3 text-sm sm:px-4">
+            <label className="flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2 py-3 text-sm sm:px-4">
               <input
                 checked={resourceType === "uploaded_file"}
                 name="resourceType"
@@ -952,7 +952,7 @@ export function LibraryWorkflow() {
               <span className="min-w-0">Upload a file</span>
             </label>
 
-            <label className="flex min-w-0 items-center gap-2 rounded-xl border px-2 py-3 text-sm sm:px-4">
+            <label className="flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2 py-3 text-sm sm:px-4">
               <input
                 checked={resourceType === "external_link"}
                 name="resourceType"
@@ -974,7 +974,7 @@ export function LibraryWorkflow() {
 
               <input
                 accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt"
-                className="rounded-lg border px-3 py-2"
+                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                 onChange={(event) =>
                   setSelectedFile(
                     event.target.files?.[0] ?? null
@@ -989,7 +989,7 @@ export function LibraryWorkflow() {
               </span>
             </label>
 
-            <section className="grid min-w-0 gap-4 overflow-hidden rounded-xl border bg-gray-50 p-3 sm:p-4">
+            <section className="grid min-w-0 gap-4 overflow-hidden rounded-xl border border-slate-100 bg-slate-50 p-3 sm:p-4">
               <h3 className="break-words font-semibold">
                 Rights and uploader declaration
               </h3>
@@ -997,7 +997,7 @@ export function LibraryWorkflow() {
               <div>
                 <select
                   aria-label="Rights basis"
-                  className="min-w-0 w-full max-w-full rounded-lg border bg-white px-3 py-2"
+                  className="min-w-0 w-full max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                   onChange={(event) =>
                     setRightsBasis(event.target.value)
                   }
@@ -1036,7 +1036,7 @@ export function LibraryWorkflow() {
                     Source and attribution
 
                     <textarea
-                      className="min-h-20 min-w-0 w-full max-w-full rounded-lg border bg-white px-3 py-2 font-normal"
+                      className="min-h-20 min-w-0 w-full max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 font-normal"
                       maxLength={2000}
                       onChange={(event) =>
                         setSourceAttribution(
@@ -1058,7 +1058,7 @@ export function LibraryWorkflow() {
                   Permission or licence details
 
                   <textarea
-                    className="min-h-20 min-w-0 w-full max-w-full rounded-lg border bg-white px-3 py-2 font-normal"
+                    className="min-h-20 min-w-0 w-full max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 font-normal"
                     maxLength={4000}
                     onChange={(event) =>
                       setLicencePermissionDetails(
@@ -1078,7 +1078,7 @@ export function LibraryWorkflow() {
                   Legal-exception explanation
 
                   <textarea
-                    className="min-h-24 min-w-0 w-full max-w-full rounded-lg border bg-white px-3 py-2 font-normal"
+                    className="min-h-24 min-w-0 w-full max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 font-normal"
                     maxLength={4000}
                     onChange={(event) =>
                       setStatutoryExceptionExplanation(
@@ -1115,7 +1115,7 @@ export function LibraryWorkflow() {
             </section>
           </>
         ) : (
-          <section className="grid gap-4 rounded-xl border bg-gray-50 p-4">
+          <section className="grid gap-4 rounded-xl border border-slate-100 bg-slate-50 p-4">
             <div>
               <h3 className="font-semibold">
                 Online resource details
@@ -1131,7 +1131,7 @@ export function LibraryWorkflow() {
               Secure resource link
 
               <input
-                className="min-w-0 w-full max-w-full rounded-lg border bg-white px-3 py-2"
+                className="min-w-0 w-full max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                 maxLength={2048}
                 onChange={(event) =>
                   setExternalUrl(event.target.value)
@@ -1147,7 +1147,7 @@ export function LibraryWorkflow() {
               Original page or resource title
 
               <input
-                className="min-w-0 w-full max-w-full rounded-lg border bg-white px-3 py-2"
+                className="min-w-0 w-full max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                 maxLength={300}
                 minLength={3}
                 onChange={(event) =>
@@ -1162,7 +1162,7 @@ export function LibraryWorkflow() {
               Author, organisation or publisher
 
               <input
-                className="min-w-0 w-full max-w-full rounded-lg border bg-white px-3 py-2"
+                className="min-w-0 w-full max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                 maxLength={300}
                 minLength={2}
                 onChange={(event) =>
@@ -1237,7 +1237,7 @@ export function LibraryWorkflow() {
         <label className="flex flex-col gap-2 text-sm font-medium">
           Visibility
           <select
-            className="w-full rounded-lg border px-3 py-2 sm:w-fit"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 sm:w-fit"
             value={visibility}
             onChange={(event) => setVisibility(event.target.value as "public" | "connections")}
           >
@@ -1256,7 +1256,7 @@ export function LibraryWorkflow() {
         </label>
 
         <button
-          className="min-h-10 w-full rounded-xl bg-gray-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50 sm:w-fit"
+          className="min-h-10 w-full rounded-xl bg-blue-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50 sm:w-fit"
           disabled={
             !title.trim() ||
             (resourceType === "uploaded_file"
@@ -1283,7 +1283,7 @@ export function LibraryWorkflow() {
         <p className="text-sm text-gray-600">Loading library...</p>
       ) : (
         <>
-          <DocumentSection title="My documents">
+          <DocumentSection title="My documents" count={ownDocuments.length}>
             {ownDocuments.length === 0 ? (
               <EmptyState text="You have not uploaded documents yet." />
             ) : (
@@ -1300,8 +1300,8 @@ export function LibraryWorkflow() {
                     aria-label={document.is_published ? "Unpublish resource" : "Publish resource"}
                     aria-pressed={document.is_published}
                     className={document.is_published
-                      ? "inline-flex h-11 w-11 items-center justify-center rounded-xl border border-gray-800 bg-gray-100 text-gray-950 transition hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-50"
-                      : "inline-flex h-11 w-11 items-center justify-center rounded-xl border bg-white text-gray-700 transition hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-50"}
+                      ? "inline-flex h-11 w-11 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 text-blue-700 transition hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-50"
+                      : "inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-blue-700 transition hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-50"}
                     disabled={isWorking}
                     onClick={() => togglePublished(document)}
                     title={document.is_published ? "Unpublish" : "Publish"}
@@ -1321,7 +1321,7 @@ export function LibraryWorkflow() {
                     aria-pressed={document.visibility === "public"}
                     className={document.visibility === "public"
                       ? "inline-flex h-11 w-11 items-center justify-center rounded-xl border border-blue-300 bg-blue-50 text-blue-700 transition hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-50"
-                      : "inline-flex h-11 w-11 items-center justify-center rounded-xl border bg-white text-gray-700 transition hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-50"}
+                      : "inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-blue-700 transition hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-50"}
                     disabled={isWorking}
                     onClick={() => toggleVisibility(document)}
                     title={document.visibility === "public" ? "Public — switch to connections only" : "Connections only — switch to public"}
@@ -1358,9 +1358,9 @@ export function LibraryWorkflow() {
           </DocumentSection>
 
           <DocumentSection title="Published library">
-            <div className="flex flex-col gap-4 rounded-xl border bg-white p-4">
+            <div className="flex flex-col gap-4 rounded-xl bg-white">
               <div>
-                <h3 className="font-semibold">Find resources</h3>
+                <h3 className="flex items-center gap-2 font-semibold text-slate-900"><LibraryIcon kind="search" />Find resources</h3>
               </div>
 
               <form
@@ -1374,7 +1374,7 @@ export function LibraryWorkflow() {
                   <label className="flex flex-col gap-2 text-sm font-medium">
                     Search
                     <input
-                      className="rounded-lg border px-3 py-2"
+                      className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                       value={librarySearch}
                       onChange={(event) => {
                         setLibrarySearch(event.target.value);
@@ -1385,7 +1385,7 @@ export function LibraryWorkflow() {
                     />
                   </label>
                   <button
-                    className="min-h-10 rounded-xl bg-gray-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="min-h-10 rounded-xl bg-blue-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
                     disabled={!hasLibrarySearchCriteria}
                     type="submit"
                   >
@@ -1396,7 +1396,7 @@ export function LibraryWorkflow() {
                 <label className="flex flex-col gap-2 text-sm font-medium">
                   Field
                   <select
-                    className="rounded-lg border px-3 py-2"
+                    className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                     value={fieldFilter}
                     onChange={(event) => {
                       setFieldFilter(event.target.value);
@@ -1415,7 +1415,7 @@ export function LibraryWorkflow() {
                 <label className="flex flex-col gap-2 text-sm font-medium">
                   Role type
                   <select
-                    className="rounded-lg border px-3 py-2"
+                    className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                     value={roleFilter}
                     onChange={(event) => {
                       setRoleFilter(event.target.value);
@@ -1434,7 +1434,7 @@ export function LibraryWorkflow() {
                 <label className="flex flex-col gap-2 text-sm font-medium">
                   Recency
                   <select
-                    className="rounded-lg border px-3 py-2"
+                    className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                     value={recencyFilter}
                     onChange={(event) => {
                       setRecencyFilter(event.target.value as RecencyFilter);
@@ -1452,14 +1452,14 @@ export function LibraryWorkflow() {
               <div className="flex flex-wrap items-center gap-2">
                 {hasSearchedLibrary && visibleLibraryResults.length > 0 && (
                   <button
-                    className="min-h-10 rounded-xl bg-gray-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                    className="min-h-10 rounded-xl bg-blue-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
                     onClick={() => setIsResultListOpen((current) => !current)}
                     type="button"
                   >
                     {isResultListOpen ? "Hide resource list" : "View resource list"} ({visibleLibraryResults.length})
                   </button>
                 )}
-                <button className="rounded-lg border px-4 py-2 text-sm font-medium" onClick={clearLibraryFilters} type="button">
+                <button className="rounded-xl border border-blue-200 bg-white px-4 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50" onClick={clearLibraryFilters} type="button">
                   Clear filters
                 </button>
                 {hasSearchedLibrary && (
@@ -1474,7 +1474,7 @@ export function LibraryWorkflow() {
               )}
 
               {hasSearchedLibrary && isResultListOpen && visibleLibraryResults.length > 0 && (
-                <div className="grid gap-2 rounded-xl border bg-gray-50 p-3">
+                <div className="grid gap-2 rounded-xl border border-slate-100 bg-slate-50 p-3">
                   {visibleLibraryResults.map((document) => {
                       const owner = profileById.get(document.owner_id);
                       const isSelected = selectedResult?.id === document.id;
@@ -1482,8 +1482,8 @@ export function LibraryWorkflow() {
                       return (
                         <button
                           key={document.id}
-                          className={`rounded-lg border bg-white p-3 text-left text-sm hover:border-black ${
-                            isSelected ? "border-black" : "border-gray-200"
+                          className={`rounded-xl border bg-white p-3 text-left text-sm transition hover:border-blue-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                            isSelected ? "border-blue-500 ring-1 ring-blue-200" : "border-slate-200"
                           }`}
                           onClick={() => selectLibraryResult(document.id)}
                           type="button"
@@ -1526,10 +1526,10 @@ export function LibraryWorkflow() {
   );
 }
 
-function DocumentSection({ title, children }: { title: string; children: React.ReactNode }) {
+function DocumentSection({ title, children, count }: { title: string; children: React.ReactNode; count?: number }) {
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold sm:text-xl">{title}</h2>
+    <section className="flex min-w-0 flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+      <div className="flex items-center gap-2"><LibraryIcon kind={title === "My documents" ? "file" : "book"} /><h2 className="text-lg font-semibold text-slate-900 sm:text-xl">{title}</h2>{count !== undefined && <span className="inline-flex min-w-7 items-center justify-center rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-blue-700">{count}</span>}</div>
       <div className="grid gap-3">{children}</div>
     </section>
   );
@@ -1557,12 +1557,13 @@ function DocumentCard({
 
   return (
     <article
-      className={`flex min-w-0 flex-col justify-between gap-4 rounded-xl border bg-white p-4 ${
-        isSelected ? "border-black" : ""
+      className={`flex min-w-0 flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm ${
+        isSelected ? "ring-2 ring-blue-200" : ""
       }`}
     >
       <div className="min-w-0 flex-1">
-        <div className="flex min-w-0 items-end justify-between gap-2">
+        <div className="flex min-w-0 items-start justify-between gap-2">
+          <LibraryIcon kind={document.resource_type === "external_link" ? "link" : "file"} />
           <h3 className="min-w-0 flex-1 text-sm font-semibold leading-snug sm:text-base [overflow-wrap:anywhere]">
             {document.title}
           </h3>
@@ -1585,20 +1586,20 @@ function DocumentCard({
         </div>
         {showOwnerMetadata && (
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <span className="rounded-full border px-2 py-0.5 text-[11px] sm:py-1 sm:text-xs">
+            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 sm:py-1 sm:text-xs">
               {document.resource_type === "external_link"
                 ? "Online link"
                 : "File"}
             </span>
   
-            <span className="rounded-full border px-2 py-0.5 text-[11px] sm:py-1 sm:text-xs">
+            <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium sm:py-1 sm:text-xs ${document.is_published ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-700"}`}>
               {document.is_published ? "Published" : "Unpublished"}
             </span>
-            <span className="rounded-full border px-2 py-0.5 text-[11px] sm:py-1 sm:text-xs">
+            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700 sm:py-1 sm:text-xs">
               {document.visibility === "public" ? "Public" : "Connections"}
             </span>
             {owner?.role_type && (
-              <span className="rounded-full border px-2 py-0.5 text-[11px] sm:py-1 sm:text-xs">
+              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 sm:py-1 sm:text-xs">
                 {formatRole(owner.role_type)}
               </span>
             )}
@@ -1651,7 +1652,7 @@ function DocumentCard({
       <div className="flex flex-wrap gap-2">
         <button
           aria-label="Open resource"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-gray-950 bg-gray-950 text-white transition hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-blue-700 bg-blue-700 text-white transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50"
           disabled={isWorking}
           onClick={onOpen}
           title="Open"
@@ -1669,8 +1670,17 @@ function DocumentCard({
   );
 }
 
+function LibraryIcon({ kind }: { kind: "file" | "book" | "link" | "search" | "add" }) {
+  return <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700"><svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    {kind === "file" ? <><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></>
+      : kind === "book" ? <><path d="M12 7c-3-2-6-3-10-2v14c4-1 7-.5 10 2M12 7c3-2 6-3 10-2v14c-4-1-7-.5-10 2M12 7v14"/></>
+      : kind === "link" ? <><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></>
+      : kind === "search" ? <><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></>
+      : <><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></>}
+  </svg></span>;
+}
 function EmptyState({ text }: { text: string }) {
-  return <p className="rounded-xl border border-dashed p-4 text-sm text-gray-600">{text}</p>;
+  return <div className="flex items-center gap-3 rounded-xl bg-gradient-to-r from-sky-50 via-blue-50 to-slate-50 p-3 text-sm text-slate-600"><LibraryIcon kind="book" /><p className="min-w-0 leading-snug">{text}</p></div>;
 }
 
 function formatBytes(bytes: number) {

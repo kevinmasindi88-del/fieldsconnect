@@ -204,7 +204,7 @@ export function LibraryTermsGate({
   if (isLoading) {
     return (
       <main className="mx-auto min-h-screen w-full max-w-5xl px-4 py-8 sm:px-6">
-        <section className="rounded-2xl border bg-white p-6">
+        <section className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6">
           <p className="text-sm text-gray-600">
             Verifying Library access...
           </p>
@@ -219,7 +219,7 @@ export function LibraryTermsGate({
 
   return (
     <main className="mx-auto min-h-screen w-full max-w-3xl px-4 py-8 sm:px-6">
-      <section className="grid gap-6 rounded-2xl border bg-white p-5 sm:p-8">
+      <section className="grid gap-6 rounded-2xl border border-slate-200 bg-white shadow-sm p-5 sm:p-8">
         <header>
           <p className="text-sm font-medium text-blue-700">
             Library access agreement
@@ -247,7 +247,7 @@ export function LibraryTermsGate({
 
         <section
           aria-label="Library Terms"
-          className="max-h-[28rem] overflow-y-auto rounded-xl border bg-gray-50 p-4"
+          className="max-h-[28rem] overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-4"
         >
           <div className="whitespace-pre-wrap text-sm leading-7 text-gray-800">
             {terms?.terms_text}
@@ -259,7 +259,7 @@ export function LibraryTermsGate({
             Required acknowledgements
           </h2>
 
-          <label className="flex items-start gap-3 rounded-xl border p-4 text-sm leading-6">
+          <label className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm leading-6">
             <input
               checked={rightsAcknowledged}
               className="mt-1"
@@ -280,7 +280,7 @@ export function LibraryTermsGate({
             </span>
           </label>
 
-          <label className="flex items-start gap-3 rounded-xl border p-4 text-sm leading-6">
+          <label className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm leading-6">
             <input
               checked={privacyAcknowledged}
               className="mt-1"
@@ -301,7 +301,7 @@ export function LibraryTermsGate({
             </span>
           </label>
 
-          <label className="flex items-start gap-3 rounded-xl border p-4 text-sm leading-6">
+          <label className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm leading-6">
             <input
               checked={securityAcknowledged}
               className="mt-1"
@@ -322,7 +322,7 @@ export function LibraryTermsGate({
             </span>
           </label>
 
-          <label className="flex items-start gap-3 rounded-xl border p-4 text-sm leading-6">
+          <label className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm leading-6">
             <input
               checked={takedownAcknowledged}
               className="mt-1"
@@ -348,14 +348,14 @@ export function LibraryTermsGate({
         {message && (
           <p
             aria-live="polite"
-            className="rounded-xl border bg-gray-50 p-4 text-sm text-gray-700"
+            className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-gray-700"
           >
             {message}
           </p>
         )}
 
         <button
-          className="min-h-11 w-full rounded-xl bg-gray-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50 sm:w-fit"
+          className="min-h-11 w-full rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50 sm:w-fit"
           disabled={
             isAccepting ||
             !rightsAcknowledged ||

@@ -1866,7 +1866,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
   }
 
   return (
-    <section className={`mx-auto flex w-full max-w-5xl flex-col px-4 py-6 sm:px-6 sm:py-8 ${view === "mentorship" ? "gap-4 sm:gap-5" : "gap-6 sm:gap-8"}`}>
+    <section className={`mx-auto flex w-full max-w-5xl flex-col px-4 py-6 sm:px-6 sm:py-8 gap-4 sm:gap-5`}>
       {message && <p className={getMessageAlertClass(message)}>{message}</p>}
 
       {isLoading ? (
@@ -2408,9 +2408,9 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
           )}
           {view === "connections" && (
             <>
-          <ConnectionSection title="Find people">
+          <ConnectionSection title="Find people" mentorshipStyle discovery>
             <form
-              className="rounded-xl border bg-white p-4"
+              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
               onSubmit={(event) => {
                 event.preventDefault();
                 void searchPeople(false);
@@ -2418,9 +2418,9 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
             >
               <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_220px_auto] md:items-end">
                 <label className="flex flex-col gap-2 text-sm font-medium">
-                  Search people
                   <input
-                    className="rounded-lg border px-3 py-2 font-normal"
+                    aria-label="Search people"
+                    className="min-h-11 min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-normal focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                     onChange={(event) =>
                       setSearchTerm(
                         event.target.value
@@ -2435,7 +2435,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                 <label className="flex flex-col gap-2 text-sm font-medium">
                   Role type
                   <select
-                    className="rounded-lg border px-3 py-2 font-normal"
+                    className="min-h-11 min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-normal focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                     onChange={(event) =>
                       setRoleFilter(
                         event.target.value
@@ -2459,10 +2459,11 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                 </label>
 
                 <button
-                  className="min-h-10 rounded-xl bg-gray-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-800 disabled:opacity-50"
+                  className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-50"
                   disabled={isSearchingPeople}
                   type="submit"
                 >
+                  <MentorshipIcon kind="search" />
                   {isSearchingPeople
                     ? "Searching..."
                     : "Search"}
@@ -2477,7 +2478,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
             </form>
 
             {!hasSearchedPeople ? null : peopleSearchResults.length === 0 ? (
-              <EmptyState text="No matching people found." />
+              <EmptyState text="No matching people found." icon="search" />
             ) : (
               <>
                 {peopleSearchResults.map((profile) => {
@@ -2495,19 +2496,20 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
 
                   return (
                     <ConnectionCard
+                      mentorshipStyle
                       key={profile.id}
                       profile={profile}
                       showMentorRating
                       mentorRating={mentorRatingsById[profile.id] ?? null}
                     >
                       {activeConnection?.status === "accepted" ? (
-                        <span className="inline-flex min-h-10 items-center rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-medium text-gray-700">
+                        <span className="inline-flex min-h-10 items-center rounded-full bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-700">
                           Connected
                         </span>
                       ) : activeConnection?.status === "pending" ? (
                         activeConnection.requester_id === currentUserId ? (
                           <button
-                            className="min-h-10 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-medium text-gray-600"
+                            className="min-h-10 rounded-full bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800"
                             disabled
                             type="button"
                           >
@@ -2515,7 +2517,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                           </button>
                         ) : (
                           <a
-                            className="inline-flex min-h-10 items-center rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50"
+                            className="inline-flex min-h-10 items-center rounded-xl border border-blue-200 bg-white px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50"
                             href="#incoming-connection-requests"
                           >
                             Respond to request
@@ -2523,7 +2525,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                         )
                       ) : (
                         <button
-                          className="min-h-10 rounded-xl bg-gray-950 px-3 py-2 text-sm font-medium text-white transition hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50"
+                          className="min-h-10 rounded-xl bg-blue-700 px-3 py-2 text-sm font-medium text-white transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50"
                           disabled={isWorking}
                           onClick={() => sendRequest(profile.id)}
                           type="button"
@@ -2537,7 +2539,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
 
                 {hasMorePeople && (
                   <button
-                    className="min-h-10 w-full rounded-xl border bg-white px-4 py-2 text-sm font-medium transition hover:bg-gray-50 disabled:opacity-50 sm:w-fit"
+                    className="min-h-10 w-full rounded-xl border border-blue-200 bg-white px-4 py-2 text-sm font-medium text-blue-700 transition hover:bg-blue-50 disabled:opacity-50 sm:w-fit"
                     disabled={isSearchingPeople}
                     onClick={() =>
                       void searchPeople(true)
@@ -2554,24 +2556,24 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
           </ConnectionSection>
 
           <div id="incoming-connection-requests" className="scroll-mt-32">
-            <ConnectionSection title={`Incoming requests · ${incomingRequests.length}`}>
+            <ConnectionSection title="Incoming requests" count={incomingRequests.length} mentorshipStyle>
             {incomingRequests.length === 0 ? (
-              <EmptyState text="No incoming requests yet." />
+              <EmptyState text="No incoming requests yet." icon="inbox" />
             ) : (
               incomingRequests.map((connection) => {
                 const profile = profileById.get(connection.requester_id);
                 return (
-                  <ConnectionCard key={connection.id} profile={profile}>
+                  <ConnectionCard key={connection.id} profile={profile} mentorshipStyle>
                     <div className="flex flex-wrap gap-2">
                       <button
-                        className="min-h-10 rounded-xl bg-gray-950 px-3 py-2 text-sm font-medium text-white transition hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50"
+                        className="min-h-10 rounded-xl bg-blue-700 px-3 py-2 text-sm font-medium text-white transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50"
                         disabled={isWorking}
                         onClick={() => updateRequest(connection.id, "accepted")}
                       >
                         Accept
                       </button>
                       <button
-                        className="rounded-lg border px-3 py-2 text-sm font-medium disabled:opacity-50"
+                        className="min-h-10 rounded-xl border border-blue-200 bg-white px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50 disabled:opacity-50"
                         disabled={isWorking}
                         onClick={() => updateRequest(connection.id, "declined")}
                       >
@@ -2585,9 +2587,9 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
           </ConnectionSection>
           </div>
 
-          <ConnectionSection title={`Outgoing requests · ${outgoingRequests.length}`}>
+          <ConnectionSection title="Outgoing requests" count={outgoingRequests.length} mentorshipStyle>
             {outgoingRequests.length === 0 ? (
-              <EmptyState text="No outgoing requests pending." />
+              <EmptyState text="No outgoing requests pending." icon="send" />
             ) : (
               <MeasuredCardScroller
                 ariaLabel="Outgoing connection requests"
@@ -2596,12 +2598,13 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
               >
                 {outgoingRequests.map((connection) => (
                   <ConnectionCard
+                      mentorshipStyle
                     key={connection.id}
                     profile={profileById.get(connection.recipient_id)}
                     showBio={false}
                     showMentorAvailability={false}
                   >
-                    <span className="text-sm font-medium text-gray-700">Pending</span>
+                    <span className="inline-flex rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">Pending</span>
                   </ConnectionCard>
                 ))}
               </MeasuredCardScroller>
@@ -2609,12 +2612,12 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
           </ConnectionSection>
 
           <ConnectionSection
-            title={`Your connections · ${acceptedConnections.length}`}
+            title="Your connections" count={acceptedConnections.length} mentorshipStyle
             headerAction={
               <button
                 aria-label={connectionSearchOpen ? "Close connection search" : "Search connections"}
                 aria-expanded={connectionSearchOpen}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-blue-100 bg-blue-50 text-blue-700 hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                 onClick={() => {
                   setConnectionSearchOpen((open) => !open);
                   setConnectionSearch("");
@@ -2634,7 +2637,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                 <input
                   aria-label="Search connections by name, field or skill"
                   autoFocus
-                  className="w-full min-w-0 rounded-lg border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                   onChange={(event) => setConnectionSearch(event.target.value)}
                   placeholder="Search by name, field or skill..."
                   type="search"
@@ -2643,7 +2646,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
               </div>
             )}
             {acceptedConnections.length === 0 ? (
-              <EmptyState text="No connections yet." />
+              <EmptyState text="No connections yet." icon="inbox" />
             ) : (
               <>
                 <p className="text-xs text-gray-500">
@@ -2655,7 +2658,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                 </p>
 
                 {visibleAcceptedConnections.length === 0 ? (
-                  <EmptyState text="No connections match your search." />
+                  <EmptyState text="No connections match your search." icon="search" />
                 ) : (
                   <MeasuredCardScroller
                     ariaLabel="Your connections"
@@ -2670,6 +2673,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
 
                       return (
                         <ConnectionCard
+                      mentorshipStyle
                           key={connection.id}
                           profile={profile}
                           skills={profileSkills}
@@ -2847,7 +2851,7 @@ function ConnectionSection({
           </button>
         </h2>
       ) : mentorshipStyle ? (
-        <h2 className={discovery ? "flex flex-col items-start gap-1" : ""}><MentorshipHeading title={title} count={count} />{discovery && <span className="h-1 w-9 rounded-full bg-blue-600" aria-hidden="true" />}</h2>
+        <div className="flex items-center justify-between gap-2"><h2 className={discovery ? "flex min-w-0 flex-col items-start gap-1" : "min-w-0"}><MentorshipHeading title={title} count={count} />{discovery && <span className="h-1 w-9 rounded-full bg-blue-600" aria-hidden="true" />}</h2>{headerAction}</div>
       ) : headerAction ? (
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg font-semibold sm:text-xl">{title}</h2>
