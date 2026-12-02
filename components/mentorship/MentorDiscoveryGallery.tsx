@@ -206,19 +206,19 @@ export function MentorDiscoveryGallery({ viewerId, connectedIdsKey, paidEnabled,
         : visible.length === 0 ? <div className="grid gap-2"><p className="py-2 text-sm text-slate-600">No public mentors are currently available to show here.</p><button type="button" onClick={() => { if (offset !== 0) setOffset(0); else setReload((n) => n + 1); }} className="w-fit rounded-lg border bg-white px-3 py-2 text-sm">Refresh</button></div>
         : <div ref={scroller} className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain pb-2 sm:gap-3" onTouchStart={() => setPaused(true)} aria-label="Mentor profiles">
           {visible.map((mentor) => (
-            <article key={mentor.id} className="flex w-[148px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm sm:w-[176px] lg:w-[calc((100%-2.25rem)/4)]">
+            <article key={mentor.id} className="flex w-[148px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm sm:w-[176px] lg:w-[calc((100%_-_2.25rem)/4)]">
               <Link href={`/profile/${mentor.id}?from=mentorships`} className="flex min-h-[108px] items-center justify-center bg-gradient-to-br from-sky-100 via-blue-50 to-indigo-100 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600" aria-label={`View ${mentor.display_name}'s profile`}>
                 <ProfileAvatar avatarPath={mentor.avatar_url} displayName={mentor.display_name} size={84}/>
               </Link>
               <div className="flex flex-1 flex-col gap-1.5 p-3">
-                <Link href={`/profile/${mentor.id}?from=mentorships`} className="line-clamp-2 min-h-[2.5rem] break-words text-sm font-semibold leading-5 text-slate-900 hover:underline">{mentor.display_name}</Link>
-                <p className="line-clamp-2 min-h-[2rem] break-words text-xs leading-4 text-slate-600">{mentor.field || mentor.role_type}</p>
+                <Link href={`/profile/${mentor.id}?from=mentorships`} className="line-clamp-2 min-h-[1.25rem] break-words text-sm font-semibold leading-5 text-slate-900 hover:underline">{mentor.display_name}</Link>
+                <p className="line-clamp-2 min-h-[1rem] break-words text-xs leading-4 text-slate-600">{mentor.field || mentor.role_type}</p>
                 <MentorRating summary={mentor.rating} mentorId={mentor.id} mentorName={mentor.display_name} className="text-xs"/>
                 <div className="flex flex-wrap gap-1">
                   {mentor.free && <span className="rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-medium text-emerald-700">Free</span>}
                   {mentor.paid && <span className="rounded-full bg-blue-50 px-2 py-1 text-[10px] font-medium text-blue-700">Paid</span>}
                 </div>
-                <Link href={`/profile/${mentor.id}?from=mentorships#mentorship-request`} className="mt-auto flex min-h-9 items-center justify-center rounded-lg border border-blue-200 px-2 py-2 text-center text-xs font-semibold text-blue-700 hover:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-600">View mentor</Link>
+                <Link href={`/profile/${mentor.id}?from=mentorships#mentorship-request`} className="mt-auto flex min-h-9 items-center justify-center rounded-lg bg-blue-50 px-2 py-2 text-center text-xs font-semibold text-blue-700 hover:bg-blue-100 focus-visible:ring-2 focus-visible:ring-blue-600">View mentor</Link>
               </div>
             </article>
           ))}

@@ -1435,9 +1435,9 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
     return (
       <article
         key={mentorship.id}
-        className="flex flex-col gap-3 rounded-xl border bg-white p-3 sm:gap-4 sm:p-4"
+        className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:gap-4 sm:p-4"
       >
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex min-w-0 items-start gap-3">
             <ProfileAvatar
               avatarPath={otherProfile?.avatar_url}
@@ -1467,19 +1467,19 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
             </div>
           </div>
 
-          <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center">
+          <div className="flex flex-wrap items-center gap-1">
             {isPaidMentorship && (
               <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-800 sm:text-xs">
                 Paid mentorship
               </span>
             )}
-            <span className="rounded-full border px-2.5 py-1 text-[11px] font-medium capitalize sm:px-3 sm:text-xs">
-              {mentorship.status.replace("_", " ")}
+            <span className={`rounded-full px-2.5 py-1 text-[11px] font-medium capitalize sm:px-3 sm:text-xs ${mentorshipStatusTone(mentorship.status)}`}>
+              {mentorship.status.replaceAll("_", " ")}
             </span>
           </div>
         </div>
 
-        <div className="rounded-lg bg-gray-50 px-3 py-2 sm:bg-transparent sm:px-0 sm:py-0">
+        <div className="rounded-xl bg-slate-50 px-3 py-2.5">
           <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 sm:text-sm sm:normal-case sm:tracking-normal sm:text-gray-950">
             Objective
           </h3>
@@ -1491,26 +1491,26 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
 
         {!isHistorical && (
           <div className="grid grid-cols-2 gap-2 text-xs sm:flex sm:flex-wrap">
-            <span className="min-w-0 rounded-lg border px-2.5 py-2 text-center sm:rounded-full sm:px-3 sm:py-1">
+            <span className="min-w-0 rounded-lg bg-slate-100 px-2.5 py-2 text-center text-slate-700 sm:rounded-full sm:px-3 sm:py-1">
               {formatMentorshipDuration(
                 mentorship.agreed_duration
               )}
             </span>
 
-            <span className="min-w-0 rounded-lg border px-2.5 py-2 text-center sm:rounded-full sm:px-3 sm:py-1">
+            <span className="min-w-0 rounded-lg bg-slate-100 px-2.5 py-2 text-center text-slate-700 sm:rounded-full sm:px-3 sm:py-1">
               {formatMentorshipFrequency(
                 mentorship.agreed_frequency
               )}
             </span>
 
-            <span className="min-w-0 rounded-lg border px-2.5 py-2 text-center sm:rounded-full sm:px-3 sm:py-1">
+            <span className="min-w-0 rounded-lg bg-slate-100 px-2.5 py-2 text-center text-slate-700 sm:rounded-full sm:px-3 sm:py-1">
               Started{" "}
               {formatMentorshipDate(
                 mentorship.start_date
               )}
             </span>
 
-            <span className="min-w-0 rounded-lg border px-2.5 py-2 text-center sm:rounded-full sm:px-3 sm:py-1">
+            <span className="min-w-0 rounded-lg bg-slate-100 px-2.5 py-2 text-center text-slate-700 sm:rounded-full sm:px-3 sm:py-1">
               {mentorship.expected_end_date
                 ? `Expected end ${formatMentorshipDate(
                     mentorship.expected_end_date
@@ -1521,7 +1521,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
         )}
 
         <Link
-          className="inline-flex min-h-10 w-full items-center justify-center rounded-xl bg-gray-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-800 sm:w-fit"
+          className="inline-flex min-h-10 w-full items-center justify-center rounded-xl bg-blue-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-800 sm:w-fit"
           href={`/mentorships/${mentorship.id}`}
         >
           {isHistorical
@@ -1545,9 +1545,9 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                   <article
                     key={`payment-${order.id}`}
                     id={`mentorship-order-${order.id}`}
-                    className="flex flex-col gap-4 rounded-xl border bg-white p-4"
+                    className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
                   >
-                    <div className="flex items-start justify-between gap-3">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="flex min-w-0 items-start gap-3">
                         <ProfileAvatar
                           avatarPath={otherProfile?.avatar_url}
@@ -1576,11 +1576,11 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                         </div>
                       </div>
 
-                      <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center">
+                      <div className="flex flex-wrap items-center gap-1">
                         <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-800 sm:text-xs">
                           Paid mentorship
                         </span>
-                      <span className="shrink-0 rounded-full border px-3 py-1 text-xs font-medium capitalize">
+                      <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium capitalize ${mentorshipStatusTone(order.status)}`}>
                         {order.status.replaceAll(
                           "_",
                           " "
@@ -1590,18 +1590,18 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                     </div>
 
                     <div className="flex flex-wrap gap-2 text-xs">
-                      <span className="rounded-full border px-3 py-1 font-semibold">
+                      <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-700 font-semibold">
                         {formatPaymentAmount(
                           order.gross_amount_minor,
                           order.currency
                         )}
                       </span>
-                      <span className="rounded-full border px-3 py-1">
+                      <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-700">
                         {formatMentorshipDuration(
                           order.agreed_duration
                         )}
                       </span>
-                      <span className="rounded-full border px-3 py-1">
+                      <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-700">
                         {formatMentorshipFrequency(
                           order.agreed_frequency
                         )}
@@ -1610,7 +1610,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
 
                     {order.status ===
                       "awaiting_payment" && (
-                      <div className="rounded-xl border bg-gray-50 p-3 text-sm text-gray-700">
+                      <div className="rounded-xl border border-slate-100 bg-slate-50 p-3 text-sm text-gray-700">
                         <p>
                           Payment is required before this mentorship becomes active.
                         </p>
@@ -1643,7 +1643,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                     {order.status === "paid" &&
                       order.mentorship_id && (
                         <Link
-                          className="w-fit rounded-xl bg-gray-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-800"
+                          className="w-fit rounded-xl bg-blue-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-800"
                           href={`/mentorships/${order.mentorship_id}`}
                         >
                           Open mentorship
@@ -1660,7 +1660,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                             <span>I agree to the <Link className="underline" href="/payment-terms" target="_blank" rel="noopener noreferrer">FieldsConnect Payment Terms and Conditions</Link> and the agreed mentorship terms.</span>
                           </label>
                         <button
-                          className="w-fit rounded-xl bg-gray-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-800 disabled:opacity-50"
+                          className="w-fit rounded-xl bg-blue-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-800 disabled:opacity-50"
                           disabled={isWorking || !paymentTermsAccepted[order.id]}
                           onClick={() =>
                             void startMentorshipPayment(
@@ -1866,7 +1866,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
   }
 
   return (
-    <section className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 sm:gap-8 sm:px-6 sm:py-8">
+    <section className={`mx-auto flex w-full max-w-5xl flex-col px-4 py-6 sm:px-6 sm:py-8 ${view === "mentorship" ? "gap-4 sm:gap-5" : "gap-6 sm:gap-8"}`}>
       {message && <p className={getMessageAlertClass(message)}>{message}</p>}
 
       {isLoading ? (
@@ -1876,14 +1876,14 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
           {view === "mentorship" && (
             <>
               {focusedRequest && !focusedRequestVisible && !focusedCycle && !focusedOrder && (
-                <article id={`mentorship-request-${focusedRequest.id}`} className="rounded-xl border bg-white p-4">
+                <article id={`mentorship-request-${focusedRequest.id}`} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                   <h2 className="font-semibold">{focusedRequest.mentorship_field}</h2>
                   <p className="mt-1 text-sm text-gray-600">Mentorship request · {focusedRequest.status.replace(/_/g, " ")}</p>
                 </article>
               )}
-              <ConnectionSection title="Find a mentor">
+              <ConnectionSection title="Find a mentor" mentorshipStyle discovery>
                 <form
-                  className="rounded-xl border bg-white p-4"
+                  className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
                   onSubmit={(event) => {
                     event.preventDefault();
                     void searchPeople(false);
@@ -1893,7 +1893,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                     <label className="flex min-w-0 flex-1 flex-col gap-2 text-sm font-medium">
                       Search available mentors
                       <input
-                        className="min-h-10 rounded-lg border px-3 py-2 font-normal"
+                        className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-normal placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                         onChange={(event) => setSearchTerm(event.target.value)}
                         placeholder="Search by name, field or skill"
                         type="search"
@@ -1901,12 +1901,13 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                       />
                     </label>
                     <button
-                      className="min-h-10 rounded-xl bg-gray-950 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                      className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-50"
                       disabled={isSearchingPeople}
                       type="submit"
                       aria-controls="mentor-search-results"
                       aria-expanded={hasSearchedPeople}
                     >
+                      <MentorshipIcon kind="search" />
                       {isSearchingPeople ? "Searching..." : "Find mentors"}
                     </button>
                   </div>
@@ -1933,7 +1934,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                     <p className="text-sm text-gray-600">Searching mentors...</p>
                   ) : peopleSearchError && mentorSearchProfiles.length === 0 ? null
                   : mentorSearchProfiles.length === 0 ? (
-                    <EmptyState text="No mentors match your search." />
+                    <EmptyState text="No mentors match your search." icon="search" />
                   ) : (
                     <>
                       <p className="text-sm text-gray-600">
@@ -1959,10 +1960,11 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                           key={profile.id}
                           profile={profile}
                           showMentorRating
+                          mentorshipStyle
                           mentorRating={mentorRatingsById[profile.id] ?? null}
                         >
                           <Link
-                            className="inline-flex min-h-10 items-center rounded-xl bg-gray-950 px-3 py-2 text-sm font-medium text-white"
+                            className="inline-flex min-h-10 items-center rounded-xl bg-blue-700 px-3 py-2 text-sm font-medium text-white"
                             href={`/profile/${profile.id}?from=mentorships#mentorship-request`}
                           >
                             Request mentorship
@@ -1972,7 +1974,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                       </div>
                       {hasMorePeople && (
                         <button
-                          className="min-h-10 rounded-xl border bg-white px-4 py-2 text-sm font-medium disabled:opacity-50"
+                          className="min-h-10 rounded-xl border border-blue-200 bg-white px-4 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50 disabled:opacity-50"
                           disabled={isSearchingPeople}
                           onClick={() => void searchPeople(true)}
                           type="button"
@@ -1985,9 +1987,9 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                 </div>
               </ConnectionSection>
 
-          <ConnectionSection title={`Incoming mentorship requests · ${incomingMentorshipRequests.length}`}>
+          <ConnectionSection title="Incoming mentorship requests" count={incomingMentorshipRequests.length} mentorshipStyle>
             {incomingMentorshipRequests.length === 0 ? (
-              <EmptyState text="No incoming mentorship requests yet." />
+              <EmptyState text="No incoming mentorship requests yet." icon="inbox" />
             ) : (
               incomingMentorshipRequests.map((request) => {
                 const mentee =
@@ -1997,9 +1999,9 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                   <article
                     key={request.id}
                     id={`mentorship-request-${request.id}`}
-                    className="flex flex-col gap-4 rounded-xl border bg-white p-4"
+                    className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
                   >
-                    <div className="flex flex-col gap-3 sm:flex-row">
+                    <div className="flex items-start gap-3">
                       <ProfileAvatar
                         avatarPath={mentee?.avatar_url}
                         displayName={mentee?.display_name}
@@ -2042,26 +2044,26 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                     </div>
 
                     <div className="flex flex-wrap gap-2 text-xs">
-                      <span className="rounded-full border px-3 py-1">
+                      <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-700">
                         {formatMentorshipDuration(
                           request.requested_duration
                         )}
                       </span>
 
-                      <span className="rounded-full border px-3 py-1">
+                      <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-700">
                         {formatMentorshipFrequency(
                           request.requested_frequency
                         )}
                       </span>
 
-                      <span className="rounded-full border px-3 py-1 font-semibold">
+                      <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-700 font-semibold">
                         {formatRequestPayment(request)}
                       </span>
                     </div>
 
                     <div className="flex flex-wrap gap-2">
                       <button
-                        className="min-h-10 rounded-xl bg-gray-950 px-3 py-2 text-sm font-medium text-white transition hover:bg-gray-800 disabled:opacity-50"
+                        className="min-h-10 rounded-xl bg-blue-700 px-3 py-2 text-sm font-medium text-white transition hover:bg-blue-800 disabled:opacity-50"
                         disabled={isWorking}
                         onClick={() =>
                           respondToMentorshipRequest(
@@ -2075,7 +2077,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                       </button>
 
                       <button
-                        className="rounded-lg border px-3 py-2 text-sm font-medium disabled:opacity-50"
+                        className="rounded-xl border border-blue-200 bg-white px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50 disabled:opacity-50"
                         disabled={isWorking}
                         onClick={() =>
                           respondToMentorshipRequest(
@@ -2089,7 +2091,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                       </button>
 
                       <button
-                        className="rounded-lg border px-3 py-2 text-sm font-medium disabled:opacity-50"
+                        className="rounded-xl border border-blue-200 bg-white px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50 disabled:opacity-50"
                         disabled={isWorking}
                         onClick={() => {
                           setCounterproposalRequestId(
@@ -2115,7 +2117,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                     </div>
 
                     {counterproposalRequestId === request.id && (
-                      <div className="grid gap-3 rounded-xl border bg-gray-50 p-4">
+                      <div className="grid gap-3 rounded-xl border border-slate-100 bg-slate-50 p-4">
                         <h3 className="font-semibold">
                           Counterproposal
                         </h3>
@@ -2124,7 +2126,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                           <label className="flex flex-col gap-2 text-sm font-medium">
                             Duration
                             <select
-                              className="rounded-lg border bg-white px-3 py-2 font-normal"
+                              className="rounded-xl border border-slate-200 bg-white px-3 py-2 font-normal focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                               disabled={isWorking}
                               onChange={(event) =>
                                 setCounterproposalDuration(
@@ -2155,7 +2157,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                           <label className="flex flex-col gap-2 text-sm font-medium">
                             Frequency
                             <select
-                              className="rounded-lg border bg-white px-3 py-2 font-normal"
+                              className="rounded-xl border border-slate-200 bg-white px-3 py-2 font-normal focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                               disabled={isWorking}
                               onChange={(event) =>
                                 setCounterproposalFrequency(
@@ -2187,7 +2189,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                         <label className="flex flex-col gap-2 text-sm font-medium">
                           Message
                           <textarea
-                            className="min-h-24 rounded-lg border bg-white px-3 py-2 font-normal"
+                            className="min-h-24 rounded-xl border border-slate-200 bg-white px-3 py-2 font-normal focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                             disabled={isWorking}
                             maxLength={1000}
                             onChange={(event) =>
@@ -2202,7 +2204,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
 
                         <div>
                           <button
-                            className="min-h-10 rounded-xl bg-gray-950 px-3 py-2 text-sm font-medium text-white transition hover:bg-gray-800 disabled:opacity-50"
+                            className="min-h-10 rounded-xl bg-blue-700 px-3 py-2 text-sm font-medium text-white transition hover:bg-blue-800 disabled:opacity-50"
                             disabled={
                               isWorking ||
                               counterproposalMessage.trim().length === 0
@@ -2226,9 +2228,9 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
             )}
           </ConnectionSection>
 
-          <ConnectionSection title={`Outgoing mentorship requests · ${outgoingMentorshipRequests.length}`}>
+          <ConnectionSection title="Outgoing mentorship requests" count={outgoingMentorshipRequests.length} mentorshipStyle>
             {outgoingMentorshipRequests.length === 0 ? (
-              <EmptyState text="No outgoing mentorship requests pending." />
+              <EmptyState text="No outgoing mentorship requests pending." icon="send" />
             ) : (
               outgoingMentorshipRequests.map((request) => {
                 const mentor =
@@ -2238,9 +2240,9 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                   <article
                     key={request.id}
                     id={`mentorship-request-${request.id}`}
-                    className="flex flex-col gap-3 rounded-xl border bg-white p-4"
+                    className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
                   >
-                    <div className="flex flex-col gap-3 sm:flex-row">
+                    <div className="flex items-start gap-3">
                       <ProfileAvatar
                         avatarPath={mentor?.avatar_url}
                         displayName={mentor?.display_name}
@@ -2263,31 +2265,31 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                     </div>
 
                     <div className="flex flex-wrap gap-2 text-xs">
-                      <span className="rounded-full border px-3 py-1">
+                      <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-700">
                         {formatMentorshipDuration(
                           request.proposed_duration ??
                             request.requested_duration
                         )}
                       </span>
 
-                      <span className="rounded-full border px-3 py-1">
+                      <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-700">
                         {formatMentorshipFrequency(
                           request.proposed_frequency ??
                             request.requested_frequency
                         )}
                       </span>
 
-                      <span className="rounded-full border px-3 py-1 capitalize">
+                      <span className={`rounded-full px-3 py-1 capitalize ${mentorshipStatusTone(request.status)}`}>
                         {request.status.replace("_", " ")}
                       </span>
 
-                      <span className="rounded-full border px-3 py-1 font-semibold">
+                      <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-700 font-semibold">
                         {formatRequestPayment(request)}
                       </span>
                     </div>
 
                     {request.proposal_message && (
-                      <div className="rounded-xl border bg-gray-50 p-3">
+                      <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
                         <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
                           Mentor proposal
                         </p>
@@ -2300,7 +2302,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                     {request.status === "change_proposed" && (
                       <div className="flex flex-wrap gap-2">
                         <button
-                          className="min-h-10 rounded-xl bg-gray-950 px-3 py-2 text-sm font-medium text-white transition hover:bg-gray-800 disabled:opacity-50"
+                          className="min-h-10 rounded-xl bg-blue-700 px-3 py-2 text-sm font-medium text-white transition hover:bg-blue-800 disabled:opacity-50"
                           disabled={isWorking}
                           onClick={() =>
                             respondToMentorshipRequest(
@@ -2314,7 +2316,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                         </button>
 
                         <button
-                          className="rounded-lg border px-3 py-2 text-sm font-medium disabled:opacity-50"
+                          className="rounded-xl border border-blue-200 bg-white px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50 disabled:opacity-50"
                           disabled={isWorking}
                           onClick={() =>
                             respondToMentorshipRequest(
@@ -2336,12 +2338,14 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
 
           <ConnectionSection
             key={focusedOrder && !focusedOrderHistorical ? `notification-${focusedOrder.id}` : "active-cycles"}
-            title={`Active Mentorship Cycles · ${activeCycleItems.length}`}
+            title="Active Mentorship Cycles"
+            count={activeCycleItems.length}
+            mentorshipStyle
             collapsible
             defaultExpanded={Boolean(focusedOrder && !focusedOrderHistorical)}
           >
             {activeCycleItems.length === 0 ? (
-              <EmptyState text="No active or pending mentorship cycles yet." />
+              <EmptyState text="No active or pending mentorship cycles yet." icon="cycle" />
             ) : (
               activeCycleItems.map((item) =>
                 item.kind === "mentorship"
@@ -2351,10 +2355,11 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
             )}
           </ConnectionSection>
 
-          <section className="flex flex-col gap-3">
+          <section className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
             <button
               aria-expanded={isMentorshipHistoryOpen}
-              className="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border bg-white px-4 py-3 text-left transition hover:bg-gray-50"
+              aria-controls="mentorship-history-list"
+              className="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-1 py-1 text-left transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
               onClick={() =>
                 setIsMentorshipHistoryOpen(
                   (current) => !current
@@ -2362,13 +2367,11 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
               }
               type="button"
             >
-              <span className="text-lg font-semibold sm:text-xl">
-                Mentorship history · {historicalCycleItems.length}
-              </span>
+              <MentorshipHeading title="Mentorship history" count={historicalCycleItems.length} />
 
               <svg
                 aria-hidden="true"
-                className={`h-5 w-5 shrink-0 transition-transform ${
+                className={`h-9 w-9 shrink-0 rounded-full bg-blue-50 p-2 text-blue-700 transition-transform ${
                   isMentorshipHistoryOpen
                     ? "rotate-180"
                     : ""
@@ -2387,9 +2390,9 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
             </button>
 
             {isMentorshipHistoryOpen && (
-              <div className="max-h-[28rem] space-y-3 overflow-y-auto pr-1">
+              <div id="mentorship-history-list" className="max-h-[28rem] space-y-3 overflow-y-auto pr-1">
                 {historicalCycleItems.length === 0 ? (
-                  <EmptyState text="No completed or closed mentorships yet." />
+                  <EmptyState text="No completed or closed mentorships yet." icon="history" />
                 ) : (
                   historicalCycleItems.map((item) =>
                     item.kind === "mentorship"
@@ -2802,30 +2805,36 @@ function ConnectionSection({
   headerAction,
   collapsible = false,
   defaultExpanded = false,
+  mentorshipStyle = false,
+  discovery = false,
+  count,
 }: {
   title: string;
   children: React.ReactNode;
   headerAction?: React.ReactNode;
   collapsible?: boolean;
   defaultExpanded?: boolean;
+  mentorshipStyle?: boolean;
+  discovery?: boolean;
+  count?: number;
 }) {
   const [isCollapsed, setIsCollapsed] = useState(collapsible && !defaultExpanded);
 
   return (
-    <section className="flex flex-col gap-3">
+    <section className={mentorshipStyle && !discovery ? "flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4" : "flex flex-col gap-3"}>
       {collapsible ? (
         <h2>
           <button
             type="button"
-            className="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border bg-white px-4 py-3 text-left transition hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+            className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-xl text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 ${mentorshipStyle ? "px-1 py-1 hover:bg-slate-50" : "border bg-white px-4 py-3 hover:bg-gray-50"}`}
             aria-expanded={!isCollapsed}
             aria-controls="active-mentorship-cycles-list"
             onClick={() => setIsCollapsed((current) => !current)}
           >
-            <span className="text-lg font-semibold sm:text-xl">{title}</span>
+            {mentorshipStyle ? <MentorshipHeading title={title} count={count} /> : <span className="text-lg font-semibold sm:text-xl">{title}</span>}
             <svg
               aria-hidden="true"
-              className={`h-5 w-5 shrink-0 transition-transform ${isCollapsed ? "" : "rotate-180"}`}
+              className={`${mentorshipStyle ? "h-9 w-9 rounded-full bg-blue-50 p-2 text-blue-700" : "h-5 w-5"} shrink-0 transition-transform ${isCollapsed ? "" : "rotate-180"}`}
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -2837,6 +2846,8 @@ function ConnectionSection({
             </svg>
           </button>
         </h2>
+      ) : mentorshipStyle ? (
+        <h2 className={discovery ? "flex flex-col items-start gap-1" : ""}><MentorshipHeading title={title} count={count} />{discovery && <span className="h-1 w-9 rounded-full bg-blue-600" aria-hidden="true" />}</h2>
       ) : headerAction ? (
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg font-semibold sm:text-xl">{title}</h2>
@@ -2869,6 +2880,7 @@ function ConnectionCard({
   showBio = true,
   showMentorAvailability = true,
   showMentorRating = false,
+  mentorshipStyle = false,
   mentorRating,
   children,
 }: {
@@ -2877,6 +2889,7 @@ function ConnectionCard({
   showBio?: boolean;
   showMentorAvailability?: boolean;
   showMentorRating?: boolean;
+  mentorshipStyle?: boolean;
   mentorRating?: MentorRatingSummary | null;
   children: React.ReactNode;
 }) {
@@ -2914,7 +2927,7 @@ function ConnectionCard({
   );
 
   return (
-    <article className="flex min-w-0 flex-col justify-between gap-4 rounded-xl border bg-white p-4 md:flex-row md:items-center">
+    <article className={`flex min-w-0 flex-col justify-between gap-4 border bg-white p-4 md:flex-row md:items-center ${mentorshipStyle ? "rounded-2xl border-slate-200 shadow-sm" : "rounded-xl"}`}>
       <div className="min-w-0 flex-1">
         {profile && profile.profile_visibility !== "private" ? (
           <Link className="flex min-w-0 gap-3 rounded-lg hover:bg-gray-50" href={`/profile/${profile.id}`}>
@@ -3019,6 +3032,30 @@ function formatMentorshipFrequency(
   return labels[frequency];
 }
 
-function EmptyState({ text }: { text: string }) {
-  return <p className="rounded-xl border border-dashed p-4 text-sm text-gray-600">{text}</p>;
+function MentorshipHeading({ title, count }: { title: string; count?: number }) {
+  return <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"><span className="text-base font-semibold leading-tight text-slate-900 sm:text-lg">{title}</span>{count !== undefined && <span className="inline-flex min-w-7 items-center justify-center rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-blue-700">{count}</span>}</span>;
+}
+
+type MentorshipIconKind = "search" | "inbox" | "send" | "cycle" | "history";
+
+function MentorshipIcon({ kind }: { kind: MentorshipIconKind }) {
+  return <svg aria-hidden="true" className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    {kind === "search" ? <><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></>
+      : kind === "inbox" ? <><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></>
+      : kind === "send" ? <><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></>
+      : kind === "cycle" ? <><path d="M20 7a9 9 0 0 0-15-2L2 8m0-5v5h5M4 17a9 9 0 0 0 15 2l3-3m0 5v-5h-5"/></>
+      : <><path d="M3 12a9 9 0 1 1 2.6 6.4M3 5v7h7"/><path d="M12 7v5l3 2"/></>}
+  </svg>;
+}
+
+function mentorshipStatusTone(status: string) {
+  if (["active", "paid", "completed", "accepted"].includes(status)) return "bg-emerald-50 text-emerald-700";
+  if (["paused", "awaiting_payment", "completion_requested", "review_required", "change_proposed", "pending"].includes(status)) return "bg-amber-50 text-amber-800";
+  if (["failed", "declined"].includes(status)) return "bg-red-50 text-red-700";
+  return "bg-slate-100 text-slate-700";
+}
+
+function EmptyState({ text, icon }: { text: string; icon?: MentorshipIconKind }) {
+  if (!icon) return <p className="rounded-xl border border-dashed p-4 text-sm text-gray-600">{text}</p>;
+  return <div className="flex items-center gap-3 rounded-xl bg-gradient-to-r from-sky-50 via-blue-50 to-slate-50 px-3 py-3 text-sm text-slate-600 sm:px-4"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-700"><MentorshipIcon kind={icon}/></span><p className="min-w-0 leading-snug">{text}</p></div>;
 }
