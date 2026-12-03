@@ -153,7 +153,8 @@ export function FcNewsWorkflow({
 
   const canReview =
     currentRole === "senior_moderator" ||
-    currentRole === "admin";
+    currentRole === "admin" ||
+    (currentRole === "moderator" && isActiveFcTeamMember);
 
   const profileById = useMemo(
     () =>
