@@ -195,7 +195,7 @@ export function MarketWorkflow() {
         <button type="submit" className={primary} disabled={busy}>{busy ? "Saving..." : "Save listing"}</button>
       </form>}
       {detail && <section className="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
-        <div className="flex items-start justify-between gap-3"><h2 className="text-lg font-semibold">{detail.title}</h2><button className={secondary} type="button" onClick={() => { setSelected(null); resetDemo(); }}>Close</button></div>
+        <div className="flex items-start justify-between gap-3"><h2 className="min-w-0 break-words text-lg font-semibold">{detail.title}</h2><button className={secondary} type="button" onClick={() => { setSelected(null); resetDemo(); }}>Close</button></div>
         {detail.image_path && images[detail.image_path] && <img src={images[detail.image_path]} alt={detail.title} className="max-h-80 w-full rounded-lg object-contain" />}
         <p className="font-semibold">{detail.price_minor == null ? "Price on request" : money.format(detail.price_minor / 100)}</p>
         <p className="whitespace-pre-wrap text-sm text-gray-700">{detail.description}</p>
@@ -227,7 +227,7 @@ export function MarketWorkflow() {
           {visible.map(row => <article key={row.id} className="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white">
             <button type="button" className="block w-full text-left" onClick={() => { setReviewsFor(null); resetDemo(); setSelected(row.id); }}>
               <div className="aspect-[4/3] bg-gray-100">{row.image_path && images[row.image_path] ? <img src={images[row.image_path]} alt={row.title} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-sm text-gray-500">{row.kind === "service" ? "Service" : "Product"}</div>}</div>
-              <div className="space-y-1 p-3"><p className="text-xs text-gray-500">{row.kind === "service" ? "Hire · Service" : "Buy · Product"}</p><h3 className="break-words font-medium">{row.title}</h3><p className="text-sm font-semibold">{row.price_minor == null ? "Price on request" : money.format(row.price_minor / 100)}</p><p className="truncate text-xs text-gray-500">{names[row.owner_id] ?? "Member"}</p></div>
+              <div className="space-y-1 p-3"><p className="text-xs text-gray-500">{row.kind === "service" ? "Hire · Service" : "Buy · Product"}</p><h3 className="min-w-0 truncate font-medium" title={row.title}>{row.title}</h3><p className="text-sm font-semibold">{row.price_minor == null ? "Price on request" : money.format(row.price_minor / 100)}</p><p className="truncate text-xs text-gray-500">{names[row.owner_id] ?? "Member"}</p></div>
             </button>
             <button type="button" aria-label={"View reviews for " + row.title} className="mx-3 mb-3 flex items-center gap-1 text-xs text-gray-700 hover:underline" onClick={() => { setSelected(null); resetDemo(); setReviewsFor(row.id); }}>
               <span aria-hidden="true" className="text-amber-500">★</span>
