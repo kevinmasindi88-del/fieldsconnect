@@ -3037,7 +3037,7 @@ function formatMentorshipFrequency(
 }
 
 function MentorshipHeading({ title, count }: { title: string; count?: number }) {
-  return <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"><span className="text-base font-semibold leading-tight text-slate-900 sm:text-lg">{title}</span>{count !== undefined && <span className="inline-flex min-w-7 items-center justify-center rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums text-blue-700">{count}</span>}</span>;
+  return <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"><span className="text-base font-semibold leading-tight text-slate-900 sm:text-lg">{title}</span>{count !== undefined && <span className="inline-flex min-w-7 items-center justify-center rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-blue-700">{count}</span>}</span>;
 }
 
 type MentorshipIconKind = "search" | "inbox" | "send" | "cycle" | "history";

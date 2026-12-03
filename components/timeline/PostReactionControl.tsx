@@ -198,7 +198,7 @@ export function PostReactionControl({
           aria-label={`${counts[type]} ${label.toLowerCase()} reactions`}
           className={[
             "inline-flex items-center gap-1 rounded-full px-1.5 py-1 text-xs font-medium",
-            reaction === type ? "text-blue-700" : "text-gray-600",
+            reaction === type ? "bg-blue-50 text-blue-700" : "text-gray-600",
           ].join(" ")}
           role="img"
           title={`${label}: ${counts[type]}`}
