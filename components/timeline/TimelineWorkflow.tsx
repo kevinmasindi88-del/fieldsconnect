@@ -1438,7 +1438,7 @@ export function TimelineWorkflow() {
                 ) : (
                   <>
                     <div className="mt-3">
-                      <PostRichContent imageFirst={Boolean(fcNewsPublication)} heading={fcNewsPublication ? <h3 className="break-words text-base font-semibold leading-snug text-gray-950 sm:text-lg">{fcNewsPublication.title}</h3> : undefined} body={post.body} imagePath={post.image_path} linkUrl={post.link_url} mentionedProfiles={mentionedProfiles.map((person) => ({ id: person.id, display_name: person.display_name }))} />
+                      <PostRichContent collapseText imageFirst={Boolean(fcNewsPublication)} heading={fcNewsPublication ? <h3 className="break-words text-base font-semibold leading-snug text-gray-950 sm:text-lg">{fcNewsPublication.title}</h3> : undefined} body={post.body} imagePath={post.image_path} linkUrl={post.link_url} mentionedProfiles={mentionedProfiles.map((person) => ({ id: person.id, display_name: person.display_name }))} />
                       {mentionedProfiles.some((person) => !post.body.includes(`@${person.display_name}`)) && (
                         <div className="mt-2 flex flex-wrap gap-2">
                           {mentionedProfiles.filter((person) => !post.body.includes(`@${person.display_name}`)).map((profile) => (

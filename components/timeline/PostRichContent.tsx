@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/browser";
 
@@ -523,9 +523,74 @@ function LinkedText({ body, hidePreviewUrl, mentionedProfiles = [] }: { body: st
   );
 }
 
+// Measure the actual rendered text at its current width, including line breaks,
+// links and mentions, rather than imposing a character limit.
+function TimelinePostBody({ body, hidePreviewUrl, mentionedProfiles, collapsible }: {
+  body: string;
+  hidePreviewUrl: string | null;
+  mentionedProfiles: MentionIdentity[];
+  collapsible: boolean;
+}) {
+  const textId = useId();
+  const textRef = useRef<HTMLDivElement>(null);
+  const [textExpanded, setTextExpanded] = useState(false);
+  const [overflows, setOverflows] = useState(false);
+
+  useLayoutEffect(() => {
+    const element = textRef.current;
+    if (!collapsible || !element) return;
+    let active = true;
+    const measure = () => {
+      if (!active) return;
+      const lineHeight = Number.parseFloat(window.getComputedStyle(element).lineHeight);
+      if (Number.isFinite(lineHeight) && element.clientWidth > 0) {
+        setOverflows(element.scrollHeight > lineHeight * 4 + 1);
+      }
+    };
+    measure();
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    observer?.observe(element);
+    window.addEventListener("resize", measure);
+    // Font metrics may change after the initial layout.
+    void document.fonts?.ready.then(measure);
+    return () => {
+      active = false;
+      observer?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [body, hidePreviewUrl, mentionedProfiles, collapsible, textExpanded]);
+
+  return (
+    <div className="min-w-0">
+      <div
+        ref={textRef}
+        id={textId}
+        className={`break-words text-sm leading-relaxed text-slate-800 ${collapsible && !textExpanded ? "max-h-[6.5em] overflow-hidden" : ""}`}
+        onFocusCapture={() => {
+          // Reveal a clipped link or mention when reached by keyboard.
+          if (collapsible && overflows && !textExpanded) setTextExpanded(true);
+        }}
+      >
+        <LinkedText body={body} hidePreviewUrl={hidePreviewUrl} mentionedProfiles={mentionedProfiles} />
+      </div>
+      {collapsible && overflows && (
+        <button
+          type="button"
+          aria-expanded={textExpanded}
+          aria-controls={textId}
+          className="mt-1 rounded text-left text-sm font-medium text-blue-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+          onClick={() => setTextExpanded((current) => !current)}
+        >
+          {textExpanded ? "Read less" : "Read more"}
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function PostRichContent({
-  body, imagePath, linkUrl, mentionedProfiles = [], imageFirst = false, heading,
-}: { body: string; imagePath?: string | null; linkUrl?: string | null; mentionedProfiles?: MentionIdentity[]; imageFirst?: boolean; heading?: React.ReactNode }) {
+  body, imagePath, linkUrl, mentionedProfiles = [], imageFirst = false, heading, collapseText = false,
+}: { body: string; imagePath?: string | null; linkUrl?: string | null; mentionedProfiles?: MentionIdentity[]; imageFirst?: boolean; heading?: React.ReactNode; collapseText?: boolean }) {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [preview, setPreview] = useState<LinkPreview | null>(null);
   const [expanded, setExpanded] = useState(false);
@@ -598,9 +663,7 @@ export function PostRichContent({
     <div className="flex min-w-0 flex-col gap-2">
       {heading}
       {body && (
-          <div className="break-words text-sm leading-relaxed text-slate-800">
-            <LinkedText body={body} hidePreviewUrl={(preview || externalVideo) ? targetLink : null} mentionedProfiles={mentionedProfiles} />
-          </div>
+          <TimelinePostBody key={body} body={body} hidePreviewUrl={(preview || externalVideo) ? targetLink : null} mentionedProfiles={mentionedProfiles} collapsible={collapseText} />
       )}
     </div>
   ) : null;
