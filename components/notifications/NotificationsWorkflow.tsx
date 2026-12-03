@@ -456,7 +456,7 @@ export function NotificationsWorkflow() {
             onClick={() =>
               openNotificationPath(
                 notification,
-                "/feedback/team"
+                `/feedback/team?news=${encodeURIComponent(notification.entity_id!)}`
               )
             }
             type="button"

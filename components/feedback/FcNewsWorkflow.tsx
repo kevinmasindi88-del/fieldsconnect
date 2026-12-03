@@ -50,6 +50,7 @@ type FcNewsWorkflowProps = {
   currentUserId: string | null;
   currentRole: PlatformRole;
   isActiveFcTeamMember: boolean;
+  targetNewsId?: string;
 };
 
 function getErrorMessage(
@@ -94,6 +95,7 @@ export function FcNewsWorkflow({
   currentUserId,
   currentRole,
   isActiveFcTeamMember,
+  targetNewsId,
 }: FcNewsWorkflowProps) {
   const router = useRouter();
 
@@ -171,19 +173,18 @@ export function FcNewsWorkflow({
     () =>
       items.filter(
         (item) =>
-          item.author_id === currentUserId
+          item.author_id === currentUserId && (!targetNewsId || item.id === targetNewsId)
       ),
-    [currentUserId, items]
+    [currentUserId, items, targetNewsId]
   );
 
   const reviewQueue = useMemo(
     () =>
       items.filter(
         (item) =>
-          item.status ===
-          "submitted_for_review"
+          item.status === "submitted_for_review" && (!targetNewsId || (item.id === targetNewsId && item.author_id !== currentUserId))
       ),
-    [items]
+    [items, targetNewsId, currentUserId]
   );
 
   async function loadNews(options?: {
@@ -615,6 +616,8 @@ export function FcNewsWorkflow({
         </p>
       </div>
 
+      {targetNewsId && isLoading && <p role="status" className="text-sm text-slate-600">Loading announcement...</p>}
+      {targetNewsId && !isLoading && !message && authoredItems.length === 0 && reviewQueue.length === 0 && <p role="status" className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">This announcement is no longer awaiting your review or is unavailable to your account.</p>}
       {message && (
         <p
           aria-live="polite"
@@ -624,7 +627,7 @@ export function FcNewsWorkflow({
         </p>
       )}
 
-      {isActiveFcTeamMember && (
+      {isActiveFcTeamMember && (!targetNewsId || editingId === targetNewsId) && (
         <form
           className="grid gap-3 rounded-xl border p-3 sm:p-4"
           onSubmit={
@@ -715,7 +718,7 @@ export function FcNewsWorkflow({
         </form>
       )}
 
-      {isActiveFcTeamMember && (
+      {isActiveFcTeamMember && (!targetNewsId || authoredItems.length > 0) && (
         <section className="grid gap-3">
           <div>
             <h3 className="break-words font-semibold">
@@ -870,7 +873,7 @@ export function FcNewsWorkflow({
         </section>
       )}
 
-      {canReview && (
+      {canReview && (!targetNewsId || reviewQueue.length > 0) && (
         <section className="grid gap-3">
           <div>
             <h3 className="break-words font-semibold">

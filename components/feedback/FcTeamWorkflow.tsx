@@ -64,7 +64,7 @@ function formatLabel(value: string) {
     .join(" ");
 }
 
-export function FcTeamWorkflow() {
+export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {}) {
   const [currentUserId, setCurrentUserId] =
     useState<string | null>(null);
 
@@ -524,6 +524,16 @@ export function FcTeamWorkflow() {
         <p className="text-sm text-gray-600">
           Loading FC Team...
         </p>
+      </section>
+    );
+  }
+
+  if (targetNewsId) {
+    const eligible = isAdmin || currentRole === "senior_moderator" || isActiveFcTeamMember;
+    return (
+      <section className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 py-4 sm:px-6 sm:py-8">
+        <a href="/feedback/team" className="w-fit text-sm font-medium text-blue-700 hover:underline">← Back to FC Team</a>
+        {eligible ? <FcNewsWorkflow key={targetNewsId} currentRole={currentRole} currentUserId={currentUserId} isActiveFcTeamMember={isActiveFcTeamMember} targetNewsId={targetNewsId} /> : <p role="status" className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600">This announcement is unavailable to your account.</p>}
       </section>
     );
   }
