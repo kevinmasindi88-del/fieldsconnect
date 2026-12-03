@@ -742,17 +742,21 @@ export function FcNewsWorkflow({
             </p>
           ) : (
             authoredItems.map((item) => (
-              <article
-                className="grid min-w-0 gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4"
+              <details
+                className="group box-border w-full min-w-0 max-w-full rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4"
                 key={item.id}
+                open={targetNewsId === item.id ? true : undefined}
               >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 [&::-webkit-details-marker]:hidden">
+                  <h4 className="min-w-0 break-words font-semibold">{item.title}</h4>
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0 text-blue-700 transition-transform group-open:rotate-180">
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </summary>
+                <div className="mt-3 grid min-w-0 grid-cols-1 gap-3">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h4 className="break-words font-semibold">
-                      {item.title}
-                    </h4>
-
-                    <p className="mt-1 text-xs text-gray-500">
+                    <p className="text-xs text-gray-500">
                       Created{" "}
                       {formatDate(
                         item.created_at
@@ -864,7 +868,8 @@ export function FcNewsWorkflow({
                       </button>
                     )}
                 </div>
-              </article>
+                </div>
+              </details>
             ))
           )}
         </section>
