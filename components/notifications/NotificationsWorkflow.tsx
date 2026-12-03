@@ -615,10 +615,14 @@ export function NotificationsWorkflow() {
   }
 
   return (
-    <section className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-3 py-4 sm:gap-6 sm:p-8">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+    <section className="mx-auto flex w-full max-w-4xl flex-col gap-3 px-4 py-4 sm:gap-4 sm:px-6 sm:pb-8">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <h1 className="text-base font-semibold text-slate-900 sm:text-lg">Notifications</h1>
+          <span aria-label={`${unreadCount} unread notifications`} className="inline-flex min-w-7 items-center justify-center rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-blue-700">{unreadCount}</span>
+        </div>
         <button
-          className="min-h-10 w-full rounded-lg border px-4 py-2 text-sm font-medium disabled:opacity-50 sm:w-fit"
+          className="min-h-10 shrink-0 rounded-xl bg-black px-3 py-2 text-xs font-semibold text-white transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50 sm:px-4 sm:text-sm"
           disabled={unreadCount === 0 || isWorking}
           onClick={markAllAsRead}
           type="button"
@@ -627,12 +631,12 @@ export function NotificationsWorkflow() {
         </button>
       </div>
 
-      {message && <p className="rounded-lg border p-3 text-sm text-gray-700">{message}</p>}
+      {message && <p className="rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-700">{message}</p>}
 
       {isLoading ? (
         <p className="text-sm text-gray-600">Loading notifications...</p>
       ) : notifications.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-4 text-sm text-gray-600">
+        <p className="rounded-xl bg-gradient-to-r from-sky-50 via-blue-50 to-slate-50 p-4 text-sm text-slate-600">
           No notifications yet.
         </p>
       ) : (
@@ -655,7 +659,7 @@ export function NotificationsWorkflow() {
                 <button
                   key={notification.id}
                   aria-label={`${mentorshipPath ? "Open mentorship" : "Open conversation"}: ${getNotificationTitle(notification)}`}
-                  className={`flex w-full min-w-0 gap-2.5 rounded-xl border p-3 text-left transition-colors duration-200 hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-60 sm:gap-3 sm:p-4 ${isUnread ? "bg-gray-100" : "bg-white"}`}
+                  className={`flex w-full min-w-0 gap-2.5 rounded-2xl border p-3 text-left shadow-sm transition-colors duration-200 hover:border-blue-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-60 sm:gap-3 sm:p-4 ${isUnread ? "border-blue-200 bg-blue-50" : "border-slate-200 bg-white"}`}
                   disabled={isWorking}
                   onClick={() => void (mentorshipPath
                     ? openNotificationPath(notification, mentorshipPath)
@@ -667,23 +671,23 @@ export function NotificationsWorkflow() {
                     displayName={actor?.display_name ?? notification.title}
                     size={40}
                   />
-                  <div className="flex min-w-0 flex-1 flex-col gap-2">
+                  <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                     <div className="flex min-w-0 items-start justify-between gap-2">
-                      <span className="min-w-0 break-words text-sm font-semibold leading-snug sm:text-base">
+                      <span className="min-w-0 break-words text-sm font-semibold leading-snug text-slate-900 sm:text-base">
                         {getNotificationTitle(notification)}
                       </span>
                       {isUnread && (
-                        <span className="shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium sm:py-1 sm:text-xs">
+                        <span className="shrink-0 rounded-full bg-blue-100 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700 sm:py-1 sm:text-xs">
                           New
                         </span>
                       )}
                     </div>
                     {notification.body && (
-                      <span className="text-sm leading-snug text-gray-700">
+                      <span className="break-words text-sm leading-relaxed text-slate-700">
                         {notification.body}
                       </span>
                     )}
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-slate-500">
                       {formatDate(notification.created_at)}
                     </span>
                     {!mentorshipPath && <span className="text-xs font-semibold text-blue-700">
@@ -697,7 +701,7 @@ export function NotificationsWorkflow() {
             return (
               <article
                 key={notification.id}
-                className={`flex min-w-0 gap-2.5 rounded-xl border p-3 transition-colors duration-200 sm:gap-3 sm:p-4 ${isUnread ? "bg-gray-100" : "bg-white"}`}
+                className={`flex min-w-0 gap-2.5 rounded-2xl border p-3 shadow-sm transition-colors duration-200 sm:gap-3 sm:p-4 ${isUnread ? "border-blue-200 bg-blue-50" : "border-slate-200 bg-white"}`}
               >
                 {notification.notification_type ===
                 "fc_news_published" ? (
@@ -713,21 +717,21 @@ export function NotificationsWorkflow() {
                   />
                 )}
 
-                <div className="flex min-w-0 flex-1 flex-col gap-2">
+                <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                   <div>
                     <div className="flex min-w-0 items-start justify-between gap-2">
-                      <h2 className="min-w-0 break-words text-sm font-semibold leading-snug sm:text-base">
+                      <h2 className="min-w-0 break-words text-sm font-semibold leading-snug text-slate-900 sm:text-base">
                         {getNotificationTitle(notification)}
                       </h2>
                       {isUnread && (
-                        <span className="shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium sm:py-1 sm:text-xs">
+                        <span className="shrink-0 rounded-full bg-blue-100 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700 sm:py-1 sm:text-xs">
                           New
                         </span>
                       )}
                     </div>
 
                     {notification.body && (
-                      <p className="mt-1 text-sm leading-snug text-gray-700">
+                      <p className="mt-1 break-words text-sm leading-relaxed text-slate-700">
                         {renderNotificationBody(notification, postId)}
                       </p>
                     )}
@@ -736,7 +740,7 @@ export function NotificationsWorkflow() {
                       "mentorship_completion_feedback" &&
                       notification.entity_id && (
                         <button
-                          className="mt-3 inline-flex w-fit rounded-lg border px-3 py-2 text-sm font-medium text-gray-900 transition hover:bg-gray-50"
+                          className="mt-2 inline-flex min-h-10 w-fit items-center rounded-xl bg-black px-3 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
                           onClick={() =>
                             router.push(
                               `/mentorships/${notification.entity_id}`
@@ -752,7 +756,7 @@ export function NotificationsWorkflow() {
                       "new_fc_feedback" &&
                       notification.entity_id && (
                         <button
-                          className="mt-3 inline-flex w-fit rounded-lg border px-3 py-2 text-sm font-medium text-gray-900 transition hover:bg-gray-50"
+                          className="mt-2 inline-flex min-h-10 w-fit items-center rounded-xl bg-black px-3 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
                           onClick={() =>
                             router.push(
                               `/feedback/manage?submission=${notification.entity_id}`
@@ -766,7 +770,7 @@ export function NotificationsWorkflow() {
                     {notification.notification_type ===
                       "fc_team_recruitment" && (
                         <button
-                          className="mt-3 inline-flex w-fit rounded-lg border px-3 py-2 text-sm font-medium text-gray-900 transition hover:bg-gray-50"
+                          className="mt-2 inline-flex min-h-10 w-fit items-center rounded-xl bg-black px-3 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
                           onClick={() =>
                             router.push("/feedback/team")
                           }
@@ -778,7 +782,7 @@ export function NotificationsWorkflow() {
                     {notification.notification_type ===
                       "fc_team_recruitment_accepted" && (
                         <button
-                          className="mt-3 inline-flex w-fit rounded-lg border px-3 py-2 text-sm font-medium text-gray-900 transition hover:bg-gray-50"
+                          className="mt-2 inline-flex min-h-10 w-fit items-center rounded-xl bg-black px-3 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
                           onClick={() =>
                             router.push("/feedback/team")
                           }
@@ -791,7 +795,7 @@ export function NotificationsWorkflow() {
                     {notification.notification_type ===
                       "fc_team_activated" && (
                         <button
-                          className="mt-3 inline-flex w-fit rounded-lg border px-3 py-2 text-sm font-medium text-gray-900 transition hover:bg-gray-50"
+                          className="mt-2 inline-flex min-h-10 w-fit items-center rounded-xl bg-black px-3 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
                           onClick={() =>
                             router.push("/feedback/team")
                           }
@@ -805,7 +809,7 @@ export function NotificationsWorkflow() {
                       "fc_feedback_assignment" &&
                       notification.entity_id && (
                         <button
-                          className="mt-3 inline-flex w-fit rounded-lg border px-3 py-2 text-sm font-medium text-gray-900 transition hover:bg-gray-50"
+                          className="mt-2 inline-flex min-h-10 w-fit items-center rounded-xl bg-black px-3 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
                           onClick={() =>
                             router.push(
                               `/feedback/manage?ticket=${encodeURIComponent(
@@ -822,13 +826,13 @@ export function NotificationsWorkflow() {
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-slate-500">
                       {formatDate(notification.created_at)}
                     </p>
 
                     {isUnread && (
                       <button
-                        className="min-h-9 shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-50 sm:text-sm"
+                        className="min-h-9 shrink-0 rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-medium text-blue-700 transition hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-50 sm:text-sm"
                         disabled={isWorking}
                         onClick={() => markAsRead(notification.id)}
                         type="button"

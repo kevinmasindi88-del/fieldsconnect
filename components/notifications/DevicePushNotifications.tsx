@@ -286,8 +286,8 @@ export function DevicePushNotifications() {
 
   if (pushState === "unsupported") {
     return (
-      <div className="rounded-xl border p-4">
-        <p className="text-sm font-semibold">
+      <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-4">
+        <p className="text-sm font-semibold text-slate-900">
           Device notifications
         </p>
         <p className="mt-1 text-sm text-gray-600">
@@ -300,8 +300,8 @@ export function DevicePushNotifications() {
 
   if (pushState === "blocked") {
     return (
-      <div className="rounded-xl border p-4">
-        <p className="text-sm font-semibold">
+      <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-4">
+        <p className="text-sm font-semibold text-slate-900">
           Device notifications
         </p>
         <p className="mt-1 text-sm text-gray-600">
@@ -314,13 +314,13 @@ export function DevicePushNotifications() {
   }
 
   return (
-    <div className="rounded-xl border p-4">
-      <div className="flex items-center justify-end gap-3">
-        <p className="text-sm font-semibold">Device notifications</p>
+    <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-4">
+      <div className="flex flex-wrap items-center justify-end gap-2.5">
+        <p className="flex min-w-0 items-center gap-2 text-sm font-semibold text-slate-900"><svg aria-hidden="true" className="h-5 w-5 shrink-0 text-blue-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>Device notifications</p>
         {pushState === "enabled" ? (
           <button
             aria-label="Disable device notifications"
-            className="min-h-10 shrink-0 rounded-lg border px-4 py-2 text-sm font-medium disabled:opacity-50"
+            className="min-h-10 shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-50"
             disabled={isWorking}
             onClick={disablePushNotifications}
             type="button"
@@ -330,7 +330,7 @@ export function DevicePushNotifications() {
         ) : (
           <button
             aria-label="Enable device notifications"
-            className="min-h-10 shrink-0 rounded-lg bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+            className="min-h-10 shrink-0 rounded-xl bg-black px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50"
             disabled={isWorking}
             onClick={enablePushNotifications}
             type="button"
