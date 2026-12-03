@@ -250,7 +250,7 @@ export function PostDetailWorkflow({ postId }: { postId: string }) {
         Back to timeline
       </Link>
 
-      <article className="flex flex-col gap-4 rounded-xl border p-3 sm:p-4">
+      <article className="flex min-w-0 flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           {fcNewsPublication ? (
             <div className="flex min-w-0 items-center gap-3">
@@ -273,7 +273,7 @@ export function PostDetailWorkflow({ postId }: { postId: string }) {
               </div>
             </div>
           )}
-          <span className="rounded-full border px-3 py-1 text-xs">
+          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
             {post.visibility === "public" ? "Public" : "Connections"}
           </span>
         </div>
@@ -295,7 +295,7 @@ export function PostDetailWorkflow({ postId }: { postId: string }) {
           {!fcNewsPublication && post.edited_at && <p className="mt-1 text-xs text-gray-500">Edited</p>}
         </div>
 
-        <div className="flex items-center gap-3 border-t pt-3">
+        <div className="flex items-center gap-3 border-t border-slate-100 pt-3">
           <div
             aria-label={`${reactionCount} likes and reactions`}
             className="inline-flex min-h-10 items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-gray-600"
@@ -312,7 +312,7 @@ export function PostDetailWorkflow({ postId }: { postId: string }) {
             aria-controls="post-detail-comments"
             title={commentsExpanded ? "Hide comments" : "Show comments"}
             onClick={() => setCommentsExpanded((expanded) => !expanded)}
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-gray-600 transition hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
           >
             <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5 9.2 9.2 0 0 1-3.8-.8L3 21l1.8-5.2A8.5 8.5 0 1 1 20.5 11.5Z" />
@@ -322,11 +322,11 @@ export function PostDetailWorkflow({ postId }: { postId: string }) {
         </div>
 
         {commentsExpanded && (
-        <div id="post-detail-comments" className="flex flex-col gap-3 border-t pt-4">
+        <div id="post-detail-comments" className="flex flex-col gap-3 border-t border-slate-100 pt-4">
           {comments.map((comment) => {
             const commenter = profileById.get(comment.author_id);
             return (
-              <div key={comment.id} id={`comment-${comment.id}`} className="flex scroll-mt-24 gap-3 rounded-lg border p-3">
+              <div key={comment.id} id={`comment-${comment.id}`} className="flex min-w-0 scroll-mt-24 gap-3 rounded-lg border border-slate-100 bg-slate-50 p-3">
                 <ProfileAvatar
                   avatarPath={commenter?.avatar_url ?? null}
                   displayName={commenter?.display_name ?? null}

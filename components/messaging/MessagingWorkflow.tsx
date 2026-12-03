@@ -1075,7 +1075,7 @@ export function MessagingWorkflow() {
             </span>
           </span>
           {unreadCount > 0 && (
-            <span className="ml-auto inline-flex min-w-6 shrink-0 items-center justify-center rounded-full bg-blue-700 px-2 py-1 text-xs font-semibold text-white">
+            <span className="ml-auto inline-flex min-w-6 shrink-0 items-center justify-center rounded-full px-2 py-1 text-xs font-semibold tabular-nums text-blue-700">
               {unreadCount > 99 ? "99+" : unreadCount}
             </span>
           )}

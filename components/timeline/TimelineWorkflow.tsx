@@ -1074,14 +1074,14 @@ export function TimelineWorkflow() {
   }
 
   return (
-    <section className="mx-auto flex w-full max-w-4xl flex-col gap-5 px-4 py-6 sm:gap-6 sm:px-6 sm:py-8">
+    <section className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 py-6 sm:gap-5 sm:px-6 sm:py-8">
       {message && <p className={getMessageAlertClass(message)}>{message}</p>}
 
-      <form onSubmit={createPost} className="flex flex-col gap-4 rounded-xl border bg-white p-4">
-        <label className="flex flex-col gap-2 text-sm font-medium">
+      <form onSubmit={createPost} className="flex min-w-0 flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <label className="flex flex-col gap-2 text-sm font-semibold text-slate-900">
           What's new?
           <MentionEditor
-            className="min-h-28 w-full rounded-lg border px-3 py-2"
+            className="min-h-28 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
             value={postBody}
             onChange={updatePostText}
             onSelect={(person, next) => {
@@ -1099,12 +1099,12 @@ export function TimelineWorkflow() {
           />
         </label>
 
-        <div className="flex flex-col gap-2">
+        <div className={pendingImagePreview || isVideoLinkOpen || videoLink || extractFirstPostUrl(postBody) ? "flex flex-col gap-2" : "hidden"}>
           {pendingImagePreview && (
             <div className="flex items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={pendingImagePreview} alt="Image preview" className="h-24 w-28 rounded-lg border object-contain" />
-              <button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={() => {
+              <button type="button" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 text-sm" onClick={() => {
                 URL.revokeObjectURL(pendingImagePreview);
                 setPendingImagePreview(null);
                 setPendingImage(null);
@@ -1112,7 +1112,7 @@ export function TimelineWorkflow() {
             </div>
           )}
           {(isVideoLinkOpen || videoLink) && (
-            <div id="timeline-video-link-field" className="flex flex-col gap-2 rounded-lg border border-gray-200 bg-gray-50 p-3">
+            <div id="timeline-video-link-field" className="flex flex-col gap-2 rounded-xl border border-slate-100 bg-slate-50 p-3">
               <label htmlFor="timeline-video-url" className="text-xs font-medium text-gray-700">
                 Video link
               </label>
@@ -1127,7 +1127,7 @@ export function TimelineWorkflow() {
                   onChange={(event) => setVideoLinkDraft(event.target.value)}
                   disabled={isWorking}
                   aria-invalid={videoLinkInvalid}
-                  className="h-10 min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                 />
                 <button
                   type="button"
@@ -1136,7 +1136,7 @@ export function TimelineWorkflow() {
                     setIsVideoLinkOpen(false);
                   }}
                   disabled={isWorking}
-                  className="h-10 shrink-0 rounded-lg border border-gray-300 bg-white px-3 text-xs font-medium text-gray-700 hover:bg-gray-100"
+                  className="h-10 shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-gray-700 hover:bg-gray-100"
                 >
                   Remove
                 </button>
@@ -1164,7 +1164,7 @@ export function TimelineWorkflow() {
             </p>
           )}
         </div>
-        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+        <div className="flex min-w-0 items-center gap-1.5 border-t border-slate-100 pt-3 sm:gap-2">
           <div className="relative shrink-0">
             <button
               aria-expanded={isEmojiPickerOpen}
@@ -1172,8 +1172,8 @@ export function TimelineWorkflow() {
               className={[
                 "inline-flex h-9 w-9 items-center justify-center rounded-xl border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2",
                 isEmojiPickerOpen
-                  ? "border-gray-950 bg-gray-950 text-white"
-                  : "border-gray-300 bg-white text-gray-950 hover:border-gray-500 hover:bg-gray-50",
+                  ? "border-gray-950 bg-black text-white"
+                  : "border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-200 hover:bg-blue-50",
               ].join(" ")}
               onClick={() => {
                 setIsEmojiPickerOpen((current) => !current);
@@ -1227,7 +1227,7 @@ export function TimelineWorkflow() {
           <label
             aria-label="Add image"
             title="Add image"
-            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 focus-within:ring-2 focus-within:ring-blue-600"
+            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-blue-50 focus-within:ring-2 focus-within:ring-blue-600"
           >
             <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <rect x="3" y="3" width="18" height="18" rx="2" />
@@ -1248,7 +1248,7 @@ export function TimelineWorkflow() {
               "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-50",
               isVideoLinkOpen || videoLink
                 ? "border-blue-600 bg-blue-50 text-blue-700"
-                : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50",
+                : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-blue-50",
             ].join(" ")}
           >
             <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -1259,7 +1259,7 @@ export function TimelineWorkflow() {
           <select
             aria-label="Post visibility"
             title="Post visibility"
-            className="h-9 min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-1.5 text-xs text-gray-800 sm:max-w-44 sm:px-3 sm:text-sm"
+            className="h-9 min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-1.5 text-xs text-gray-800 sm:max-w-44 sm:px-3 sm:text-sm"
             value={visibility}
             onChange={(event) => setVisibility(event.target.value as "public" | "connections")}
             disabled={isWorking}
@@ -1268,7 +1268,7 @@ export function TimelineWorkflow() {
             <option value="connections">Connections only</option>
           </select>
           <button
-            className="ml-auto h-9 shrink-0 rounded-lg bg-gray-950 px-3 text-sm font-medium text-white transition hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50 sm:px-5"
+            className="ml-auto h-9 shrink-0 rounded-xl bg-black px-3 text-sm font-medium text-white transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50 sm:px-5"
             disabled={!canSubmitPost || isWorking}
             type="submit"
           >
@@ -1280,7 +1280,7 @@ export function TimelineWorkflow() {
       {isLoading ? (
         <p className="text-sm text-gray-600">Loading timeline...</p>
       ) : posts.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-4 text-sm text-gray-600">No posts yet. Create the first timeline post.</p>
+        <p className="rounded-xl bg-gradient-to-r from-sky-50 via-blue-50 to-slate-50 p-4 text-sm text-slate-600">No posts yet. Create the first timeline post.</p>
       ) : (
         posts.map((post) => {
           const author = profileById.get(post.author_id);
@@ -1300,7 +1300,7 @@ export function TimelineWorkflow() {
             <article
               key={post.id}
               data-post-id={post.id}
-              className="flex min-w-0 flex-col gap-3 rounded-xl border border-gray-200 bg-white p-3.5 shadow-sm sm:p-4"
+              className="flex min-w-0 flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-4"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
@@ -1308,7 +1308,7 @@ export function TimelineWorkflow() {
                     <div className="flex min-w-0 items-center gap-3">
                       <FcLogoAvatar size={40} />
                       <div className="min-w-0">
-                        <h2 className="text-sm font-semibold leading-snug sm:text-base">
+                        <h2 className="break-words text-sm font-semibold leading-snug text-slate-900 sm:text-base">
                           FC News
                         </h2>
                         <p className="text-xs leading-snug text-gray-600 sm:text-sm">
@@ -1321,10 +1321,10 @@ export function TimelineWorkflow() {
                       </div>
                     </div>
                   ) : author ? (
-                    <Link className="flex min-w-0 items-center gap-2.5 rounded-lg hover:bg-gray-50" href={`/profile/${author.id}`}>
+                    <Link className="flex min-w-0 items-center gap-2.5 rounded-xl hover:bg-slate-50" href={`/profile/${author.id}`}>
                       <ProfileAvatar avatarPath={author.avatar_url} displayName={author.display_name} size={40} />
-                      <div>
-                        <h2 className="text-sm font-semibold leading-snug sm:text-base">
+                      <div className="min-w-0">
+                        <h2 className="break-words text-sm font-semibold leading-snug text-slate-900 sm:text-base">
                           {author.display_name}
                         </h2>
                         <p className="text-xs leading-snug text-gray-600 sm:text-sm">
@@ -1345,8 +1345,8 @@ export function TimelineWorkflow() {
                   ) : (
                     <div className="flex items-center gap-3">
                       <ProfileAvatar avatarPath={null} displayName={null} size={40} />
-                      <div>
-                        <h2 className="text-sm font-semibold leading-snug sm:text-base">
+                      <div className="min-w-0">
+                        <h2 className="break-words text-sm font-semibold leading-snug text-slate-900 sm:text-base">
                           Unknown profile
                         </h2>
                         <p className="text-xs leading-snug text-gray-600 sm:text-sm">
@@ -1363,8 +1363,8 @@ export function TimelineWorkflow() {
                     </div>
                   )}
 
-                  <div className="flex items-center gap-2">
-                    <span className="w-fit rounded-full bg-gray-100 px-2 py-1 text-[11px] font-medium text-gray-500">
+                  <div className="flex shrink-0 items-center gap-1">
+                    <span className={`w-fit rounded-full px-2.5 py-1 text-[11px] font-medium ${post.visibility === "connections" ? "bg-blue-100 text-blue-700" : "bg-slate-100 text-slate-600"}`}>
                       {post.visibility === "public" ? "Public" : "Connections"}
                     </span>
                     {isOwnPost && !isEditing && !isFcNews ? (
@@ -1372,13 +1372,13 @@ export function TimelineWorkflow() {
                         <summary
                           aria-label="Post options"
                           title="Post options"
-                          className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 [&::-webkit-details-marker]:hidden"
+                          className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full text-slate-600 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 [&::-webkit-details-marker]:hidden"
                         >
                           <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
                             <circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" />
                           </svg>
                         </summary>
-                        <div className="absolute right-0 top-full z-30 mt-1 min-w-36 rounded-xl border border-gray-200 bg-white p-1 shadow-lg">
+                        <div className="absolute right-0 top-full z-30 mt-1 min-w-36 rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
                           <button aria-label="Edit post" className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-gray-800 hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-50" disabled={isWorking} onClick={() => startEditingPost(post)} type="button">
                             <PencilIcon className="h-4 w-4" /> Edit
                           </button>
@@ -1406,7 +1406,7 @@ export function TimelineWorkflow() {
                   <div className="mt-4 flex flex-col gap-3">
                     <textarea
                       aria-label="Edit post text"
-                      className="min-h-28 rounded-lg border px-3 py-2 text-sm"
+                      className="min-h-28 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 text-sm"
                       value={editingPostBody}
                       onChange={(event) => setEditingPostBody(event.target.value)}
                       disabled={isWorking}
@@ -1416,7 +1416,7 @@ export function TimelineWorkflow() {
                     )}
                     <div className="flex gap-2">
                       <button
-                        className="min-h-10 rounded-xl bg-gray-950 px-3 py-2 text-sm font-medium text-white transition hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50"
+                        className="min-h-10 rounded-xl bg-black px-3 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50"
                         disabled={!editingPostBody.trim() || isWorking}
                         onClick={() => saveEditedPost(post.id)}
                         type="button"
@@ -1424,7 +1424,7 @@ export function TimelineWorkflow() {
                         Save
                       </button>
                       <button
-                        className="rounded-lg border px-3 py-2 text-sm font-medium"
+                        className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 text-sm font-medium"
                         disabled={isWorking}
                         onClick={cancelEditingPost}
                         type="button"
@@ -1455,7 +1455,7 @@ export function TimelineWorkflow() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 gap-x-2 gap-y-1">
+              <div className="flex flex-wrap items-center gap-3 gap-x-2 gap-y-1 border-t border-slate-100 pt-1.5">
                 <PostReactionControl
                   counts={reactionCountsByPost.get(post.id) ?? EMPTY_POST_REACTION_COUNTS}
                   disabled={reactingPostId === post.id}
@@ -1469,7 +1469,7 @@ export function TimelineWorkflow() {
                   aria-controls={`timeline-comments-${post.id}`}
                   title={expandedComments[post.id] ? "Hide comments" : "Show comments"}
                   onClick={() => setExpandedComments((current) => ({ ...current, [post.id]: !current[post.id] }))}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-gray-600 transition hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
                 >
                   <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5 9.2 9.2 0 0 1-3.8-.8L3 21l1.8-5.2A8.5 8.5 0 1 1 20.5 11.5Z" />
@@ -1481,7 +1481,7 @@ export function TimelineWorkflow() {
                   aria-label="Share post"
                   title="Share post"
                   onClick={() => void sharePost(post)}
-                  className="ml-auto inline-flex h-10 w-10 items-center justify-center rounded-lg text-gray-600 transition hover:bg-gray-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                  className="ml-auto inline-flex h-10 w-10 items-center justify-center rounded-lg text-gray-600 transition hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
                 >
                   <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M12 16V3m0 0-4.5 4.5M12 3l4.5 4.5" />
@@ -1491,14 +1491,14 @@ export function TimelineWorkflow() {
               </div>
 
               {expandedComments[post.id] && (
-              <div id={`timeline-comments-${post.id}`} className="flex flex-col gap-3 border-t pt-4">
+              <div id={`timeline-comments-${post.id}`} className="flex flex-col gap-3 border-t border-slate-100 pt-4">
                 {postComments.map((comment) => {
                   const commenter = profileById.get(comment.author_id);
                   const commentLiked = hasLikedComment(comment.id);
                   const isOwnComment = comment.author_id === currentUserId;
 
                   return (
-                    <div key={comment.id} id={`comment-${comment.id}`} className="flex scroll-mt-24 gap-3 rounded-lg border p-3">
+                    <div key={comment.id} id={`comment-${comment.id}`} className="flex min-w-0 scroll-mt-24 gap-3 rounded-lg border border-slate-100 bg-slate-50 p-3">
                       {commenter ? (
                         <Link className="shrink-0 rounded-full" href={`/profile/${commenter.id}`}>
                           <ProfileAvatar avatarPath={commenter.avatar_url} displayName={commenter.display_name} size={28} />
@@ -1560,7 +1560,7 @@ export function TimelineWorkflow() {
                             />
                           )}
                         </div>
-                        <p className="mt-1 whitespace-pre-wrap text-sm leading-snug text-gray-700">
+                        <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-700">
                           <MentionedText
                             text={comment.body}
                             mentions={commentMentions
@@ -1581,7 +1581,7 @@ export function TimelineWorkflow() {
                             "mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50",
                             commentLiked
                               ? "border-blue-200 bg-blue-50 text-blue-700"
-                              : "border-gray-200 bg-white text-gray-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700",
+                              : "border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700",
                           ].join(" ")}
                           disabled={reactingCommentId === comment.id}
                           onClick={() => toggleCommentLike(comment.id)}
@@ -1613,7 +1613,7 @@ export function TimelineWorkflow() {
                 <form id={`timeline-comment-form-${post.id}`} onSubmit={(event) => addComment(event, post.id)} className="flex flex-col gap-3 sm:flex-row">
                   <MentionEditor
                     multiline={false}
-                    className="w-full rounded-lg border px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 text-sm"
                     value={commentDrafts[post.id] ?? ""}
                     onChange={(next) => updateCommentText(post.id, next)}
                     onSelect={(person, next) => {
@@ -1630,7 +1630,7 @@ export function TimelineWorkflow() {
                     placeholder="Write a comment..."
                   />
                   <button
-                    className="min-h-10 rounded-xl bg-gray-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50"
+                    className="min-h-10 rounded-xl bg-black px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50"
                     disabled={!commentDrafts[post.id]?.trim() || isWorking}
                     type="submit"
                   >

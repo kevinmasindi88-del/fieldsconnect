@@ -1529,7 +1529,7 @@ export function LibraryWorkflow() {
 function DocumentSection({ title, children, count }: { title: string; children: React.ReactNode; count?: number }) {
   return (
     <section className="flex min-w-0 flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
-      <div className="flex items-center gap-2"><LibraryIcon kind={title === "My documents" ? "file" : "book"} /><h2 className="text-lg font-semibold text-slate-900 sm:text-xl">{title}</h2>{count !== undefined && <span className="inline-flex min-w-7 items-center justify-center rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-blue-700">{count}</span>}</div>
+      <div className="flex items-center gap-2"><LibraryIcon kind={title === "My documents" ? "file" : "book"} /><h2 className="text-lg font-semibold text-slate-900 sm:text-xl">{title}</h2>{count !== undefined && <span className="inline-flex min-w-7 items-center justify-center rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums text-blue-700">{count}</span>}</div>
       <div className="grid gap-3">{children}</div>
     </section>
   );

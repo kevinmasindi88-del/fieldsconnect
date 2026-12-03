@@ -2509,7 +2509,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                       ) : activeConnection?.status === "pending" ? (
                         activeConnection.requester_id === currentUserId ? (
                           <button
-                            className="min-h-10 rounded-full bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800"
+                            className="min-h-10 rounded-full bg-blue-100 px-3 py-2 text-sm font-medium text-blue-700"
                             disabled
                             type="button"
                           >
@@ -2604,7 +2604,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                     showBio={false}
                     showMentorAvailability={false}
                   >
-                    <span className="inline-flex rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">Pending</span>
+                    <span className="inline-flex rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-700">Pending</span>
                   </ConnectionCard>
                 ))}
               </MeasuredCardScroller>
@@ -3037,7 +3037,7 @@ function formatMentorshipFrequency(
 }
 
 function MentorshipHeading({ title, count }: { title: string; count?: number }) {
-  return <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"><span className="text-base font-semibold leading-tight text-slate-900 sm:text-lg">{title}</span>{count !== undefined && <span className="inline-flex min-w-7 items-center justify-center rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-blue-700">{count}</span>}</span>;
+  return <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"><span className="text-base font-semibold leading-tight text-slate-900 sm:text-lg">{title}</span>{count !== undefined && <span className="inline-flex min-w-7 items-center justify-center rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums text-blue-700">{count}</span>}</span>;
 }
 
 type MentorshipIconKind = "search" | "inbox" | "send" | "cycle" | "history";
@@ -3054,7 +3054,8 @@ function MentorshipIcon({ kind }: { kind: MentorshipIconKind }) {
 
 function mentorshipStatusTone(status: string) {
   if (["active", "paid", "completed", "accepted"].includes(status)) return "bg-emerald-50 text-emerald-700";
-  if (["paused", "awaiting_payment", "completion_requested", "review_required", "change_proposed", "pending"].includes(status)) return "bg-amber-50 text-amber-800";
+  if (status === "pending") return "bg-blue-100 text-blue-700";
+  if (["paused", "awaiting_payment", "completion_requested", "review_required", "change_proposed"].includes(status)) return "bg-amber-50 text-amber-800";
   if (["failed", "declined"].includes(status)) return "bg-red-50 text-red-700";
   return "bg-slate-100 text-slate-700";
 }

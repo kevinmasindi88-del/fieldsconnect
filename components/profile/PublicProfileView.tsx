@@ -836,7 +836,7 @@ export function PublicProfileView({ profileId }: PublicProfileViewProps) {
           {message && <p className={getMessageAlertClass(message)}>{message}</p>}
           <div className="mt-4">
             {outgoingPending ? (
-              <span className="inline-flex min-h-11 items-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700 text-gray-700">
+              <span className="inline-flex min-h-11 items-center rounded-full bg-blue-100 px-4 py-2 text-sm font-medium text-blue-700">
                 Request pending
               </span>
             ) : incomingPending ? (
@@ -1243,7 +1243,7 @@ export function PublicProfileView({ profileId }: PublicProfileViewProps) {
       )}
 
       <section className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
-        <h2 className="flex min-w-0 items-center gap-2 text-lg font-semibold text-slate-900 sm:text-xl"><ProfileSectionIcon kind="skills" />Published skills <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-blue-700">{skills.length}</span></h2>
+        <h2 className="flex min-w-0 items-center gap-2 text-lg font-semibold text-slate-900 sm:text-xl"><ProfileSectionIcon kind="skills" />Published skills <span className="rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums text-blue-700">{skills.length}</span></h2>
 
         {skills.length === 0 ? (
           <p className="mt-3 rounded-xl bg-gradient-to-r from-sky-50 via-blue-50 to-slate-50 p-4 text-sm text-slate-600">
@@ -1269,7 +1269,7 @@ export function PublicProfileView({ profileId }: PublicProfileViewProps) {
       </section>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
-        <h2 className="flex min-w-0 items-center gap-2 text-lg font-semibold text-slate-900 sm:text-xl"><ProfileSectionIcon kind="library" /><span className="min-w-0">Visible library documents</span><span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-blue-700">{documents.length}</span></h2>
+        <h2 className="flex min-w-0 items-center gap-2 text-lg font-semibold text-slate-900 sm:text-xl"><ProfileSectionIcon kind="library" /><span className="min-w-0">Visible library documents</span><span className="rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums text-blue-700">{documents.length}</span></h2>
 
         {documents.length === 0 ? (
           <p className="mt-3 rounded-xl bg-gradient-to-r from-sky-50 via-blue-50 to-slate-50 p-4 text-sm text-slate-600">

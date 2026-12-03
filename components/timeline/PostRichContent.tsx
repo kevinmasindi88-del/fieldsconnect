@@ -356,7 +356,7 @@ function ExternalVideoCard({ video, preview, originalUrl }: { video: ExternalVid
   // height. Keep the post readable and provide a retry for transient errors.
   if (unavailable) {
     return (
-      <div className="min-w-0 w-full overflow-hidden rounded-xl border border-gray-200 bg-white">
+      <div className="min-w-0 w-full overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="flex min-h-44 flex-col items-center justify-center gap-3 bg-gray-950 px-4 py-5 text-center text-white">
           <p className="max-w-sm text-sm font-medium leading-relaxed">{errorMessage}</p>
           <div className="flex flex-wrap items-center justify-center gap-2">
@@ -403,7 +403,7 @@ function ExternalVideoCard({ video, preview, originalUrl }: { video: ExternalVid
     : "aspect-video";
 
   return (
-    <div className="min-w-0 w-full overflow-hidden rounded-xl border border-gray-200 bg-white">
+    <div className="min-w-0 w-full overflow-hidden rounded-xl border border-slate-200 bg-white">
       <div
         ref={containerRef}
         className={expanded
@@ -596,12 +596,12 @@ export function PostRichContent({
 
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <div className="text-sm leading-relaxed text-gray-800">
+      <div className="break-words text-sm leading-relaxed text-slate-800">
         <LinkedText body={body} hidePreviewUrl={(preview || externalVideo) ? targetLink : null} mentionedProfiles={mentionedProfiles} />
       </div>
       {imageUrl && (
         <>
-          <button className="block overflow-hidden rounded-xl border bg-gray-50 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600" type="button" aria-label="Expand post image" onClick={() => setExpanded(true)}>
+          <button className="block overflow-hidden rounded-xl border border-slate-200 bg-slate-50 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600" type="button" aria-label="Expand post image" onClick={() => setExpanded(true)}>
             {/* User-uploaded image served through a short-lived, authorized Storage URL. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={imageUrl} alt="Image attached to this post" loading="lazy" decoding="async" className="mx-auto max-h-[440px] w-full object-contain" />
@@ -619,7 +619,7 @@ export function PostRichContent({
         <ExternalVideoCard key={targetLink} video={externalVideo} preview={preview} originalUrl={targetLink} />
       )}
       {targetLink && !externalVideo && preview?.facebookEmbedKind === "post" && preview.facebookEmbedUrl && (
-        <div className="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white">
+        <div className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white">
           {/* This source is constructed by our server only after Meta validates a public post. */}
           <iframe
             title="Facebook post preview"
@@ -635,7 +635,7 @@ export function PostRichContent({
         </div>
       )}
       {targetLink && !externalVideo && !(preview?.facebookEmbedKind === "post" && preview.facebookEmbedUrl) && (
-        <a href={targetLink} target="_blank" rel="noopener noreferrer nofollow" className="group block min-w-0 overflow-hidden rounded-xl border bg-gray-50 transition hover:border-blue-300 hover:bg-blue-50">
+        <a href={targetLink} target="_blank" rel="noopener noreferrer nofollow" className="group block min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 transition hover:border-blue-300 hover:bg-blue-50">
           {preview?.image ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={preview.image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" className="max-h-48 w-full object-cover" />

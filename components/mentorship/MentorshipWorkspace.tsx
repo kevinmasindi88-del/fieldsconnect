@@ -4406,7 +4406,8 @@ function EmptyState({
 
 function cycleStatusTone(status: string) {
   if (["active", "completed", "accepted", "paid"].includes(status)) return "bg-emerald-50 text-emerald-700";
-  if (["paused", "ending", "extension_pending", "completion_requested", "pending", "awaiting_review", "revision_requested"].includes(status)) return "bg-amber-50 text-amber-800";
+  if (status === "pending" || status === "extension_pending") return "bg-blue-100 text-blue-700";
+  if (["paused", "ending", "completion_requested", "awaiting_review", "revision_requested"].includes(status)) return "bg-amber-50 text-amber-800";
   if (["open", "planned", "in_progress"].includes(status)) return "bg-blue-50 text-blue-700";
   return "bg-slate-100 text-slate-700";
 }

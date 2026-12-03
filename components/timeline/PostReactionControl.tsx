@@ -127,7 +127,7 @@ export function PostReactionControl({
       {pickerOpen && (
         <div
           aria-label="Choose post reaction"
-          className="absolute bottom-full left-0 z-30 mb-2 flex items-center gap-1 rounded-full border border-gray-200 bg-white p-1.5 shadow-lg"
+          className="absolute bottom-full left-0 z-30 mb-2 flex items-center gap-1 rounded-full border border-slate-200 bg-white p-1.5 shadow-lg"
           role="group"
         >
           {additionalReactions.map((choice) => (
@@ -162,7 +162,7 @@ export function PostReactionControl({
         aria-pressed={reaction === "like"}
         className={[
           "inline-flex min-h-10 touch-pan-y select-none items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50",
-          reaction === "like" ? "text-blue-700 hover:bg-blue-50" : "text-gray-600 hover:bg-gray-50 hover:text-blue-700",
+          reaction === "like" ? "text-blue-700 hover:bg-blue-50" : "text-slate-600 hover:bg-blue-50 hover:text-blue-700",
         ].join(" ")}
         disabled={disabled}
         onClick={clickLike}
@@ -198,7 +198,7 @@ export function PostReactionControl({
           aria-label={`${counts[type]} ${label.toLowerCase()} reactions`}
           className={[
             "inline-flex items-center gap-1 rounded-full px-1.5 py-1 text-xs font-medium",
-            reaction === type ? "bg-blue-50 text-blue-700" : "text-gray-600",
+            reaction === type ? "text-blue-700" : "text-gray-600",
           ].join(" ")}
           role="img"
           title={`${label}: ${counts[type]}`}
