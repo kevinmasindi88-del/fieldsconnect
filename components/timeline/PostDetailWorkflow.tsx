@@ -279,12 +279,7 @@ export function PostDetailWorkflow({ postId }: { postId: string }) {
         </div>
 
         <div>
-          {fcNewsPublication && (
-            <h1 className="mb-2 break-words text-lg font-semibold leading-snug text-gray-950 sm:text-xl">
-              {fcNewsPublication.title}
-            </h1>
-          )}
-          <PostRichContent body={post.body} imagePath={post.image_path} linkUrl={post.link_url} mentionedProfiles={mentionedProfiles.map((person) => ({ id: person.id, display_name: person.display_name }))} />
+          <PostRichContent imageFirst={Boolean(fcNewsPublication)} heading={fcNewsPublication ? <h1 className="break-words text-lg font-semibold leading-snug text-gray-950 sm:text-xl">{fcNewsPublication.title}</h1> : undefined} body={post.body} imagePath={post.image_path} linkUrl={post.link_url} mentionedProfiles={mentionedProfiles.map((person) => ({ id: person.id, display_name: person.display_name }))} />
           {mentionedProfiles.some((person) => !post.body.includes(`@${person.display_name}`)) && (
             <div className="mt-2 flex flex-wrap gap-2">
               {mentionedProfiles.filter((person) => !post.body.includes(`@${person.display_name}`)).map((profile) => (

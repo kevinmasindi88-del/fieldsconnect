@@ -524,8 +524,8 @@ function LinkedText({ body, hidePreviewUrl, mentionedProfiles = [] }: { body: st
 }
 
 export function PostRichContent({
-  body, imagePath, linkUrl, mentionedProfiles = [],
-}: { body: string; imagePath?: string | null; linkUrl?: string | null; mentionedProfiles?: MentionIdentity[] }) {
+  body, imagePath, linkUrl, mentionedProfiles = [], imageFirst = false, heading,
+}: { body: string; imagePath?: string | null; linkUrl?: string | null; mentionedProfiles?: MentionIdentity[]; imageFirst?: boolean; heading?: React.ReactNode }) {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [preview, setPreview] = useState<LinkPreview | null>(null);
   const [expanded, setExpanded] = useState(false);
@@ -594,11 +594,18 @@ export function PostRichContent({
     return () => { cancelled = true; };
   }, [targetLink]);
 
-  return (
-    <div className="flex min-w-0 flex-col gap-3">
-      <div className="break-words text-sm leading-relaxed text-slate-800">
-        <LinkedText body={body} hidePreviewUrl={(preview || externalVideo) ? targetLink : null} mentionedProfiles={mentionedProfiles} />
-      </div>
+  const textContent = (body || heading) ? (
+    <div className="flex min-w-0 flex-col gap-2">
+      {heading}
+      {body && (
+          <div className="break-words text-sm leading-relaxed text-slate-800">
+            <LinkedText body={body} hidePreviewUrl={(preview || externalVideo) ? targetLink : null} mentionedProfiles={mentionedProfiles} />
+          </div>
+      )}
+    </div>
+  ) : null;
+  const imageContent = (
+    <>
       {imageUrl && (
         <>
           <button className="block overflow-hidden rounded-xl border border-slate-200 bg-slate-50 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600" type="button" aria-label="Expand post image" onClick={() => setExpanded(true)}>
@@ -615,6 +622,14 @@ export function PostRichContent({
           )}
         </>
       )}
+    </>
+  );
+
+  return (
+    <div className="flex min-w-0 flex-col gap-3">
+      {imageFirst && imageContent}
+      {textContent}
+      {!imageFirst && imageContent}
       {targetLink && externalVideo && (
         <ExternalVideoCard key={targetLink} video={externalVideo} preview={preview} originalUrl={targetLink} />
       )}

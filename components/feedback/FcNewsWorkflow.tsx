@@ -642,6 +642,21 @@ export function FcNewsWorkflow({
 
           </div>
 
+          <div className="grid gap-2">
+            {imagePreview ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img src={imagePreview} alt="FC News image preview" className="max-h-64 w-full rounded-xl border object-contain" />
+            ) : imagePath ? <PostRichContent body="" imagePath={imagePath} /> : null}
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-5 w-5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                {imageFile || imagePath ? "Replace image" : "Add image"}
+                <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={isWorking} onChange={(event) => { selectImage(event.target.files?.[0]); event.target.value = ""; }} />
+              </label>
+              {(imageFile || imagePath) && <button type="button" className="rounded-lg border px-3 py-2 text-sm" disabled={isWorking} onClick={() => { setImageFile(null); setImagePath(null); }}>Remove</button>}
+            </div>
+          </div>
+
           <label className="grid gap-2 text-sm font-medium">
             Title
 
@@ -673,21 +688,6 @@ export function FcNewsWorkflow({
               value={body}
             />
           </label>
-
-          <div className="grid gap-2">
-            {imagePreview ? (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img src={imagePreview} alt="FC News image preview" className="max-h-64 w-full rounded-xl border object-contain" />
-            ) : imagePath ? <PostRichContent body="" imagePath={imagePath} /> : null}
-            <div className="flex flex-wrap items-center gap-2">
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium">
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-5 w-5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
-                {imageFile || imagePath ? "Replace image" : "Add image"}
-                <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={isWorking} onChange={(event) => { selectImage(event.target.files?.[0]); event.target.value = ""; }} />
-              </label>
-              {(imageFile || imagePath) && <button type="button" className="rounded-lg border px-3 py-2 text-sm" disabled={isWorking} onClick={() => { setImageFile(null); setImagePath(null); }}>Remove</button>}
-            </div>
-          </div>
 
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             <button
@@ -762,11 +762,11 @@ export function FcNewsWorkflow({
                   </span>
                 </div>
 
+                {item.image_path && <PostRichContent body="" imagePath={item.image_path} />}
+
                 <p className="whitespace-pre-wrap text-sm leading-6 text-gray-700">
                   {item.body}
                 </p>
-
-                {item.image_path && <PostRichContent body="" imagePath={item.image_path} />}
 
                 {item.reviewer_comments && (
                   <div className="rounded-xl bg-amber-50 p-3 text-sm text-gray-800">
@@ -924,11 +924,11 @@ export function FcNewsWorkflow({
                     )}
                   </div>
 
+                  {item.image_path && <PostRichContent body="" imagePath={item.image_path} />}
+
                   <p className="whitespace-pre-wrap text-sm leading-6 text-gray-700">
                     {item.body}
                   </p>
-
-                  {item.image_path && <PostRichContent body="" imagePath={item.image_path} />}
 
                   {isOwnSubmission ? (
                     <p className="rounded-xl bg-gray-50 p-3 text-sm text-gray-600">
