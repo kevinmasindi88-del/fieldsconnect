@@ -70,17 +70,26 @@ summary {
   }
 }
 
-/* Multiline inputs grow with their content, then use native internal scrolling.
-   Keep each field's existing min-height/rows and remove the desktop resize grip. */
+/* Keep the existing rows/min-height and scroll inside the field.
+   Never grow with content or expose a manual resize grip. */
 textarea {
   box-sizing: border-box;
+  field-sizing: fixed;
   resize: none;
   overflow-y: auto;
-  max-height: max(12rem, min(18rem, 45vh));
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 transparent;
 }
 
-@supports (height: 1dvh) {
-  textarea {
-    max-height: max(12rem, min(18rem, 45dvh));
-  }
+textarea::-webkit-scrollbar {
+  width: 5px;
+}
+
+textarea::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+textarea::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 9999px;
 }
