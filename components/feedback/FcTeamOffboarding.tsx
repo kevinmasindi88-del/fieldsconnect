@@ -556,7 +556,7 @@ This action will immediately revoke FC Team privileges and return the account to
   }
 
   return (
-    <section className="grid gap-4 sm:gap-6">
+    <section className="grid w-full min-w-0 max-w-full grid-cols-1 gap-4 sm:gap-6">
       {message && (
         <p
           aria-live="polite"
@@ -567,7 +567,7 @@ This action will immediately revoke FC Team privileges and return the account to
       )}
 
       {!isAdmin && isActiveMember && (
-        <section className="grid gap-3 rounded-2xl border bg-white p-4 sm:gap-4 sm:p-6 border-slate-200 shadow-sm">
+        <section className="grid box-border w-full min-w-0 max-w-full grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:gap-4 sm:p-6">
           <div>
             <h2 className="text-lg font-semibold sm:text-xl">
               FC Team membership
@@ -587,14 +587,14 @@ This action will immediately revoke FC Team privileges and return the account to
             </p>
           ) : (
             <form
-              className="grid gap-4"
+              className="grid w-full min-w-0 max-w-full grid-cols-1 gap-4"
               onSubmit={submitLeaveRequest}
             >
-              <label className="grid gap-2 text-sm font-medium">
+              <label className="grid w-full min-w-0 grid-cols-1 gap-2 text-sm font-medium">
                 Reason for leaving
 
                 <AutoResizeTextarea
-                  className="min-h-28 resize-none rounded-xl border px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                  className="block box-border w-full min-w-0 max-w-full min-h-28 resize-none rounded-xl border border-slate-200 bg-white px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   disabled={workingKey !== null}
                   maxLength={2000}
                   onChange={(event) =>
@@ -661,7 +661,7 @@ This action will immediately revoke FC Team privileges and return the account to
 
       {isAdmin && (
         <>
-          <section className="grid gap-4">
+          <section className="grid w-full min-w-0 max-w-full grid-cols-1 gap-4">
             <div>
               <h2 className="text-lg font-semibold sm:text-xl">
                 Pending leave requests<OperationsCount value={pendingRequests.length} />
@@ -686,7 +686,7 @@ This action will immediately revoke FC Team privileges and return the account to
 
                 return (
                   <article
-                    className="grid gap-3 rounded-2xl border bg-white p-4 sm:gap-4 sm:p-5 border-slate-200 shadow-sm"
+                    className="grid box-border w-full min-w-0 max-w-full grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:gap-4 sm:p-5"
                     key={request.id}
                   >
                     <div>
@@ -714,11 +714,11 @@ This action will immediately revoke FC Team privileges and return the account to
                       </p>
                     </div>
 
-                    <label className="grid gap-2 text-sm font-medium">
+                    <label className="grid w-full min-w-0 grid-cols-1 gap-2 text-sm font-medium">
                       Administrative response
 
                       <AutoResizeTextarea
-                        className="min-h-24 resize-none rounded-xl border px-4 py-3 font-normal leading-6 border-slate-200 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-white"
+                        className="block box-border w-full min-w-0 max-w-full min-h-24 resize-none rounded-xl border border-slate-200 bg-white px-4 py-3 font-normal leading-6 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                         disabled={workingKey !== null}
                         maxLength={2000}
                         onChange={(event) =>
@@ -771,7 +771,7 @@ This action will immediately revoke FC Team privileges and return the account to
             )}
           </section>
 
-          <section className="grid gap-4">
+          <section className="grid w-full min-w-0 max-w-full grid-cols-1 gap-4">
             <div>
               <h2 className="text-lg font-semibold sm:text-xl">
                 Remove FC Team member
@@ -784,7 +784,7 @@ This action will immediately revoke FC Team privileges and return the account to
               </p>
             </div>
 
-            <div className="grid gap-4">
+            <div className="grid w-full min-w-0 max-w-full grid-cols-1 gap-4">
               {activeMembers
                 .filter(
                   (member) =>
@@ -800,7 +800,7 @@ This action will immediately revoke FC Team privileges and return the account to
 
                   return (
                     <article
-                      className="grid gap-3 rounded-2xl border bg-white p-4 sm:gap-4 sm:p-5 border-slate-200 shadow-sm"
+                      className="grid box-border w-full min-w-0 max-w-full grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:gap-4 sm:p-5"
                       key={member.user_id}
                     >
                       <div>
@@ -823,11 +823,11 @@ This action will immediately revoke FC Team privileges and return the account to
                         </p>
                       </div>
 
-                      <label className="grid gap-2 text-sm font-medium">
+                      <label className="grid w-full min-w-0 grid-cols-1 gap-2 text-sm font-medium">
                         Reason category
 
                         <select
-                          className="rounded-xl border px-4 py-3 font-normal border-slate-200 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-white"
+                          className="block box-border w-full min-w-0 max-w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-normal outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                           disabled={workingKey !== null}
                           onChange={(event) =>
                             setRemovalCategories((current) => ({
@@ -873,11 +873,11 @@ This action will immediately revoke FC Team privileges and return the account to
                         </select>
                       </label>
 
-                      <label className="grid gap-2 text-sm font-medium">
+                      <label className="grid w-full min-w-0 grid-cols-1 gap-2 text-sm font-medium">
                         Removal justification
 
                         <AutoResizeTextarea
-                          className="min-h-24 resize-none rounded-xl border px-4 py-3 font-normal leading-6 border-slate-200 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-white"
+                          className="block box-border w-full min-w-0 max-w-full min-h-24 resize-none rounded-xl border border-slate-200 bg-white px-4 py-3 font-normal leading-6 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                           disabled={workingKey !== null}
                           maxLength={2000}
                           onChange={(event) =>
@@ -896,7 +896,7 @@ This action will immediately revoke FC Team privileges and return the account to
                       </label>
 
                       <button
-                        className="w-full rounded-xl border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-50 sm:w-fit"
+                        className="box-border w-full min-w-0 max-w-full rounded-xl border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-50"
                         disabled={
                           workingKey !== null ||
                           !(
