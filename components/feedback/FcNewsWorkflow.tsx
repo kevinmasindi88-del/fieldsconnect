@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
+
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PostRichContent, compressTimelineImage } from "@/components/timeline/PostRichContent";
@@ -659,7 +661,7 @@ export function FcNewsWorkflow({
           <label className="grid gap-2 text-sm font-medium">
             News
 
-            <textarea
+            <AutoResizeTextarea
               className="min-h-40 resize-y rounded-xl border px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
               disabled={isWorking}
               maxLength={10000}
@@ -937,7 +939,7 @@ export function FcNewsWorkflow({
                       <label className="grid gap-2 text-sm font-medium">
                         Review comments
 
-                        <textarea
+                        <AutoResizeTextarea
                           className="min-h-24 resize-y rounded-xl border px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                           disabled={isWorking}
                           maxLength={5000}

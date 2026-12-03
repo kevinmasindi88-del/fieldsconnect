@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
+
 import { useEffect, useMemo, useState } from "react";
 import {
   getSupabaseBrowserClient,
@@ -307,7 +309,7 @@ export function FeedbackTicketActions({
           <label className="grid gap-2 text-sm font-medium">
             Action notes
 
-            <textarea
+            <AutoResizeTextarea
               className="min-h-28 resize-y rounded-xl border px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
               disabled={isWorking}
               maxLength={5000}
@@ -328,7 +330,7 @@ export function FeedbackTicketActions({
               <label className="grid gap-2 text-sm font-medium">
                 Resolution summary
 
-                <textarea
+                <AutoResizeTextarea
                   className="min-h-32 resize-y rounded-xl border px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   disabled={isWorking}
                   maxLength={5000}

@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
+
 import Link from "next/link";
 import { ProfileSectionIcon } from "@/components/profile/ProfileSectionIcon";
 import { useEffect, useRef, useState } from "react";
@@ -1132,7 +1134,7 @@ export function PublicProfileView({ profileId }: PublicProfileViewProps) {
               <label className="flex flex-col gap-2 text-sm font-medium">
                 Objective
 
-                <textarea
+                <AutoResizeTextarea
                   className="min-h-28 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                   maxLength={1000}
                   value={requestForm.objective}
@@ -1153,7 +1155,7 @@ export function PublicProfileView({ profileId }: PublicProfileViewProps) {
               <label className="flex flex-col gap-2 text-sm font-medium">
                 Motivation
 
-                <textarea
+                <AutoResizeTextarea
                   className="min-h-32 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                   maxLength={1500}
                   value={requestForm.motivation}

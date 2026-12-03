@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
+
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/browser";
@@ -321,7 +323,7 @@ export function RoleNominationWorkflow() {
 
           <label className="grid gap-2 text-sm font-medium">
             Justification
-            <textarea
+            <AutoResizeTextarea
               className="min-h-28 rounded-lg border px-3 py-2"
               value={justification}
               onChange={(event) => setJustification(event.target.value)}
@@ -336,7 +338,7 @@ export function RoleNominationWorkflow() {
 
           <label className="grid gap-2 text-sm font-medium">
             Evidence or observations
-            <textarea
+            <AutoResizeTextarea
               className="min-h-20 rounded-lg border px-3 py-2"
               value={evidenceNotes}
               onChange={(event) => setEvidenceNotes(event.target.value)}

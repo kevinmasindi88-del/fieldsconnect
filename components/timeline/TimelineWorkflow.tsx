@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
+
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/browser";
@@ -1404,7 +1406,7 @@ export function TimelineWorkflow() {
 
                 {isEditing ? (
                   <div className="mt-4 flex flex-col gap-3">
-                    <textarea
+                    <AutoResizeTextarea
                       aria-label="Edit post text"
                       className="min-h-28 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 text-sm"
                       value={editingPostBody}

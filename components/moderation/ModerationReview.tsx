@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PostDetailWorkflow } from "@/components/timeline/PostDetailWorkflow";
@@ -1326,7 +1328,7 @@ export function ModerationReview({ ticketId }: { ticketId: string }) {
 
         <label className="mt-4 flex flex-col gap-2 text-sm font-medium">
           Internal moderator notes
-          <textarea
+          <AutoResizeTextarea
             className="min-h-32 rounded-lg border px-3 py-2"
             value={moderatorNotes}
             onChange={(event) => setModeratorNotes(event.target.value)}
@@ -1497,7 +1499,7 @@ export function ModerationReview({ ticketId }: { ticketId: string }) {
                   <div className="mt-5">
                     <label className="flex flex-col gap-2 text-sm font-medium">
                       Reason for lifting suspension early
-                      <textarea
+                      <AutoResizeTextarea
                         className="min-h-28 rounded-lg border border-red-300 bg-white px-3 py-2"
                         value={liftReason}
                         onChange={(event) =>
@@ -1537,7 +1539,7 @@ export function ModerationReview({ ticketId }: { ticketId: string }) {
 
                 <label className="mt-4 flex flex-col gap-2 text-sm font-medium">
                   Suspension reason
-                  <textarea
+                  <AutoResizeTextarea
                     className="min-h-28 rounded-lg border border-amber-400 bg-white px-3 py-2"
                     value={suspensionReason}
                     onChange={(event) =>

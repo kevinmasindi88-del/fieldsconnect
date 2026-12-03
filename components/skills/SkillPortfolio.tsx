@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
+
 import Link from "next/link";
 import { PencilIcon } from "@/components/timeline/ActionIcons";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
@@ -300,10 +302,10 @@ export function SkillPortfolio({skillId,fromProfile,startEditing=false}: {skillI
         {editing&&isOwner ? (
           <form onSubmit={save} className="mt-4 grid gap-4">
             <label className="grid gap-1 text-sm font-medium">Skill name<input className={inputClass} required value={skillDraft.name} onChange={e=>setSkillDraft(d=>({...d,name:e.target.value}))} disabled={busy}/></label>
-            <label className="grid gap-1 text-sm font-medium">Description<textarea className={inputClass+" min-h-24 resize-y"} value={skillDraft.description} onChange={e=>setSkillDraft(d=>({...d,description:e.target.value}))} disabled={busy}/></label>
+            <label className="grid gap-1 text-sm font-medium">Description<AutoResizeTextarea className={inputClass+" min-h-24 resize-y"} value={skillDraft.description} onChange={e=>setSkillDraft(d=>({...d,description:e.target.value}))} disabled={busy}/></label>
             <label className="grid gap-1 text-sm font-medium">Proficiency<select className={inputClass} value={skillDraft.rating} onChange={e=>setSkillDraft(d=>({...d,rating:e.target.value}))} disabled={busy}><option value="1">1 - Beginner</option><option value="2">2 - Basic</option><option value="3">3 - Intermediate</option><option value="4">4 - Advanced</option><option value="5">5 - Expert</option></select></label>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={skillDraft.published} onChange={e=>setSkillDraft(d=>({...d,published:e.target.checked}))} disabled={busy}/> Publish this skill on my profile.</label>
-            <label className="grid gap-1 text-sm font-medium">Detailed description<textarea className={inputClass+" min-h-32 resize-y"} maxLength={10000} value={draft.detailed_description??""} onChange={event=>setDraft(d=>({...d,detailed_description:event.target.value}))} placeholder="Experience, previous work, qualifications and what you offer." disabled={busy}/></label>
+            <label className="grid gap-1 text-sm font-medium">Detailed description<AutoResizeTextarea className={inputClass+" min-h-32 resize-y"} maxLength={10000} value={draft.detailed_description??""} onChange={event=>setDraft(d=>({...d,detailed_description:event.target.value}))} placeholder="Experience, previous work, qualifications and what you offer." disabled={busy}/></label>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.offers_mentorship} onChange={e=>setDraft(d=>({...d,offers_mentorship:e.target.checked}))} disabled={busy}/> Available to mentor on this skill</label>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.offers_service} onChange={e=>setDraft(d=>({...d,offers_service:e.target.checked}))} disabled={busy}/> Offer a service</label>
             {draft.offers_service && <div className="grid gap-2 sm:grid-cols-2"><label className="grid gap-1 text-sm">Service pricing<select className={inputClass} value={draft.service_pricing} disabled={busy} onChange={e=>setDraft(d=>({...d,service_pricing:e.target.value as Portfolio["service_pricing"]}))}><option value="quote">Quote on request</option><option value="fixed">Fixed price</option><option value="hourly">Hourly rate</option></select></label>{draft.service_pricing!=="quote"&&<label className="grid gap-1 text-sm">Service price (ZAR)<input className={inputClass} type="number" min="0.01" max="9999999999.99" step="0.01" required disabled={busy} value={draft.service_price??""} onChange={e=>setDraft(d=>({...d,service_price:e.target.value===""?null:Number(e.target.value)}))}/></label>}</div>}

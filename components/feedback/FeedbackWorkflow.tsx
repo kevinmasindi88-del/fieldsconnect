@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
+
 import { useState } from "react";
 import {
   getSupabaseBrowserClient,
@@ -141,7 +143,7 @@ export function FeedbackWorkflow() {
         <label className="grid gap-2 text-sm font-medium text-gray-900">
           Description
 
-          <textarea
+          <AutoResizeTextarea
             className="min-h-48 min-w-0 w-full resize-y rounded-xl border border-gray-300 px-4 py-3 text-sm font-normal leading-6 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
             disabled={isSubmitting}
             maxLength={5000}

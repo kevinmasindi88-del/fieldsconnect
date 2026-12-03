@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
+
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { PencilIcon, TrashIcon } from "@/components/timeline/ActionIcons";
@@ -449,7 +451,7 @@ function SkillFields({
 
       <label className="flex flex-col gap-2 text-sm font-medium">
         Description
-        <textarea
+        <AutoResizeTextarea
           className="min-h-24 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
           value={description}
           onChange={(event) =>

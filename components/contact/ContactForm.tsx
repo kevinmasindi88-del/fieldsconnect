@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
+
 import { useState, type FormEvent } from "react";
 
 const SUPPORT_EMAIL = "support@fieldsconnect.app";
@@ -66,7 +68,7 @@ export function ContactForm() {
         </div>
         <div>
           <label htmlFor="contact-message" className="mb-2 block text-sm font-semibold text-slate-800">Message</label>
-          <textarea
+          <AutoResizeTextarea
             id="contact-message"
             name="message"
             required

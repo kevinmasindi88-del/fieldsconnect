@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
+
 import { useEffect, useRef, useState } from "react";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/browser";
 import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
@@ -125,7 +127,7 @@ export function MentionEditor({
   return (
     <div className="relative min-w-0 flex-1">
       {multiline
-        ? <textarea {...inputProps} ref={ref as React.Ref<HTMLTextAreaElement>} />
+        ? <AutoResizeTextarea {...inputProps} ref={ref as React.Ref<HTMLTextAreaElement>} />
         : <input {...inputProps} ref={ref as React.Ref<HTMLInputElement>} />}
       {active && mentionCount < maxMentions && (
         <div className={`absolute left-0 right-0 z-30 max-h-64 overflow-y-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl ${multiline ? "top-full mt-1" : "bottom-full mb-1"}`} role="listbox" aria-label="Mention a connection">

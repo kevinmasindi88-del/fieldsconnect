@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
+
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ProfileSectionIcon } from "@/components/profile/ProfileSectionIcon";
@@ -2264,7 +2266,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
 
           <label className="flex min-w-0 flex-col gap-2 text-sm font-medium">
             Bio
-            <textarea
+            <AutoResizeTextarea
               className="min-h-28 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
               value={form.bio}
               onChange={(event) => updateField("bio", event.target.value)}
@@ -2345,7 +2347,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
               <div className="flex w-full min-w-0 flex-col gap-4 border-t pt-4">
                 <label className="flex min-w-0 flex-col gap-2 text-sm font-medium">
                   Mentorship summary
-                  <textarea
+                  <AutoResizeTextarea
                     className="min-h-24 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                     maxLength={1000}
                     value={mentorSettings.mentorshipSummary}

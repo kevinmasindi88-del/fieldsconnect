@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
+
 import { useEffect, useId, useMemo, useState } from "react";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/browser";
 import { ReportMenu } from "@/components/moderation/ReportMenu";
@@ -925,7 +927,7 @@ export function LibraryWorkflow() {
 
           <label className="flex flex-col gap-2 text-sm font-medium">
             Description
-            <textarea
+            <AutoResizeTextarea
               className="min-h-24 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
               value={description}
               onChange={(event) => setDescription(event.target.value)}
@@ -1035,7 +1037,7 @@ export function LibraryWorkflow() {
                   <label className="flex flex-col gap-2 text-sm font-medium">
                     Source and attribution
 
-                    <textarea
+                    <AutoResizeTextarea
                       className="min-h-20 min-w-0 w-full max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 font-normal"
                       maxLength={2000}
                       onChange={(event) =>
@@ -1057,7 +1059,7 @@ export function LibraryWorkflow() {
                 <label className="flex flex-col gap-2 text-sm font-medium">
                   Permission or licence details
 
-                  <textarea
+                  <AutoResizeTextarea
                     className="min-h-20 min-w-0 w-full max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 font-normal"
                     maxLength={4000}
                     onChange={(event) =>
@@ -1077,7 +1079,7 @@ export function LibraryWorkflow() {
                 <label className="flex flex-col gap-2 text-sm font-medium">
                   Legal-exception explanation
 
-                  <textarea
+                  <AutoResizeTextarea
                     className="min-h-24 min-w-0 w-full max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 font-normal"
                     maxLength={4000}
                     onChange={(event) =>

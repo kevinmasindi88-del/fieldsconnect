@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
+
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FeedbackTicketActions } from "@/components/feedback/FeedbackTicketActions";
@@ -739,7 +741,7 @@ export default function ManageFeedbackPage() {
                     <label className="grid gap-2 text-sm font-medium">
                       Ticket description
 
-                      <textarea
+                      <AutoResizeTextarea
                         className="min-h-40 resize-y rounded-xl border px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                         disabled={isWorking}
                         maxLength={5000}

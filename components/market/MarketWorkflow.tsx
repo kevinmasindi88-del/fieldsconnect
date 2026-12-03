@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
+
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { MarketReviews, type RatingSummary } from "@/components/market/MarketReviews";
@@ -185,7 +187,7 @@ export function MarketWorkflow() {
         <div className="flex items-center justify-between"><h2 className="font-semibold">{editing ? "Edit listing" : "Create listing"}</h2><button type="button" className={secondary} disabled={busy} onClick={() => setFormOpen(false)}>Cancel</button></div>
         <div className="flex gap-2"><button type="button" aria-pressed={kind === "service"} className={kind === "service" ? primary : secondary} onClick={() => setKind("service")}>Offer a service</button><button type="button" aria-pressed={kind === "product"} className={kind === "product" ? primary : secondary} onClick={() => setKind("product")}>Sell a product</button></div>
         <label className="block text-sm font-medium">Title<input required maxLength={160} className={control} value={title} onChange={e => setTitle(e.target.value)} /></label>
-        <label className="block text-sm font-medium">Description<textarea rows={3} className={control} value={description} onChange={e => setDescription(e.target.value)} /></label>
+        <label className="block text-sm font-medium">Description<AutoResizeTextarea rows={3} className={control} value={description} onChange={e => setDescription(e.target.value)} /></label>
         <label className="block text-sm font-medium">Price (R)<input type="number" min="0" step="0.01" className={control} value={price} onChange={e => setPrice(e.target.value)} placeholder="Optional" /></label>
         <label className="block text-sm font-medium">Related skill<select className={control} value={skillId} onChange={e => setSkillId(e.target.value)}><option value="">None</option>{skills.map(skill => <option key={skill.id} value={skill.id}>{skill.name}</option>)}</select></label>
         <label className="block text-sm font-medium">Photo<input type="file" accept="image/jpeg,image/png,image/webp" className="mt-1 block w-full text-sm" onChange={e => setPhoto(e.target.files?.[0] ?? null)} /></label>
@@ -206,7 +208,7 @@ export function MarketWorkflow() {
             <p className="text-sm">{detail.title}</p>
             <p className="text-sm text-gray-600">Seller: {names[detail.owner_id] ?? "Member"}</p>
             <p className="font-semibold">{detail.price_minor == null ? "Price to be agreed" : money.format(detail.price_minor / 100)}</p>
-            {(detail.kind === "service" || detail.price_minor == null) && <label className="block text-sm">Additional details (optional)<textarea className={control} rows={3} value={demoNote} onChange={e => setDemoNote(e.target.value)} placeholder="Enter additional details" /></label>}
+            {(detail.kind === "service" || detail.price_minor == null) && <label className="block text-sm">Additional details (optional)<AutoResizeTextarea className={control} rows={3} value={demoNote} onChange={e => setDemoNote(e.target.value)} placeholder="Enter additional details" /></label>}
             <div className="flex gap-2"><button type="button" className={secondary} onClick={resetDemo}>Cancel</button><button type="button" className={primary} onClick={() => setDemoStep(detail.price_minor == null ? "complete" : "payment")}>{detail.price_minor == null ? "Review request" : "Continue to payment"}</button></div>
           </div>}
           {demoStep === "payment" && detail.price_minor != null && <div className="space-y-3 rounded-lg border border-gray-200 p-3">

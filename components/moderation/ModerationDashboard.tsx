@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
+
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
@@ -1195,7 +1197,7 @@ export function ModerationDashboard() {
 
                     <label className="mt-4 flex flex-col gap-2 text-sm font-medium text-amber-950">
                       Consolidation reason
-                      <textarea
+                      <AutoResizeTextarea
                         className="min-h-24 rounded-lg border bg-white px-3 py-2 font-normal text-gray-900"
                         onChange={(event) =>
                           setConsolidationNotes(event.target.value)

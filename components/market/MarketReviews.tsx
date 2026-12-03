@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
+
 import { useEffect, useState, type FormEvent } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 
@@ -63,7 +65,7 @@ export function MarketReviews({ listingId, listingTitle, summary, onClose, onSav
         <div role="group" aria-label="Star rating" className="flex gap-1">
           {[1,2,3,4,5].map(star => <button key={star} type="button" aria-label={star + (star === 1 ? " star" : " stars")} aria-pressed={star === rating} className={"min-h-11 min-w-11 rounded-md text-3xl focus-visible:outline " + (star <= rating ? "text-amber-500" : "text-gray-300")} onClick={() => setRating(star)}>{star <= rating ? "★" : "☆"}</button>)}
         </div>
-        <textarea aria-label="Write a review (optional)" placeholder="Write a review (optional)" rows={3} value={writeup} onChange={event => setWriteup(event.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+        <AutoResizeTextarea aria-label="Write a review (optional)" placeholder="Write a review (optional)" rows={3} value={writeup} onChange={event => setWriteup(event.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
         <button type="submit" disabled={!rating || busy} className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50">{busy ? "Submitting..." : "Submit review"}</button>
       </form>}
       {reviews.map(review => <article key={review.id} className="space-y-1 border-t border-gray-100 pt-3"><div className="flex items-center justify-between gap-2"><span aria-label={review.rating + " out of 5 stars"} className="text-amber-500">{"★".repeat(review.rating)}<span className="text-gray-300">{"☆".repeat(5-review.rating)}</span></span><time dateTime={review.created_at} className="text-xs text-gray-500">{new Date(review.created_at).toLocaleDateString("en-ZA")}</time></div>{review.review_text && <p className="whitespace-pre-wrap break-words text-sm text-gray-700">{review.review_text}</p>}</article>)}

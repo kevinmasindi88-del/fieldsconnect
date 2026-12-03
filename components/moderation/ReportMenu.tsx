@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
+
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
@@ -258,7 +260,7 @@ export function ReportMenu({
 
               <label className="grid gap-2 text-sm font-medium">
                 Additional details
-                <textarea
+                <AutoResizeTextarea
                   className="min-h-28 rounded-lg border px-3 py-2 disabled:bg-gray-100"
                   maxLength={targetType === "mentorship" ? 4000 : undefined}
                   disabled={Boolean(submittedTicket)}

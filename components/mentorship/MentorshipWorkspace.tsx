@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
+
 import Link from "next/link";
 import {
   FormEvent,
@@ -1746,7 +1748,7 @@ export function MentorshipWorkspace({
               <label className="grid gap-2 text-sm font-medium">
                 Description
 
-                <textarea
+                <AutoResizeTextarea
                   className="min-h-24 min-w-0 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   disabled={isSubmittingMilestone}
                   maxLength={3000}
@@ -1855,7 +1857,7 @@ export function MentorshipWorkspace({
               <label className="grid gap-2 text-sm font-medium">
                 Description
 
-                <textarea
+                <AutoResizeTextarea
                   className="min-h-24 min-w-0 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   disabled={isSubmittingActionItem}
                   maxLength={3000}
@@ -2260,7 +2262,7 @@ export function MentorshipWorkspace({
             <label className="grid gap-2 text-sm font-medium">
               Update
 
-              <textarea
+              <AutoResizeTextarea
                 className="min-h-32 min-w-0 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                 disabled={isSubmittingUpdate}
                 maxLength={5000}
@@ -2775,7 +2777,7 @@ function CompletionFeedbackPanel({
           <label htmlFor="completion-feedback-comment" className="mb-2 block text-sm font-semibold text-gray-800">
             {isMentee ? "Comment on your rating (at least 10 characters)" : "Final reflection"}
           </label>
-          <textarea
+          <AutoResizeTextarea
             id="completion-feedback-comment"
             className="min-h-28 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
             maxLength={2000}
@@ -3099,7 +3101,7 @@ function LifecyclePanel({
               </p>
             ) : (
               <div className="mt-4 grid gap-3">
-                <textarea
+                <AutoResizeTextarea
                   className="min-h-24 min-w-0 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   maxLength={1000}
                   onChange={(event) =>
@@ -3229,7 +3231,7 @@ function LifecyclePanel({
             </p>
           ) : (
             <div className="mt-4 grid gap-3">
-              <textarea
+              <AutoResizeTextarea
                 className="min-h-24 min-w-0 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                 maxLength={2000}
                 onChange={(event) =>
@@ -3290,7 +3292,7 @@ function LifecyclePanel({
                   Pause mentorship
                 </h3>
 
-                <textarea
+                <AutoResizeTextarea
                   className="mt-3 min-h-24 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   maxLength={1000}
                   onChange={(event) =>
@@ -3335,7 +3337,7 @@ function LifecyclePanel({
                 Request completion
               </h3>
 
-              <textarea
+              <AutoResizeTextarea
                 className="mt-3 min-h-24 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                 maxLength={2000}
                 onChange={(event) =>
@@ -3410,7 +3412,7 @@ function LifecyclePanel({
             This permanently closes the active mentorship while preserving its history.
           </p>
 
-          <textarea
+          <AutoResizeTextarea
             className="mt-3 min-h-24 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
             maxLength={2000}
             onChange={(event) =>
@@ -3502,7 +3504,7 @@ function LifecyclePanel({
                   </select>
                 </label>
 
-                <textarea
+                <AutoResizeTextarea
                   className="min-h-24 min-w-0 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   maxLength={1000}
                   onChange={(event) =>
@@ -4166,7 +4168,7 @@ function ActionItemList({
                           <label className="grid gap-2 text-sm font-medium">
                             Completion summary
 
-                            <textarea
+                            <AutoResizeTextarea
                               className="min-h-32 min-w-0 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                               disabled={isUpdating}
                               maxLength={5000}
@@ -4257,7 +4259,7 @@ function ActionItemList({
                           <label className="grid gap-2 text-sm font-medium">
                             Review comments
 
-                            <textarea
+                            <AutoResizeTextarea
                               className="min-h-24 min-w-0 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-normal leading-6"
                               disabled={isUpdating}
                               maxLength={3000}

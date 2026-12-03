@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
+
 import { useState } from "react";
 import {
   getSupabaseBrowserClient,
@@ -124,7 +126,7 @@ export function AdminTicketUnassignment({
       <label className="grid gap-2 text-sm font-medium text-amber-950">
         Unassignment reason
 
-        <textarea
+        <AutoResizeTextarea
           className="min-h-24 resize-y rounded-xl border border-amber-300 bg-white px-4 py-3 font-normal leading-6 outline-none focus:border-amber-600"
           disabled={isWorking}
           maxLength={2000}

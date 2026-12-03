@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
+
 import { useEffect, useMemo, useState } from "react";
 import {
   getSupabaseBrowserClient,
@@ -590,7 +592,7 @@ This action will immediately revoke FC Team privileges and return the account to
               <label className="grid gap-2 text-sm font-medium">
                 Reason for leaving
 
-                <textarea
+                <AutoResizeTextarea
                   className="min-h-28 resize-y rounded-xl border px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   disabled={workingKey !== null}
                   maxLength={2000}
@@ -716,7 +718,7 @@ This action will immediately revoke FC Team privileges and return the account to
                     <label className="grid gap-2 text-sm font-medium">
                       Administrative response
 
-                      <textarea
+                      <AutoResizeTextarea
                         className="min-h-24 resize-y rounded-xl border px-4 py-3 font-normal leading-6"
                         disabled={workingKey !== null}
                         maxLength={2000}
@@ -875,7 +877,7 @@ This action will immediately revoke FC Team privileges and return the account to
                       <label className="grid gap-2 text-sm font-medium">
                         Removal justification
 
-                        <textarea
+                        <AutoResizeTextarea
                           className="min-h-24 resize-y rounded-xl border px-4 py-3 font-normal leading-6"
                           disabled={workingKey !== null}
                           maxLength={2000}

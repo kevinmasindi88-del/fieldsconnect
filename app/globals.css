@@ -69,3 +69,18 @@ summary {
     font-size: 16px;
   }
 }
+
+/* Multiline inputs grow with their content, then use native internal scrolling.
+   Keep each field's existing min-height/rows and remove the desktop resize grip. */
+textarea {
+  box-sizing: border-box;
+  resize: none;
+  overflow-y: auto;
+  max-height: max(12rem, min(18rem, 45vh));
+}
+
+@supports (height: 1dvh) {
+  textarea {
+    max-height: max(12rem, min(18rem, 45dvh));
+  }
+}

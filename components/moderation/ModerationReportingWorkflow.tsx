@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
+
 import { useEffect, useMemo, useState } from "react";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/browser";
 
@@ -190,7 +192,7 @@ export function ModerationReportingWorkflow() {
 
         <label className="flex flex-col gap-2 text-sm font-medium">
           Details
-          <textarea
+          <AutoResizeTextarea
             className="min-h-28 rounded-lg border px-3 py-2"
             value={details}
             onChange={(event) => setDetails(event.target.value)}
