@@ -65,6 +65,8 @@ function formatLabel(value: string) {
     .join(" ");
 }
 
+const recruitmentFieldClass = "box-border block w-full min-w-0 max-w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100";
+
 export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {}) {
   const [currentUserId, setCurrentUserId] =
     useState<string | null>(null);
@@ -564,7 +566,7 @@ export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {})
       {isAdmin && (
         <>
           <form
-            className="grid gap-4 rounded-2xl border bg-white p-4 sm:gap-5 sm:p-6 border-slate-200 shadow-sm"
+            className="grid w-full min-w-0 grid-cols-1 gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:gap-5 sm:p-6"
             onSubmit={sendRecruitment}
           >
             <div>
@@ -578,11 +580,11 @@ export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {})
               </p>
             </div>
 
-            <label className="grid gap-2 text-sm font-medium">
+            <label className="grid w-full min-w-0 grid-cols-1 gap-2 text-sm font-medium">
               Search profiles
 
               <input
-                className="rounded-xl border px-4 py-3 font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                className={recruitmentFieldClass}
                 disabled={isWorking}
                 onChange={(event) =>
                   setSearchQuery(event.target.value)
@@ -593,11 +595,11 @@ export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {})
               />
             </label>
 
-            <label className="grid gap-2 text-sm font-medium">
+            <label className="grid w-full min-w-0 grid-cols-1 gap-2 text-sm font-medium">
               Candidate
 
               <select
-                className="rounded-xl border px-4 py-3 font-normal border-slate-200 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-white"
+                className={recruitmentFieldClass}
                 disabled={isWorking}
                 onChange={(event) =>
                   setSelectedCandidateId(event.target.value)
@@ -623,11 +625,11 @@ export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {})
               </select>
             </label>
 
-            <label className="grid gap-2 text-sm font-medium">
+            <label className="grid w-full min-w-0 grid-cols-1 gap-2 text-sm font-medium">
               Invitation message
 
               <AutoResizeTextarea
-                className="min-h-28 resize-none rounded-xl border px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                className={`${recruitmentFieldClass} min-h-28 resize-none leading-6`}
                 disabled={isWorking}
                 maxLength={2000}
                 onChange={(event) =>
@@ -639,7 +641,7 @@ export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {})
             </label>
 
             <button
-              className="min-h-11 w-full rounded-xl bg-gray-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50 sm:w-fit"
+              className="box-border min-h-11 w-full min-w-0 max-w-full rounded-xl bg-gray-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
               disabled={
                 isWorking || !selectedCandidateId
               }
