@@ -2,7 +2,7 @@
 
 import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { MarketReviews, type RatingSummary } from "@/components/market/MarketReviews";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/browser";
@@ -36,6 +36,14 @@ export function MarketWorkflow() {
   const [price, setPrice] = useState("");
   const [skillId, setSkillId] = useState("");
   const [photo, setPhoto] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [photoRemoved, setPhotoRemoved] = useState(false);
+  const [photoError, setPhotoError] = useState("");
+  const photoInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (photoPreview) return () => URL.revokeObjectURL(photoPreview);
+  }, [photoPreview]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
@@ -111,9 +119,34 @@ export function MarketWorkflow() {
     setDescription(row?.description ?? "");
     setPrice(row?.price_minor == null ? "" : String(row.price_minor / 100));
     setSkillId(row?.skill_id ?? "");
-    setPhoto(null);
+    resetPhoto();
     setMessage("");
     setFormOpen(true);
+  }
+
+  function resetPhoto() {
+    setPhoto(null);
+    setPhotoPreview(null);
+    setPhotoRemoved(false);
+    setPhotoError("");
+    if (photoInput.current) photoInput.current.value = "";
+  }
+
+  function choosePhoto(file: File | undefined) {
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || !file.size || file.size > 10 * 1024 * 1024) {
+      setPhotoError("Choose a JPG, PNG or WebP image up to 10 MB.");
+      return;
+    }
+    setPhoto(file);
+    setPhotoPreview(URL.createObjectURL(file));
+    setPhotoRemoved(false);
+    setPhotoError("");
+  }
+
+  function deletePhoto() {
+    resetPhoto();
+    setPhotoRemoved(true);
   }
 
   async function save(event: FormEvent) {
@@ -137,14 +170,14 @@ export function MarketWorkflow() {
         if (error) throw error;
         uploaded = path;
       }
-      const payload = { kind, title: title.trim(), description: description.trim(), price_minor: amount, skill_id: skillId || null, image_path: uploaded ?? editing?.image_path ?? null, updated_at: new Date().toISOString() };
+      const payload = { kind, title: title.trim(), description: description.trim(), price_minor: amount, skill_id: skillId || null, image_path: uploaded ?? (photoRemoved ? null : editing?.image_path ?? null), updated_at: new Date().toISOString() };
       const result = editing
         ? await supabase.from("market_listings").update(payload).eq("id", editing.id).eq("owner_id", userId).select("id").single()
         : await supabase.from("market_listings").insert(payload).select("id").single();
       if (result.error) throw result.error;
       saved = true;
-      if (uploaded && editing?.image_path) await supabase.storage.from(bucket).remove([editing.image_path]);
-      setFormOpen(false); setEditing(null); setPhoto(null);
+      if ((uploaded || photoRemoved) && editing?.image_path) await supabase.storage.from(bucket).remove([editing.image_path]);
+      setFormOpen(false); setEditing(null); resetPhoto();
       await loadListings();
       setMessage("Listing saved.");
     } catch {
@@ -166,6 +199,9 @@ export function MarketWorkflow() {
     finally { setBusy(false); }
   }
 
+  const currentPhotoPath = photoRemoved ? null : editing?.image_path;
+  const displayedPhoto = photoPreview ?? (currentPhotoPath ? images[currentPhotoPath] : undefined);
+  const hasPhoto = Boolean(photo || currentPhotoPath);
   const visible = listings.filter(row => (filter === "all" || row.kind === filter) && (!mine || row.owner_id === userId) && (row.title + " " + row.description).toLowerCase().includes(query.trim().toLowerCase()));
   const detail = listings.find(row => row.id === selected);
   const reviewListing = listings.find(row => row.id === reviewsFor);
@@ -184,14 +220,36 @@ export function MarketWorkflow() {
       </div>
       {message && <p role="status" className="text-sm text-gray-700">{message}</p>}
       {formOpen && <form onSubmit={save} className="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
-        <div className="flex items-center justify-between"><h2 className="font-semibold">{editing ? "Edit listing" : "Create listing"}</h2><button type="button" className={secondary} disabled={busy} onClick={() => setFormOpen(false)}>Cancel</button></div>
+        <div className="flex items-center justify-between"><h2 className="font-semibold">{editing ? "Edit listing" : "Create listing"}</h2><button type="button" className={secondary} disabled={busy} onClick={() => { setFormOpen(false); resetPhoto(); }}>Cancel</button></div>
         <div className="flex gap-2"><button type="button" aria-pressed={kind === "service"} className={kind === "service" ? primary : secondary} onClick={() => setKind("service")}>Offer a service</button><button type="button" aria-pressed={kind === "product"} className={kind === "product" ? primary : secondary} onClick={() => setKind("product")}>Sell a product</button></div>
         <label className="block text-sm font-medium">Title<input required maxLength={160} className={control} value={title} onChange={e => setTitle(e.target.value)} /></label>
         <label className="block text-sm font-medium">Description<AutoResizeTextarea rows={3} className={control} value={description} onChange={e => setDescription(e.target.value)} /></label>
         <label className="block text-sm font-medium">Price (R)<input type="number" min="0" step="0.01" className={control} value={price} onChange={e => setPrice(e.target.value)} placeholder="Optional" /></label>
         <label className="block text-sm font-medium">Related skill<select className={control} value={skillId} onChange={e => setSkillId(e.target.value)}><option value="">None</option>{skills.map(skill => <option key={skill.id} value={skill.id}>{skill.name}</option>)}</select></label>
-        <label className="block text-sm font-medium">Photo<input type="file" accept="image/jpeg,image/png,image/webp" className="mt-1 block w-full text-sm" onChange={e => setPhoto(e.target.files?.[0] ?? null)} /></label>
-        {editing?.image_path && !photo && <p className="text-xs text-gray-500">Current photo will be kept.</p>}
+        <div className="min-w-0 space-y-2">
+          <p className="text-sm font-medium">Photo</p>
+          <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" disabled={busy} onChange={e => {
+            const file = e.currentTarget.files?.[0];
+            e.currentTarget.value = "";
+            choosePhoto(file);
+          }} />
+          {hasPhoto ? (
+            <div className="min-w-0 space-y-2 rounded-lg border border-gray-200 p-3">
+              {displayedPhoto ? <img src={displayedPhoto} alt="Listing photo preview" className="max-h-48 w-full rounded-md bg-gray-50 object-contain" /> : <p className="text-sm text-gray-600">Current photo</p>}
+              {photo && <p className="break-all text-xs text-gray-600">{photo.name}</p>}
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" disabled={busy} className={secondary + " min-h-11 disabled:opacity-50"} onClick={() => photoInput.current?.click()}>Replace</button>
+                <button type="button" disabled={busy} className={secondary + " min-h-11 disabled:opacity-50"} onClick={deletePhoto}>Delete</button>
+              </div>
+            </div>
+          ) : (
+            <button type="button" disabled={busy} className={secondary + " flex min-h-11 w-full items-center justify-center gap-2 border-dashed disabled:opacity-50"} onClick={() => photoInput.current?.click()}>
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></svg>
+              Choose photo
+            </button>
+          )}
+          {photoError && <p role="alert" className="text-xs text-red-700">{photoError}</p>}
+        </div>
         <button type="submit" className={primary} disabled={busy}>{busy ? "Saving..." : "Save listing"}</button>
       </form>}
       {detail && <section className="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
