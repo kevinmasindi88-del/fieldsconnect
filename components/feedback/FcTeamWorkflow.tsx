@@ -1,5 +1,6 @@
 "use client";
 
+import { OperationsCount, OperationsStatus } from "@/components/ui/OperationsIndicators";
 import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
 
 import { useEffect, useMemo, useState } from "react";
@@ -540,7 +541,7 @@ export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {})
 
   return (
     <section className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-3 py-4 sm:gap-6 sm:px-6 sm:py-8">
-      <header>
+      <header className="rounded-2xl border border-slate-200 bg-gradient-to-br from-blue-50 to-white p-4 shadow-sm sm:p-5">
         <h1 className="text-xl font-semibold tracking-tight sm:text-3xl">
           FC Team
         </h1>
@@ -554,7 +555,7 @@ export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {})
       {message && (
         <p
           aria-live="polite"
-          className="rounded-xl border bg-white p-4 text-sm text-gray-700"
+          className="rounded-2xl border bg-white p-4 text-sm text-gray-700 border-slate-200 shadow-sm"
         >
           {message}
         </p>
@@ -563,7 +564,7 @@ export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {})
       {isAdmin && (
         <>
           <form
-            className="grid gap-4 rounded-2xl border bg-white p-4 sm:gap-5 sm:p-6"
+            className="grid gap-4 rounded-2xl border bg-white p-4 sm:gap-5 sm:p-6 border-slate-200 shadow-sm"
             onSubmit={sendRecruitment}
           >
             <div>
@@ -596,7 +597,7 @@ export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {})
               Candidate
 
               <select
-                className="rounded-xl border px-4 py-3 font-normal"
+                className="rounded-xl border px-4 py-3 font-normal border-slate-200 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-white"
                 disabled={isWorking}
                 onChange={(event) =>
                   setSelectedCandidateId(event.target.value)
@@ -626,7 +627,7 @@ export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {})
               Invitation message
 
               <AutoResizeTextarea
-                className="min-h-28 resize-y rounded-xl border px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                className="min-h-28 resize-none rounded-xl border px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                 disabled={isWorking}
                 maxLength={2000}
                 onChange={(event) =>
@@ -653,7 +654,7 @@ export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {})
           <section className="grid gap-3">
             <div>
               <h2 className="text-lg font-semibold sm:text-xl">
-                Awaiting final approval
+                Awaiting final approval<OperationsCount value={awaitingFinalApproval.length} />
               </h2>
 
               <p className="mt-1 text-sm text-gray-600">
@@ -663,7 +664,7 @@ export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {})
             </div>
 
             {awaitingFinalApproval.length === 0 ? (
-              <p className="rounded-xl border border-dashed bg-white p-4 text-sm text-gray-600">
+              <p className="rounded-2xl border border-dashed p-4 text-sm text-gray-600 bg-slate-50 border-slate-200">
                 No invitations are awaiting final approval.
               </p>
             ) : (
@@ -673,7 +674,7 @@ export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {})
 
                 return (
                   <article
-                    className="rounded-xl border bg-white p-4"
+                    className="rounded-2xl border bg-white p-4 border-slate-200 shadow-sm"
                     key={request.id}
                   >
                     <div className="flex flex-wrap items-start justify-between gap-4">
@@ -698,7 +699,7 @@ export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {})
                       </div>
 
                       <button
-                        className="rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                        className="rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 hover:bg-gray-800 transition"
                         disabled={isWorking}
                         onClick={() =>
                           void activateRecruitment(
@@ -719,7 +720,7 @@ export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {})
           <section className="grid gap-3">
             <div>
               <h2 className="text-xl font-semibold">
-                Active FC Team members
+                Active FC Team members<OperationsCount value={activeMembers.length} />
               </h2>
 
               <p className="mt-1 text-sm text-gray-600">
@@ -729,7 +730,7 @@ export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {})
             </div>
 
             {activeMembers.length === 0 ? (
-              <p className="rounded-xl border border-dashed bg-white p-4 text-sm text-gray-600">
+              <p className="rounded-2xl border border-dashed p-4 text-sm text-gray-600 bg-slate-50 border-slate-200">
                 No active FC Team members.
               </p>
             ) : (
@@ -740,7 +741,7 @@ export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {})
 
                   return (
                     <article
-                      className="rounded-xl border bg-white p-4"
+                      className="rounded-2xl border bg-white p-4 border-slate-200 shadow-sm"
                       key={member.user_id}
                     >
                       <h3 className="font-semibold">
@@ -773,7 +774,7 @@ export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {})
         <section className="grid gap-3">
           <div>
             <h2 className="text-xl font-semibold">
-              Active FC Team members
+              Active FC Team members<OperationsCount value={activeMembers.length} />
             </h2>
 
             <p className="mt-1 text-sm text-gray-600">
@@ -782,7 +783,7 @@ export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {})
           </div>
 
           {activeMembers.length === 0 ? (
-            <p className="rounded-xl border border-dashed bg-white p-4 text-sm text-gray-600">
+            <p className="rounded-2xl border border-dashed p-4 text-sm text-gray-600 bg-slate-50 border-slate-200">
               No active FC Team members are available.
             </p>
           ) : (
@@ -793,7 +794,7 @@ export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {})
 
                 return (
                   <article
-                    className="rounded-xl border bg-white p-4"
+                    className="rounded-2xl border bg-white p-4 border-slate-200 shadow-sm"
                     key={member.user_id}
                   >
                     <h3 className="font-semibold">
@@ -826,7 +827,7 @@ export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {})
 
         return (
           <article
-            className="rounded-2xl border bg-white p-4 sm:p-6"
+            className="rounded-2xl border bg-white p-4 sm:p-6 border-slate-200 shadow-sm"
             key={request.id}
           >
             <p className="text-sm font-semibold text-blue-700">
@@ -929,7 +930,7 @@ export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {})
 
             <div className="mt-4 grid gap-2 sm:mt-5 sm:flex sm:flex-wrap sm:gap-3">
               <button
-                className="w-full rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 sm:w-auto"
+                className="w-full rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 sm:w-auto hover:bg-gray-800 transition"
                 disabled={isWorking}
                 onClick={() =>
                   void respondToRecruitment(
@@ -943,7 +944,7 @@ export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {})
               </button>
 
               <button
-                className="w-full rounded-xl border px-4 py-2 text-sm font-semibold disabled:opacity-50 sm:w-auto"
+                className="w-full rounded-xl border px-4 py-2 text-sm font-semibold disabled:opacity-50 sm:w-auto border-slate-200 bg-white"
                 disabled={isWorking}
                 onClick={() =>
                   void respondToRecruitment(
@@ -963,7 +964,7 @@ export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {})
       {!isAdmin &&
         !isActiveFcTeamMember &&
         myPendingRequests.length === 0 && (
-        <p className="rounded-2xl border border-dashed bg-white p-4 text-sm text-gray-600 sm:p-6">
+        <p className="rounded-2xl border border-dashed p-4 text-sm text-gray-600 sm:p-6 bg-slate-50 border-slate-200">
           There are no FC Team invitations requiring your
           response.
         </p>
@@ -986,11 +987,11 @@ export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {})
       {isAdmin && (
         <section className="grid gap-3">
           <h2 className="text-lg font-semibold sm:text-xl">
-            Recruitment history
+            Recruitment history<OperationsCount value={requests.length} />
           </h2>
 
           {requests.length === 0 ? (
-            <p className="rounded-xl border border-dashed bg-white p-4 text-sm text-gray-600">
+            <p className="rounded-2xl border border-dashed p-4 text-sm text-gray-600 bg-slate-50 border-slate-200">
               No FC Team recruitment requests have been sent.
             </p>
           ) : (
@@ -1000,7 +1001,7 @@ export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {})
 
               return (
                 <article
-                  className="rounded-xl border bg-white p-4"
+                  className="rounded-2xl border bg-white p-4 border-slate-200 shadow-sm"
                   key={request.id}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1018,9 +1019,7 @@ export function FcTeamWorkflow({ targetNewsId }: { targetNewsId?: string } = {})
                       </p>
                     </div>
 
-                    <span className="rounded-full border px-3 py-1 text-xs">
-                      {formatLabel(request.status)}
-                    </span>
+                    <OperationsStatus status={request.status}>{formatLabel(request.status)}</OperationsStatus>
                   </div>
                 </article>
               );

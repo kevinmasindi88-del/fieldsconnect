@@ -1,5 +1,6 @@
 "use client";
 
+import { OperationsCount, OperationsStatus } from "@/components/ui/OperationsIndicators";
 import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
 
 import Link from "next/link";
@@ -908,7 +909,7 @@ export function ModerationReview({ ticketId }: { ticketId: string }) {
 
   return (
     <section className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-6 sm:gap-6 sm:p-8">
-      <div>
+      <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-blue-50 to-white p-4 shadow-sm sm:p-5">
         <Link
           className="text-sm font-medium text-blue-700 underline"
           href="/moderation/dashboard"
@@ -929,7 +930,7 @@ export function ModerationReview({ ticketId }: { ticketId: string }) {
           </div>
 
           <div>
-            <span className="font-medium">Status:</span> {ticket.status}
+            <span className="font-medium">Status:</span> <OperationsStatus status={ticket.status} />
           </div>
 
           <div>
@@ -964,7 +965,7 @@ export function ModerationReview({ ticketId }: { ticketId: string }) {
         <h2 className="mb-3 text-lg font-semibold sm:mb-4 sm:text-xl">Reported content</h2>
 
         {ticket.target_type === "mentorship" ? (
-          <div className="rounded-xl border bg-white p-4 text-sm">
+          <div className="rounded-2xl border bg-white p-4 text-sm border-slate-200 shadow-sm">
             {isMentorshipContextLoading ? (
               <p className="text-gray-600">Loading restricted mentorship context...</p>
             ) : mentorshipContextError ? (
@@ -1011,7 +1012,7 @@ export function ModerationReview({ ticketId }: { ticketId: string }) {
               Loading reported comment...
             </p>
           ) : reportedComment ? (
-            <article className="rounded-xl border bg-white p-3 sm:p-4">
+            <article className="rounded-2xl border bg-white p-3 sm:p-4 border-slate-200 shadow-sm">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-semibold">{reportedComment.author_name}</p>
@@ -1032,7 +1033,7 @@ export function ModerationReview({ ticketId }: { ticketId: string }) {
               </div>
 
               {reportedComment.deleted_at ? (
-                <p className="mt-4 rounded-lg border border-dashed p-3 text-sm text-gray-600">
+                <p className="mt-4 rounded-2xl border border-dashed p-3 text-sm text-gray-600 bg-slate-50 border-slate-200">
                   This comment was removed by FCModerators.
                 </p>
               ) : (
@@ -1042,7 +1043,7 @@ export function ModerationReview({ ticketId }: { ticketId: string }) {
               )}
             </article>
           ) : (
-            <p className="rounded-xl border border-dashed p-4 text-sm text-gray-600">
+            <p className="rounded-2xl border border-dashed p-4 text-sm text-gray-600 bg-slate-50 border-slate-200">
               The reported comment could not be found.
             </p>
           )
@@ -1052,7 +1053,7 @@ export function ModerationReview({ ticketId }: { ticketId: string }) {
               Loading reported library resource...
             </p>
           ) : reportedLibraryDocument ? (
-            <article className="rounded-xl border bg-white p-3 sm:p-4">
+            <article className="rounded-2xl border bg-white p-3 sm:p-4 border-slate-200 shadow-sm">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h3 className="text-base font-semibold sm:text-lg">
@@ -1077,7 +1078,7 @@ export function ModerationReview({ ticketId }: { ticketId: string }) {
               </div>
 
               {reportedLibraryDocument.deleted_at ? (
-                <p className="mt-4 rounded-lg border border-dashed p-3 text-sm text-gray-600">
+                <p className="mt-4 rounded-2xl border border-dashed p-3 text-sm text-gray-600 bg-slate-50 border-slate-200">
                   This library resource was removed by FCModerators.
                 </p>
               ) : (
@@ -1231,7 +1232,7 @@ export function ModerationReview({ ticketId }: { ticketId: string }) {
               )}
             </article>
           ) : (
-            <p className="rounded-xl border border-dashed p-4 text-sm text-gray-600">
+            <p className="rounded-2xl border border-dashed p-4 text-sm text-gray-600 bg-slate-50 border-slate-200">
               The reported library resource could not be found or is no longer
               accessible.
             </p>
@@ -1255,12 +1256,12 @@ export function ModerationReview({ ticketId }: { ticketId: string }) {
                 Loading restricted message evidence...
               </p>
             ) : isMessageEvidenceUnavailable ? (
-              <p className="rounded-xl border border-dashed p-4 text-sm text-gray-600">
+              <p className="rounded-2xl border border-dashed p-4 text-sm text-gray-600 bg-slate-50 border-slate-200">
                 Private message evidence is no longer available because this
                 ticket has been resolved.
               </p>
             ) : messageContext.length === 0 ? (
-              <p className="rounded-xl border border-dashed p-4 text-sm text-gray-600">
+              <p className="rounded-2xl border border-dashed p-4 text-sm text-gray-600 bg-slate-50 border-slate-200">
                 No message evidence is available for this ticket.
               </p>
             ) : (
@@ -1317,7 +1318,7 @@ export function ModerationReview({ ticketId }: { ticketId: string }) {
             )}
           </div>
         ) : (
-          <p className="rounded-xl border border-dashed p-4 text-sm text-gray-600">
+          <p className="rounded-2xl border border-dashed p-4 text-sm text-gray-600 bg-slate-50 border-slate-200">
             Review support for {ticket.target_type.replaceAll("_", " ")} will
             be added next.
           </p>
@@ -1329,7 +1330,7 @@ export function ModerationReview({ ticketId }: { ticketId: string }) {
         <label className="mt-4 flex flex-col gap-2 text-sm font-medium">
           Internal moderator notes
           <AutoResizeTextarea
-            className="min-h-32 rounded-lg border px-3 py-2"
+            className="min-h-32 rounded-xl border px-3 py-2 border-slate-200 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-white"
             value={moderatorNotes}
             onChange={(event) => setModeratorNotes(event.target.value)}
             placeholder="Record the review findings and justification. Minimum 10 characters."
@@ -1339,7 +1340,7 @@ export function ModerationReview({ ticketId }: { ticketId: string }) {
 
         <div className="mt-4 grid gap-2 sm:flex sm:flex-wrap sm:gap-3">
           <button
-            className="w-full rounded-lg border px-4 py-2 text-sm font-medium disabled:opacity-50 sm:w-auto"
+            className="w-full rounded-xl border px-4 py-2 text-sm font-medium disabled:opacity-50 sm:w-auto border-slate-200 bg-white"
             disabled={isWorking || ticket.status === "actioned" || ticket.status === "dismissed"}
             onClick={() => takeAction("dismissed")}
             type="button"
@@ -1348,7 +1349,7 @@ export function ModerationReview({ ticketId }: { ticketId: string }) {
           </button>
 
           <button
-            className="w-full rounded-lg bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50 sm:w-auto"
+            className="w-full rounded-xl bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50 sm:w-auto hover:bg-gray-800 transition"
             disabled={isWorking || ticket.status === "actioned" || ticket.status === "dismissed"}
             onClick={() => takeAction("warned")}
             type="button"
@@ -1357,7 +1358,7 @@ export function ModerationReview({ ticketId }: { ticketId: string }) {
           </button>
 
           <button
-            className="w-full rounded-lg border px-4 py-2 text-sm font-medium disabled:opacity-50 sm:w-auto"
+            className="w-full rounded-xl border px-4 py-2 text-sm font-medium disabled:opacity-50 sm:w-auto border-slate-200 bg-white"
             disabled={
               isWorking ||
               ticket.status === "actioned" ||
@@ -1580,7 +1581,7 @@ export function ModerationReview({ ticketId }: { ticketId: string }) {
                 </div>
               </div>
             ) : (
-              <p className="mt-3 rounded-lg border border-dashed p-3 text-sm text-gray-600">
+              <p className="mt-3 rounded-2xl border border-dashed p-3 text-sm text-gray-600 bg-slate-50 border-slate-200">
                 Account suspension controls become available after the ticket
                 is escalated to a senior moderator or administrator.
               </p>
@@ -1607,14 +1608,14 @@ export function ModerationReview({ ticketId }: { ticketId: string }) {
       <div className="rounded-xl border p-3 sm:p-4">
         <div className="grid gap-3 sm:flex sm:items-center sm:justify-between sm:gap-4">
           <div>
-            <h2 className="text-lg font-semibold sm:text-xl">Audit history</h2>
+            <h2 className="text-lg font-semibold sm:text-xl">Audit history<OperationsCount value={auditEntries.length} /></h2>
             <p className="mt-1 text-sm text-gray-600">
               Internal record of moderation decisions for this ticket.
             </p>
           </div>
 
           <button
-            className="w-full rounded-lg border px-3 py-2 text-sm font-medium disabled:opacity-50 sm:w-auto"
+            className="w-full rounded-xl border px-3 py-2 text-sm font-medium disabled:opacity-50 sm:w-auto border-slate-200 bg-white"
             disabled={isAuditLoading}
             onClick={() => loadAuditHistory(ticket.id)}
             type="button"
@@ -1628,7 +1629,7 @@ export function ModerationReview({ ticketId }: { ticketId: string }) {
             Loading audit history...
           </p>
         ) : auditEntries.length === 0 ? (
-          <p className="mt-4 rounded-lg border border-dashed p-3 text-sm text-gray-600 sm:p-4">
+          <p className="mt-4 rounded-2xl border border-dashed p-3 text-sm text-gray-600 sm:p-4 bg-slate-50 border-slate-200">
             No moderation actions have been recorded for this ticket.
           </p>
         ) : (
@@ -1675,7 +1676,7 @@ export function ModerationReview({ ticketId }: { ticketId: string }) {
                   </div>
 
                   {originalBody && (
-                    <details className="mt-4 rounded-lg border bg-white p-3">
+                    <details className="mt-4 rounded-2xl border bg-white p-3 border-slate-200 shadow-sm">
                       <summary className="cursor-pointer text-sm font-medium">
                         View original content snapshot
                       </summary>

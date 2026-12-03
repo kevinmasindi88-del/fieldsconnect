@@ -1,5 +1,6 @@
 "use client";
 
+import { OperationsCount, OperationsStatus } from "@/components/ui/OperationsIndicators";
 import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
 
 import Link from "next/link";
@@ -281,10 +282,10 @@ export function RoleNominationWorkflow() {
         </p>
       </div>
 
-      {message && <p className="rounded-xl border bg-white p-4 text-sm text-gray-700">{message}</p>}
+      {message && <p className="rounded-2xl border bg-white p-4 text-sm text-gray-700 border-slate-200 shadow-sm">{message}</p>}
 
       {canNominate && (
-        <form onSubmit={submitNomination} className="grid gap-3 rounded-2xl border bg-white p-4 sm:gap-4 sm:p-5">
+        <form onSubmit={submitNomination} className="grid gap-3 rounded-2xl border bg-white p-4 sm:gap-4 sm:p-5 border-slate-200 shadow-sm">
           <div>
             <h2 className="text-lg font-semibold sm:text-xl">Create nomination</h2>
             <p className="mt-1 text-sm text-gray-600">Record why this person is strategically suited to the proposed role.</p>
@@ -293,7 +294,7 @@ export function RoleNominationWorkflow() {
           <label className="grid gap-2 text-sm font-medium">
             Candidate
             <select
-              className="rounded-lg border px-3 py-2"
+              className="rounded-xl border px-3 py-2 border-slate-200 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-white"
               value={selectedNomineeId}
               onChange={(event) => setSelectedNomineeId(event.target.value)}
               required
@@ -311,7 +312,7 @@ export function RoleNominationWorkflow() {
           <label className="grid gap-2 text-sm font-medium">
             Proposed role
             <select
-              className="rounded-lg border px-3 py-2"
+              className="rounded-xl border px-3 py-2 border-slate-200 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-white"
               value={proposedRole}
               onChange={(event) => setProposedRole(event.target.value as ProposedRole)}
             >
@@ -324,7 +325,7 @@ export function RoleNominationWorkflow() {
           <label className="grid gap-2 text-sm font-medium">
             Justification
             <AutoResizeTextarea
-              className="min-h-28 rounded-lg border px-3 py-2"
+              className="min-h-28 rounded-xl border px-3 py-2 border-slate-200 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-white"
               value={justification}
               onChange={(event) => setJustification(event.target.value)}
               placeholder="Explain the candidate's judgement, conduct, reliability and strategic suitability."
@@ -339,7 +340,7 @@ export function RoleNominationWorkflow() {
           <label className="grid gap-2 text-sm font-medium">
             Evidence or observations
             <AutoResizeTextarea
-              className="min-h-20 rounded-lg border px-3 py-2"
+              className="min-h-20 rounded-xl border px-3 py-2 border-slate-200 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-white"
               value={evidenceNotes}
               onChange={(event) => setEvidenceNotes(event.target.value)}
               placeholder="Optional examples supporting the nomination."
@@ -350,7 +351,7 @@ export function RoleNominationWorkflow() {
             <label className="grid gap-2 text-sm font-medium">
               Expected availability
               <select
-                className="rounded-lg border px-3 py-2"
+                className="rounded-xl border px-3 py-2 border-slate-200 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-white"
                 value={availability}
                 onChange={(event) => setAvailability(event.target.value)}
                 required
@@ -365,7 +366,7 @@ export function RoleNominationWorkflow() {
             <label className="grid gap-2 text-sm font-medium">
               Known conflict considerations
               <input
-                className="rounded-lg border px-3 py-2"
+                className="rounded-xl border px-3 py-2 border-slate-200 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-white"
                 value={conflictNotes}
                 onChange={(event) => setConflictNotes(event.target.value)}
                 placeholder="None known, or describe briefly"
@@ -380,7 +381,7 @@ export function RoleNominationWorkflow() {
           )}
 
           <button
-            className="w-full rounded-lg bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50 sm:w-fit"
+            className="w-full rounded-xl bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50 sm:w-fit hover:bg-gray-800 transition"
             disabled={isWorking || !nominationReady}
             type="submit"
           >
@@ -392,7 +393,7 @@ export function RoleNominationWorkflow() {
       {myPendingNominations.map((nomination) => {
         const nominator = profileById.get(nomination.nominated_by);
         return (
-          <article key={nomination.id} className="rounded-2xl border bg-white p-4 sm:p-5">
+          <article key={nomination.id} className="rounded-2xl border bg-white p-4 sm:p-5 border-slate-200 shadow-sm">
             <p className="text-sm font-medium text-blue-700">Private nomination from FCModerators</p>
             <h2 className="mt-1 text-lg font-semibold leading-snug sm:text-xl">You have been nominated as {formatRole(nomination.proposed_role)}</h2>
             <p className="mt-2 text-sm text-gray-600">
@@ -401,7 +402,7 @@ export function RoleNominationWorkflow() {
 
             <div className="mt-4 flex flex-wrap gap-3">
               <Link
-                className="rounded-lg border px-4 py-2 text-sm font-medium"
+                className="rounded-xl border px-4 py-2 text-sm font-medium border-slate-200 bg-white"
                 href="/code-of-conduct"
                 target="_blank"
               >
@@ -440,7 +441,7 @@ export function RoleNominationWorkflow() {
 
             <div className="mt-5 grid gap-2 sm:flex sm:flex-wrap sm:gap-3">
               <button
-                className="w-full rounded-lg bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50 sm:w-auto"
+                className="w-full rounded-xl bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50 sm:w-auto hover:bg-gray-800 transition"
                 disabled={isWorking}
                 onClick={() => void respondToNomination(nomination.id, true)}
                 type="button"
@@ -448,7 +449,7 @@ export function RoleNominationWorkflow() {
                 Accept nomination
               </button>
               <button
-                className="w-full rounded-lg border px-4 py-2 text-sm font-medium disabled:opacity-50 sm:w-auto"
+                className="w-full rounded-xl border px-4 py-2 text-sm font-medium disabled:opacity-50 sm:w-auto border-slate-200 bg-white"
                 disabled={isWorking}
                 onClick={() => void respondToNomination(nomination.id, false)}
                 type="button"
@@ -463,17 +464,17 @@ export function RoleNominationWorkflow() {
       {currentRole === "admin" && (
         <section className="grid gap-3">
           <div>
-            <h2 className="text-lg font-semibold sm:text-xl">Awaiting final approval</h2>
+            <h2 className="text-lg font-semibold sm:text-xl">Awaiting final approval<OperationsCount value={awaitingApproval.length} /></h2>
             <p className="mt-1 text-sm text-gray-600">Accepted nominations remain inactive until you approve them.</p>
           </div>
 
           {awaitingApproval.length === 0 ? (
-            <p className="rounded-xl border border-dashed p-3 text-sm text-gray-600 sm:p-4">No nominations are awaiting final approval.</p>
+            <p className="rounded-2xl border border-dashed p-3 text-sm text-gray-600 sm:p-4 bg-slate-50 border-slate-200">No nominations are awaiting final approval.</p>
           ) : (
             awaitingApproval.map((nomination) => {
               const nominee = profileById.get(nomination.nominee_id);
               return (
-                <article key={nomination.id} className="rounded-xl border bg-white p-3 sm:p-4">
+                <article key={nomination.id} className="rounded-2xl border bg-white p-3 sm:p-4 border-slate-200 shadow-sm">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
                       <h3 className="font-semibold">{nominee?.display_name ?? "Candidate"}</h3>
@@ -481,7 +482,7 @@ export function RoleNominationWorkflow() {
                       <p className="mt-2 max-w-2xl text-sm text-gray-700">{nomination.justification}</p>
                     </div>
                     <button
-                      className="w-full rounded-lg bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50 sm:w-auto"
+                      className="w-full rounded-xl bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50 sm:w-auto hover:bg-gray-800 transition"
                       disabled={isWorking}
                       onClick={() => void approveNomination(nomination.id)}
                       type="button"
@@ -497,20 +498,20 @@ export function RoleNominationWorkflow() {
       )}
 
       <section className="grid gap-3">
-        <h2 className="text-lg font-semibold sm:text-xl">Nomination history</h2>
+        <h2 className="text-lg font-semibold sm:text-xl">Nomination history<OperationsCount value={nominations.length} /></h2>
         {nominations.length === 0 ? (
-          <p className="rounded-xl border border-dashed p-3 text-sm text-gray-600 sm:p-4">No nomination records are visible to this account.</p>
+          <p className="rounded-2xl border border-dashed p-3 text-sm text-gray-600 sm:p-4 bg-slate-50 border-slate-200">No nomination records are visible to this account.</p>
         ) : (
           nominations.map((nomination) => {
             const nominee = profileById.get(nomination.nominee_id);
             return (
-              <article key={nomination.id} className="rounded-xl border bg-white p-3 text-sm sm:p-4">
+              <article key={nomination.id} className="rounded-2xl border bg-white p-3 text-sm sm:p-4 border-slate-200 shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <p className="font-semibold">{nominee?.display_name ?? "Candidate"}</p>
                     <p className="text-gray-600">{formatRole(nomination.proposed_role)}</p>
                   </div>
-                  <span className="rounded-full border px-3 py-1 text-xs">{formatRole(nomination.status)}</span>
+                  <OperationsStatus status={nomination.status}>{formatRole(nomination.status)}</OperationsStatus>
                 </div>
               </article>
             );

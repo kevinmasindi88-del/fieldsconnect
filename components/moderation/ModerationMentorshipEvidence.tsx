@@ -1,5 +1,6 @@
 "use client";
 
+import { OperationsCount } from "@/components/ui/OperationsIndicators";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
@@ -64,8 +65,8 @@ function EvidenceSection({
   render: (item: Record<string, unknown>) => React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border bg-white p-4 sm:p-5">
-      <h2 className="text-lg font-semibold">{title} ({items.length})</h2>
+    <section className="rounded-2xl border bg-white p-4 sm:p-5 border-slate-200 shadow-sm">
+      <h2 className="text-lg font-semibold">{title}<OperationsCount value={items.length} /></h2>
       {items.length ? (
         <div className="mt-4 space-y-3">
           {items.map((item, index) => (
@@ -136,7 +137,7 @@ export function ModerationMentorshipEvidence({ ticketId }: { ticketId: string })
       {error && <p role="alert" className="rounded-xl border border-red-200 p-4 text-sm text-red-700">{error}</p>}
       {evidence && (
         <>
-          <section className="rounded-2xl border bg-white p-4 sm:p-5">
+          <section className="rounded-2xl border bg-white p-4 sm:p-5 border-slate-200 shadow-sm">
             <h2 className="text-xl font-semibold">{evidence.cycle.field}</h2>
             <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
               {([

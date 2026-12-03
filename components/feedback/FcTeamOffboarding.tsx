@@ -1,5 +1,6 @@
 "use client";
 
+import { OperationsCount, OperationsStatus } from "@/components/ui/OperationsIndicators";
 import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
 
 import { useEffect, useMemo, useState } from "react";
@@ -542,7 +543,7 @@ This action will immediately revoke FC Team privileges and return the account to
 
   if (isLoading) {
     return (
-      <section className="rounded-2xl border bg-white p-4 sm:p-5">
+      <section className="rounded-2xl border bg-white p-4 sm:p-5 border-slate-200 shadow-sm">
         <p className="text-sm text-gray-600">
           Loading membership controls...
         </p>
@@ -559,14 +560,14 @@ This action will immediately revoke FC Team privileges and return the account to
       {message && (
         <p
           aria-live="polite"
-          className="rounded-xl border bg-white p-4 text-sm text-gray-700"
+          className="rounded-2xl border bg-white p-4 text-sm text-gray-700 border-slate-200 shadow-sm"
         >
           {message}
         </p>
       )}
 
       {!isAdmin && isActiveMember && (
-        <section className="grid gap-3 rounded-2xl border bg-white p-4 sm:gap-4 sm:p-6">
+        <section className="grid gap-3 rounded-2xl border bg-white p-4 sm:gap-4 sm:p-6 border-slate-200 shadow-sm">
           <div>
             <h2 className="text-lg font-semibold sm:text-xl">
               FC Team membership
@@ -593,7 +594,7 @@ This action will immediately revoke FC Team privileges and return the account to
                 Reason for leaving
 
                 <AutoResizeTextarea
-                  className="min-h-28 resize-y rounded-xl border px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                  className="min-h-28 resize-none rounded-xl border px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   disabled={workingKey !== null}
                   maxLength={2000}
                   onChange={(event) =>
@@ -623,7 +624,7 @@ This action will immediately revoke FC Team privileges and return the account to
           {myRequests.length > 0 && (
             <div className="grid gap-3 border-t pt-5">
               <h3 className="font-semibold">
-                Request history
+                Request history<OperationsCount value={myRequests.length} />
               </h3>
 
               {myRequests.map((request) => (
@@ -632,9 +633,7 @@ This action will immediately revoke FC Team privileges and return the account to
                   key={request.id}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <span className="font-medium">
-                      {formatLabel(request.status)}
-                    </span>
+                    <OperationsStatus status={request.status}>{formatLabel(request.status)}</OperationsStatus>
 
                     <span className="text-xs text-gray-500">
                       {new Date(
@@ -648,7 +647,7 @@ This action will immediately revoke FC Team privileges and return the account to
                   </p>
 
                   {request.admin_response && (
-                    <p className="mt-3 rounded-lg border bg-white p-3 leading-6 text-gray-700">
+                    <p className="mt-3 rounded-2xl border bg-white p-3 leading-6 text-gray-700 border-slate-200 shadow-sm">
                       <strong>Administrator response:</strong>{" "}
                       {request.admin_response}
                     </p>
@@ -665,7 +664,7 @@ This action will immediately revoke FC Team privileges and return the account to
           <section className="grid gap-4">
             <div>
               <h2 className="text-lg font-semibold sm:text-xl">
-                Pending leave requests
+                Pending leave requests<OperationsCount value={pendingRequests.length} />
               </h2>
 
               <p className="mt-1 text-sm text-gray-600">
@@ -674,7 +673,7 @@ This action will immediately revoke FC Team privileges and return the account to
             </div>
 
             {pendingRequests.length === 0 ? (
-              <p className="rounded-xl border border-dashed bg-white p-4 text-sm text-gray-600">
+              <p className="rounded-2xl border border-dashed p-4 text-sm text-gray-600 bg-slate-50 border-slate-200">
                 No FC Team leave requests are awaiting review.
               </p>
             ) : (
@@ -687,7 +686,7 @@ This action will immediately revoke FC Team privileges and return the account to
 
                 return (
                   <article
-                    className="grid gap-3 rounded-2xl border bg-white p-4 sm:gap-4 sm:p-5"
+                    className="grid gap-3 rounded-2xl border bg-white p-4 sm:gap-4 sm:p-5 border-slate-200 shadow-sm"
                     key={request.id}
                   >
                     <div>
@@ -719,7 +718,7 @@ This action will immediately revoke FC Team privileges and return the account to
                       Administrative response
 
                       <AutoResizeTextarea
-                        className="min-h-24 resize-y rounded-xl border px-4 py-3 font-normal leading-6"
+                        className="min-h-24 resize-none rounded-xl border px-4 py-3 font-normal leading-6 border-slate-200 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-white"
                         disabled={workingKey !== null}
                         maxLength={2000}
                         onChange={(event) =>
@@ -737,7 +736,7 @@ This action will immediately revoke FC Team privileges and return the account to
 
                     <div className="grid gap-2 sm:flex sm:flex-wrap sm:gap-3">
                       <button
-                        className="w-full rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 sm:w-auto"
+                        className="w-full rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 sm:w-auto hover:bg-gray-800 transition"
                         disabled={workingKey !== null}
                         onClick={() =>
                           void reviewLeaveRequest(
@@ -753,7 +752,7 @@ This action will immediately revoke FC Team privileges and return the account to
                       </button>
 
                       <button
-                        className="w-full rounded-xl border px-4 py-2 text-sm font-semibold disabled:opacity-50 sm:w-auto"
+                        className="w-full rounded-xl border px-4 py-2 text-sm font-semibold disabled:opacity-50 sm:w-auto border-slate-200 bg-white"
                         disabled={workingKey !== null}
                         onClick={() =>
                           void reviewLeaveRequest(
@@ -801,7 +800,7 @@ This action will immediately revoke FC Team privileges and return the account to
 
                   return (
                     <article
-                      className="grid gap-3 rounded-2xl border bg-white p-4 sm:gap-4 sm:p-5"
+                      className="grid gap-3 rounded-2xl border bg-white p-4 sm:gap-4 sm:p-5 border-slate-200 shadow-sm"
                       key={member.user_id}
                     >
                       <div>
@@ -828,7 +827,7 @@ This action will immediately revoke FC Team privileges and return the account to
                         Reason category
 
                         <select
-                          className="rounded-xl border px-4 py-3 font-normal"
+                          className="rounded-xl border px-4 py-3 font-normal border-slate-200 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-white"
                           disabled={workingKey !== null}
                           onChange={(event) =>
                             setRemovalCategories((current) => ({
@@ -878,7 +877,7 @@ This action will immediately revoke FC Team privileges and return the account to
                         Removal justification
 
                         <AutoResizeTextarea
-                          className="min-h-24 resize-y rounded-xl border px-4 py-3 font-normal leading-6"
+                          className="min-h-24 resize-none rounded-xl border px-4 py-3 font-normal leading-6 border-slate-200 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-white"
                           disabled={workingKey !== null}
                           maxLength={2000}
                           onChange={(event) =>

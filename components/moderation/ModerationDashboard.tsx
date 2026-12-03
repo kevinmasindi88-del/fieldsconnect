@@ -741,8 +741,8 @@ export function ModerationDashboard() {
 
   return (
     <section className="mx-auto grid w-full max-w-7xl gap-5 px-4 py-6 sm:gap-6 sm:px-6 sm:py-8 lg:grid-cols-[360px_minmax(0,1fr)]">
-      <div className="space-y-4">
-        <div>
+      <div className="min-w-0 space-y-4">
+        <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-blue-50 to-white p-4 shadow-sm">
           <p className="text-sm font-medium text-blue-700">
             Role: {role.replaceAll("_", " ")}
           </p>
@@ -760,7 +760,7 @@ export function ModerationDashboard() {
           </p>
         )}
 
-        <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3">
           <SummaryCard
             label="My queue"
             value={ticketCounts.my_queue}
@@ -835,7 +835,7 @@ export function ModerationDashboard() {
               className={[
                 "rounded-full border px-3 py-2 text-sm font-medium",
                 ticketFilter === value
-                  ? "border-blue-700 bg-blue-700 text-white"
+                  ? "border-gray-950 bg-gray-950 text-white"
                   : "bg-white text-gray-700 hover:bg-gray-50",
               ].join(" ")}
               onClick={() => {
@@ -845,7 +845,7 @@ export function ModerationDashboard() {
               type="button"
             >
               {label}
-              <span className="ml-2 text-xs opacity-75">
+              <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${ticketFilter === value ? "bg-white/20 text-white" : "bg-blue-100 text-blue-700"}`}>
                 {ticketCounts[value]}
               </span>
             </button>
@@ -856,7 +856,7 @@ export function ModerationDashboard() {
           <label className="flex flex-col gap-1 text-sm font-medium">
             Search tickets
             <input
-              className="rounded-lg border px-3 py-2 font-normal"
+              className="rounded-xl border px-3 py-2 font-normal border-slate-200 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-white"
               onChange={(event) => {
                 setSearchQuery(event.target.value);
                 setSelectedTicketId(null);
@@ -870,7 +870,7 @@ export function ModerationDashboard() {
           <label className="flex flex-col gap-1 text-sm font-medium">
             Sort
             <select
-              className="rounded-lg border px-3 py-2 font-normal"
+              className="rounded-xl border px-3 py-2 font-normal border-slate-200 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-white"
               onChange={(event) =>
                 setTicketSort(event.target.value as TicketSort)
               }
@@ -889,17 +889,17 @@ export function ModerationDashboard() {
 
         <div className="grid max-h-[190px] gap-3 overflow-y-auto pr-2">
           {visibleTickets.length === 0 ? (
-            <p className="rounded-xl border border-dashed p-3 text-sm text-gray-600 sm:p-4">
+            <p className="rounded-2xl border border-dashed p-3 text-sm text-gray-600 sm:p-4 bg-slate-50 border-slate-200">
               No tickets match this filter.
             </p>
           ) : (
             visibleTickets.map((ticket) => (
               <button
                 key={ticket.id}
-                className={`rounded-xl border p-3 text-left sm:p-4 ${
+                className={`min-w-0 rounded-2xl border p-3 text-left shadow-sm sm:p-4 ${
                   selectedTicketId === ticket.id
-                    ? "bg-gray-100"
-                    : "bg-white"
+                    ? "border-blue-200 bg-blue-50"
+                    : "border-slate-200 bg-white hover:bg-slate-50"
                 }`}
                 onClick={() => {
                   setSelectedTicketId(ticket.id);
@@ -941,7 +941,7 @@ export function ModerationDashboard() {
         </div>
       </div>
 
-      <div className="rounded-2xl border bg-white p-4 sm:p-6">
+      <div className="rounded-2xl border bg-white p-4 sm:p-6 border-slate-200 shadow-sm">
         {!selectedTicket ? (
           <p className="text-sm text-gray-600">
             Select a ticket to review its details.
@@ -1021,7 +1021,7 @@ export function ModerationDashboard() {
                 <label className="flex w-full min-w-0 flex-col gap-2 text-sm font-medium sm:min-w-64 sm:w-auto">
                   Assign to
                   <select
-                    className="rounded-lg border px-3 py-2"
+                    className="rounded-xl border px-3 py-2 border-slate-200 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-white"
                     value={selectedAssigneeId}
                     onChange={(event) =>
                       setSelectedAssigneeId(event.target.value)
@@ -1076,7 +1076,7 @@ export function ModerationDashboard() {
               </p>
             </div>
 
-            <section className="rounded-xl border bg-white p-3 sm:p-4">
+            <section className="rounded-2xl border bg-white p-3 sm:p-4 border-slate-200 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="font-semibold">Related reports</h3>
@@ -1093,7 +1093,7 @@ export function ModerationDashboard() {
               </div>
 
               {relatedTickets.length === 0 ? (
-                <p className="mt-4 rounded-lg border border-dashed p-3 text-sm text-gray-600">
+                <p className="mt-4 rounded-2xl border border-dashed p-3 text-sm text-gray-600 bg-slate-50 border-slate-200">
                   No other reports have been submitted for this target.
                 </p>
               ) : (
@@ -1225,7 +1225,7 @@ export function ModerationDashboard() {
                 )}
             </section>
 
-            <section className="rounded-xl border bg-white p-3 sm:p-4">
+            <section className="rounded-2xl border bg-white p-3 sm:p-4 border-slate-200 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="font-semibold">Case history</h3>
@@ -1261,7 +1261,7 @@ export function ModerationDashboard() {
                 </p>
               ) : actionLogs.length === 0 &&
                 !selectedTicketSuspension?.revoked_at ? (
-                <p className="mt-4 rounded-lg border border-dashed p-3 text-sm text-gray-600">
+                <p className="mt-4 rounded-2xl border border-dashed p-3 text-sm text-gray-600 bg-slate-50 border-slate-200">
                   No moderation actions have been recorded for this ticket yet.
                 </p>
               ) : (
@@ -1350,10 +1350,10 @@ function SummaryCard({
   onClick?: () => void;
 }) {
   const className = [
-    "rounded-xl border p-3 text-left sm:p-4",
-    active ? "border-blue-700 bg-blue-700 text-white" : "bg-white",
-    onClick ? "cursor-pointer hover:bg-gray-50" : "",
-    active && onClick ? "hover:bg-blue-800" : "",
+    "min-w-0 rounded-2xl border p-3 text-left shadow-sm sm:p-4",
+    active ? "border-gray-950 bg-gray-950 text-white" : "border-slate-200 bg-white",
+    onClick ? "cursor-pointer transition" : "",
+    onClick ? (active ? "hover:bg-gray-800" : "hover:bg-slate-50") : "",
   ].join(" ");
 
   const content = (
@@ -1362,7 +1362,7 @@ function SummaryCard({
         {label}
       </p>
 
-      <p className="mt-1 text-xl font-semibold sm:text-2xl">{value}</p>
+      <p className={`mt-2 inline-flex rounded-full px-2.5 py-0.5 text-sm font-semibold tabular-nums ${active ? "bg-white/20 text-white" : "bg-blue-100 text-blue-700"}`}>{value}</p>
     </>
   );
 

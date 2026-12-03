@@ -1,5 +1,6 @@
 "use client";
 
+import { OperationsCount, OperationsStatus } from "@/components/ui/OperationsIndicators";
 import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
 
 import { useEffect, useMemo, useState } from "react";
@@ -599,8 +600,8 @@ export function FcNewsWorkflow({
   }
 
   return (
-    <section className="grid gap-4 rounded-2xl border bg-white p-3 sm:gap-6 sm:p-6">
-      <div>
+    <section className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:gap-6 sm:p-6">
+      <div className="rounded-xl bg-gradient-to-br from-blue-50 to-white p-3 sm:p-4">
         <p className="text-sm font-semibold text-blue-700">
           Official FieldsConnect updates
         </p>
@@ -629,7 +630,7 @@ export function FcNewsWorkflow({
 
       {isActiveFcTeamMember && (!targetNewsId || editingId === targetNewsId) && (
         <form
-          className="grid gap-3 rounded-xl border p-3 sm:p-4"
+          className="grid min-w-0 gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4"
           onSubmit={
             editingId
               ? saveEdit
@@ -652,12 +653,12 @@ export function FcNewsWorkflow({
               <img src={imagePreview} alt="FC News image preview" className="max-h-64 w-full rounded-xl border object-contain" />
             ) : imagePath ? <PostRichContent body="" imagePath={imagePath} /> : null}
             <div className="flex flex-wrap items-center gap-2">
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium border-slate-200 bg-white">
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-5 w-5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
                 {imageFile || imagePath ? "Replace image" : "Add image"}
                 <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={isWorking} onChange={(event) => { selectImage(event.target.files?.[0]); event.target.value = ""; }} />
               </label>
-              {(imageFile || imagePath) && <button type="button" className="rounded-lg border px-3 py-2 text-sm" disabled={isWorking} onClick={() => { setImageFile(null); setImagePath(null); }}>Remove</button>}
+              {(imageFile || imagePath) && <button type="button" className="rounded-xl border px-3 py-2 text-sm border-slate-200 bg-white" disabled={isWorking} onClick={() => { setImageFile(null); setImagePath(null); }}>Remove</button>}
             </div>
           </div>
 
@@ -681,7 +682,7 @@ export function FcNewsWorkflow({
             News
 
             <AutoResizeTextarea
-              className="min-h-40 resize-y rounded-xl border px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+              className="min-h-40 resize-none rounded-xl border px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
               disabled={isWorking}
               maxLength={10000}
               onChange={(event) =>
@@ -695,7 +696,7 @@ export function FcNewsWorkflow({
 
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             <button
-              className="min-h-11 w-full rounded-xl bg-gray-950 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50 sm:w-auto"
+              className="min-h-11 w-full rounded-xl bg-gray-950 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50 sm:w-auto hover:bg-gray-800 transition"
               disabled={isWorking}
               type="submit"
             >
@@ -722,7 +723,7 @@ export function FcNewsWorkflow({
         <section className="grid gap-3">
           <div>
             <h3 className="break-words font-semibold">
-              My FC News
+              My FC News<OperationsCount value={authoredItems.length} />
             </h3>
 
             <p className="mt-1 text-sm text-gray-600">
@@ -736,13 +737,13 @@ export function FcNewsWorkflow({
               Loading FC News...
             </p>
           ) : authoredItems.length === 0 ? (
-            <p className="rounded-xl border border-dashed p-4 text-sm text-gray-600">
+            <p className="rounded-2xl border border-dashed p-4 text-sm text-gray-600 bg-slate-50 border-slate-200">
               You have not created any FC News yet.
             </p>
           ) : (
             authoredItems.map((item) => (
               <article
-                className="grid gap-3 rounded-xl border p-3 sm:p-4"
+                className="grid min-w-0 gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4"
                 key={item.id}
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -759,11 +760,7 @@ export function FcNewsWorkflow({
                     </p>
                   </div>
 
-                  <span className="rounded-full border px-3 py-1 text-xs font-medium">
-                    {formatStatus(
-                      item.status
-                    )}
-                  </span>
+                  <OperationsStatus status={item.status}>{formatStatus(item.status)}</OperationsStatus>
                 </div>
 
                 {item.image_path && <PostRichContent body="" imagePath={item.image_path} />}
@@ -803,7 +800,7 @@ export function FcNewsWorkflow({
                   ) && (
                     <>
                       <button
-                        className="min-h-11 w-full rounded-xl border px-4 py-2 text-sm font-semibold disabled:opacity-50 sm:w-auto"
+                        className="min-h-11 w-full rounded-xl border px-4 py-2 text-sm font-semibold disabled:opacity-50 sm:w-auto border-slate-200 bg-white"
                         disabled={isWorking}
                         onClick={() =>
                           beginEditing(item)
@@ -814,7 +811,7 @@ export function FcNewsWorkflow({
                       </button>
 
                       <button
-                        className="min-h-11 w-full rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 sm:w-auto"
+                        className="min-h-11 w-full rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 sm:w-auto hover:bg-gray-800 transition"
                         disabled={isWorking}
                         onClick={() =>
                           void submitForReview(
@@ -831,7 +828,7 @@ export function FcNewsWorkflow({
                   {item.status ===
                     "approved" && (
                     <button
-                      className="min-h-11 w-full rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 sm:w-auto"
+                      className="min-h-11 w-full rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 sm:w-auto hover:bg-gray-800 transition"
                       disabled={isWorking}
                       onClick={() =>
                         void publishNews(
@@ -855,7 +852,7 @@ export function FcNewsWorkflow({
                     "published" &&
                     item.published_post_id && (
                       <button
-                        className="min-h-11 w-full rounded-xl border px-4 py-2 text-sm font-semibold sm:w-auto"
+                        className="min-h-11 w-full rounded-xl border px-4 py-2 text-sm font-semibold sm:w-auto border-slate-200 bg-white"
                         onClick={() =>
                           router.push(
                             `/post/${item.published_post_id}`
@@ -877,7 +874,7 @@ export function FcNewsWorkflow({
         <section className="grid gap-3">
           <div>
             <h3 className="break-words font-semibold">
-              FC News review queue
+              FC News review queue<OperationsCount value={reviewQueue.length} />
             </h3>
 
             <p className="mt-1 text-sm text-gray-600">
@@ -891,7 +888,7 @@ export function FcNewsWorkflow({
               Loading review queue...
             </p>
           ) : reviewQueue.length === 0 ? (
-            <p className="rounded-xl border border-dashed p-4 text-sm text-gray-600">
+            <p className="rounded-2xl border border-dashed p-4 text-sm text-gray-600 bg-slate-50 border-slate-200">
               No FC News is awaiting review.
             </p>
           ) : (
@@ -902,7 +899,7 @@ export function FcNewsWorkflow({
 
               return (
                 <article
-                  className="grid gap-3 rounded-xl border p-3 sm:p-4"
+                  className="grid min-w-0 gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4"
                   key={item.id}
                 >
                   <div>
@@ -944,7 +941,7 @@ export function FcNewsWorkflow({
                         Review comments
 
                         <AutoResizeTextarea
-                          className="min-h-24 resize-y rounded-xl border px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                          className="min-h-24 resize-none rounded-xl border px-4 py-3 font-normal leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                           disabled={isWorking}
                           maxLength={5000}
                           onChange={(
@@ -973,7 +970,7 @@ export function FcNewsWorkflow({
 
                       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                         <button
-                          className="min-h-11 w-full rounded-xl border px-4 py-2 text-sm font-semibold disabled:opacity-50 sm:w-auto"
+                          className="min-h-11 w-full rounded-xl border px-4 py-2 text-sm font-semibold disabled:opacity-50 sm:w-auto border-slate-200 bg-white"
                           disabled={isWorking}
                           onClick={() =>
                             void reviewNews(
@@ -987,7 +984,7 @@ export function FcNewsWorkflow({
                         </button>
 
                         <button
-                          className="min-h-11 w-full rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 sm:w-auto"
+                          className="min-h-11 w-full rounded-xl bg-gray-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 sm:w-auto hover:bg-gray-800 transition"
                           disabled={isWorking}
                           onClick={() =>
                             void reviewNews(

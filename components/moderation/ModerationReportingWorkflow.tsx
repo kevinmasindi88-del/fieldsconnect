@@ -1,5 +1,6 @@
 "use client";
 
+import { OperationsCount, OperationsStatus } from "@/components/ui/OperationsIndicators";
 import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
 
 import { useEffect, useMemo, useState } from "react";
@@ -151,13 +152,13 @@ export function ModerationReportingWorkflow() {
     <section className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-3 sm:gap-8 sm:p-8">
       {message && <p className="rounded-lg border p-3 text-sm text-gray-700">{message}</p>}
 
-      <form onSubmit={submitReport} className="flex flex-col gap-4 rounded-xl border p-4">
+      <form onSubmit={submitReport} className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <h2 className="text-lg font-semibold sm:text-xl">Submit report</h2>
 
         <label className="flex flex-col gap-2 text-sm font-medium">
           Profile name
           <select
-            className="rounded-lg border px-3 py-2"
+            className="rounded-xl border px-3 py-2 border-slate-200 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-white"
             value={selectedProfileId}
             onChange={(event) => setSelectedProfileId(event.target.value)}
             required
@@ -178,7 +179,7 @@ export function ModerationReportingWorkflow() {
         <label className="flex flex-col gap-2 text-sm font-medium">
           Reason
           <select
-            className="rounded-lg border px-3 py-2"
+            className="rounded-xl border px-3 py-2 border-slate-200 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-white"
             value={reason}
             onChange={(event) => setReason(event.target.value)}
           >
@@ -193,7 +194,7 @@ export function ModerationReportingWorkflow() {
         <label className="flex flex-col gap-2 text-sm font-medium">
           Details
           <AutoResizeTextarea
-            className="min-h-28 rounded-lg border px-3 py-2"
+            className="min-h-28 rounded-xl border px-3 py-2 border-slate-200 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-white"
             value={details}
             onChange={(event) => setDetails(event.target.value)}
             placeholder="Describe what happened and mention the relevant post or content."
@@ -201,7 +202,7 @@ export function ModerationReportingWorkflow() {
         </label>
 
         <button
-          className="w-full rounded-lg bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50 sm:w-fit"
+          className="w-full rounded-xl bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50 sm:w-fit hover:bg-gray-800 transition"
           disabled={!selectedProfileId || !reason.trim() || isWorking}
           type="submit"
         >
@@ -210,12 +211,12 @@ export function ModerationReportingWorkflow() {
       </form>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold sm:text-xl">My submitted reports</h2>
+        <h2 className="text-lg font-semibold sm:text-xl">My submitted reports<OperationsCount value={reports.length} /></h2>
 
         {isLoading ? (
           <p className="text-sm text-gray-600">Loading reports...</p>
         ) : reports.length === 0 ? (
-          <p className="rounded-xl border border-dashed p-3 text-sm text-gray-600 sm:p-4">
+          <p className="rounded-2xl border border-dashed p-3 text-sm text-gray-600 sm:p-4 bg-slate-50 border-slate-200">
             You have not submitted any reports yet.
           </p>
         ) : (
@@ -224,10 +225,10 @@ export function ModerationReportingWorkflow() {
               const targetProfile = profileById.get(report.target_id);
 
               return (
-                <article key={report.id} className="rounded-xl border p-3 sm:p-4">
+                <article key={report.id} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-semibold">{targetProfile?.display_name ?? "Reported profile"}</h3>
-                    <span className="rounded-full border px-2 py-1 text-xs">{report.status}</span>
+                    <OperationsStatus status={report.status} />
                   </div>
 
                   <p className="mt-2 text-sm text-gray-600">Reason: {report.reason}</p>
