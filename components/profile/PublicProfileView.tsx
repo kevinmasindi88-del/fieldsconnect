@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ProfileSectionIcon } from "@/components/profile/ProfileSectionIcon";
 import { useEffect, useRef, useState } from "react";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/browser";
+import { downloadLibraryFile } from "@/lib/library/download-file";
 import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
 import { MentorRating, type MentorRatingSummary } from "@/components/mentorship/MentorRating";
 import {
@@ -440,21 +441,7 @@ export function PublicProfileView({ profileId }: PublicProfileViewProps) {
         );
       }
 
-      const supabase = getSupabaseBrowserClient();
-
-      const { data, error } = await supabase.storage
-        .from(document.storage_bucket)
-        .createSignedUrl(document.storage_path, 60);
-
-      if (error) throw error;
-
-      if (data?.signedUrl) {
-        window.open(
-          data.signedUrl,
-          "_blank",
-          "noopener,noreferrer"
-        );
-      }
+      await downloadLibraryFile(document);
     } catch (error) {
       setMessage(
         error instanceof Error

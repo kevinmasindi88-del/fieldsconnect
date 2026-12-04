@@ -4,6 +4,7 @@ import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
 
 import { useEffect, useId, useMemo, useState } from "react";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/browser";
+import { downloadLibraryFile } from "@/lib/library/download-file";
 import { ReportMenu } from "@/components/moderation/ReportMenu";
 
 import {
@@ -795,23 +796,8 @@ export function LibraryWorkflow() {
         );
       }
 
-      const supabase = getSupabaseBrowserClient();
-
-      const { data, error } = await supabase.storage
-        .from(document.storage_bucket)
-        .createSignedUrl(document.storage_path, 60);
-
-      if (error) throw error;
-
-      if (data?.signedUrl) {
-        trackLibraryOpen();
-
-        window.open(
-          data.signedUrl,
-          "_blank",
-          "noopener,noreferrer"
-        );
-      }
+      await downloadLibraryFile(document);
+      trackLibraryOpen();
     } catch (error) {
       setMessage(
         error instanceof Error
