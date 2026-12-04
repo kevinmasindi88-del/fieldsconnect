@@ -1,5 +1,6 @@
 "use client";
 
+import { getErrorMessage as safeErrorMessage } from "@/lib/action-errors";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/browser";
 import { useOnlinePresence } from "@/components/navigation/AppShell";
@@ -1274,7 +1275,7 @@ export function DadDashboard() {
     ]);
 
     if (metricsResult.error) {
-      setMessage(metricsResult.error.message);
+      setMessage(safeErrorMessage(metricsResult.error, "Unable to load dashboard metrics."));
       setIsLoading(false);
       return;
     }
@@ -1373,7 +1374,7 @@ export function DadDashboard() {
       await loadMetrics();
       setMessage("Latest metrics refreshed.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to refresh DAD.");
+      setMessage(safeErrorMessage(error, "Unable to refresh DAD."));
     } finally {
       setIsRefreshing(false);
     }

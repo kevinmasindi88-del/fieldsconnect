@@ -1,5 +1,6 @@
 "use client";
 
+import { getErrorMessage as safeErrorMessage } from "@/lib/action-errors";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -175,7 +176,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     void supabase.auth.getSession().then(({ data, error }) => {
       if (!active || error || !data.session?.user?.email_confirmed_at) return;
       void routeAfterLogin(data.session.user.id).catch((error: unknown) => {
-        if (active) setMessage(error instanceof Error ? error.message : "Unable to complete sign-in.");
+        if (active) setMessage(safeErrorMessage(error, "Unable to complete sign-in."));
       });
     });
     return () => { active = false; };
@@ -314,7 +315,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         "A password reset link has been sent if an account exists for that email address."
       );
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Something went wrong.");
+      setMessage(safeErrorMessage(error, "Something went wrong."));
     } finally {
       setIsSubmitting(false);
     }

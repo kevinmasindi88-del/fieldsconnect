@@ -1,5 +1,6 @@
 "use client";
 
+import { getErrorMessage as safeErrorMessage } from "@/lib/action-errors";
 import { usePrivateMediaUrl } from "@/lib/media/private-media";
 import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
 
@@ -522,7 +523,7 @@ export function TimelineWorkflow() {
         commentMentions: availableCommentMentions,
       };
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to load timeline.");
+      setMessage(safeErrorMessage(error, "Unable to load timeline."));
     } finally {
       setIsLoading(false);
     }

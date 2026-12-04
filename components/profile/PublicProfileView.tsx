@@ -1,5 +1,6 @@
 "use client";
 
+import { getErrorMessage as safeErrorMessage } from "@/lib/action-errors";
 import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
 
 import Link from "next/link";
@@ -191,9 +192,7 @@ export function PublicProfileView({ profileId }: PublicProfileViewProps) {
       setDocuments((data ?? []) as LibraryDocument[]);
     } catch (error) {
       setMessage(
-        error instanceof Error
-          ? error.message
-          : "Unable to refresh visible library resources."
+        safeErrorMessage(error, "Unable to refresh visible library resources.")
       );
     }
   }
@@ -357,7 +356,7 @@ export function PublicProfileView({ profileId }: PublicProfileViewProps) {
           }));
         }
       } catch (error) {
-        setMessage(error instanceof Error ? error.message : "Unable to load profile.");
+        setMessage(safeErrorMessage(error, "Unable to load profile."));
       } finally {
         setIsLoading(false);
       }
@@ -444,9 +443,7 @@ export function PublicProfileView({ profileId }: PublicProfileViewProps) {
       await downloadLibraryFile(document);
     } catch (error) {
       setMessage(
-        error instanceof Error
-          ? error.message
-          : "Unable to open resource."
+        safeErrorMessage(error, "Unable to open resource.")
       );
     } finally {
       setIsWorking(false);

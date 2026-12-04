@@ -1,5 +1,6 @@
 "use client";
 
+import { getErrorMessage as safeErrorMessage } from "@/lib/action-errors";
 import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
 
 import Link from "next/link";
@@ -846,7 +847,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
       setPaymentOrders(paymentOrderRows);
       setSkills(skillsData);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to load connection data.");
+      setMessage(safeErrorMessage(error, "Unable to load connection data."));
     } finally {
       setIsLoading(false);
     }

@@ -1,5 +1,6 @@
 "use client";
 
+import { getErrorMessage as safeErrorMessage } from "@/lib/action-errors";
 import { OperationsCount, OperationsStatus } from "@/components/ui/OperationsIndicators";
 import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
 
@@ -54,25 +55,8 @@ type FcNewsWorkflowProps = {
   targetNewsId?: string;
 };
 
-function getErrorMessage(
-  error: unknown,
-  fallback: string
-) {
-  if (error instanceof Error) {
-    return error.message;
-  }
-
-  if (
-    typeof error === "object" &&
-    error !== null &&
-    "message" in error &&
-    typeof (error as { message?: unknown }).message ===
-      "string"
-  ) {
-    return (error as { message: string }).message;
-  }
-
-  return fallback;
+function getErrorMessage(error: unknown, fallback: string) {
+  return safeErrorMessage(error, fallback);
 }
 
 function formatStatus(status: FcNewsStatus) {

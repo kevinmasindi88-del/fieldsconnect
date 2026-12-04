@@ -1,5 +1,6 @@
 "use client";
 
+import { getErrorMessage as safeErrorMessage } from "@/lib/action-errors";
 import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
 
 import { useEffect, useId, useMemo, useState } from "react";
@@ -257,7 +258,7 @@ export function LibraryWorkflow() {
       setProfiles(loadedProfiles);
       setDocuments(loadedDocuments);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to load library.");
+      setMessage(safeErrorMessage(error, "Unable to load library."));
     } finally {
       setIsLoading(false);
     }
@@ -800,9 +801,7 @@ export function LibraryWorkflow() {
       trackLibraryOpen();
     } catch (error) {
       setMessage(
-        error instanceof Error
-          ? error.message
-          : "Unable to open resource."
+        safeErrorMessage(error, "Unable to open resource.")
       );
     } finally {
       setIsWorking(false);

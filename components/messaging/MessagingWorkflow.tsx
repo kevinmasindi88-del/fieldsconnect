@@ -1,5 +1,6 @@
 "use client";
 
+import { getErrorMessage as safeErrorMessage } from "@/lib/action-errors";
 import Link from "next/link";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/browser";
@@ -693,7 +694,7 @@ export function MessagingWorkflow() {
         setChannelActivity({});
       }
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to load messaging data.");
+      setMessage(safeErrorMessage(error, "Unable to load messaging data."));
     } finally {
       setIsLoading(false);
     }
@@ -948,9 +949,7 @@ export function MessagingWorkflow() {
       );
     } catch (error) {
       setMessage(
-        error instanceof Error
-          ? error.message
-          : "Unable to open conversation."
+        safeErrorMessage(error, "Unable to open conversation.")
       );
     } finally {
       setIsWorking(false);

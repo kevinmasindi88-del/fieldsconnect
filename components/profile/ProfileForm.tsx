@@ -1,5 +1,6 @@
 "use client";
 
+import { getErrorMessage as safeErrorMessage } from "@/lib/action-errors";
 import { usePrivateMediaUrl } from "@/lib/media/private-media";
 import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
 
@@ -647,7 +648,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
           });
         }
       } catch (error) {
-        setMessage(error instanceof Error ? error.message : "Unable to load profile.");
+        setMessage(safeErrorMessage(error, "Unable to load profile."));
       } finally {
         setIsLoading(false);
       }
@@ -1216,15 +1217,10 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
       setSelectedAvatarFile(safeFile);
       resetAvatarCropTransform();
     } catch (error) {
-      const detail =
-        error instanceof Error
-          ? error.message
-          : String(error);
-
       setSelectedAvatarFile(null);
 
       setAvatarError(
-        `Unable to read this photo. Please try another image. (${detail})`
+        "Unable to read this photo. Please try another image."
       );
     }
   }
@@ -1396,9 +1392,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
             parseMentorshipPriceMinor(duration);
           } catch (error) {
             setMessage(
-              error instanceof Error
-                ? error.message
-                : "Enter a valid mentorship price."
+              safeErrorMessage(error, "Enter a valid mentorship price.")
             );
             return;
           }
