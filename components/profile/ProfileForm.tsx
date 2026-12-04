@@ -1,5 +1,6 @@
 "use client";
 
+import { usePrivateMediaUrl } from "@/lib/media/private-media";
 import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
 
 import { useEffect, useRef, useState } from "react";
@@ -420,7 +421,7 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
   const PAYMENT_SETUP_UI_ENABLED = paidPilotEnabled;
   const PAID_MENTORSHIP_OFFERS_ENABLED = paidPilotEnabled;
   const [avatarPath, setAvatarPath] = useState<string | null>(null);
-  const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null);
+  const avatarPreviewUrl = usePrivateMediaUrl(AVATAR_BUCKET, avatarPath);
   const [selectedAvatarFile, setSelectedAvatarFile] =
     useState<File | null>(null);
   const [avatarError, setAvatarError] = useState<string | null>(null);
@@ -600,9 +601,6 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
 
           setAvatarPath(profileData.avatar_url ?? null);
 
-          if (profileData.avatar_url) {
-            await refreshAvatarPreview(profileData.avatar_url);
-          }
         }
 
         if (mentorData) {
@@ -935,23 +933,6 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
           .filter(Boolean)
       )
     );
-  }
-
-  async function refreshAvatarPreview(path: string | null) {
-    if (!path || !isSupabaseConfigured()) {
-      setAvatarPreviewUrl(null);
-      return;
-    }
-
-    const supabase = getSupabaseBrowserClient();
-    const { data, error } = await supabase.storage.from(AVATAR_BUCKET).createSignedUrl(path, 3600);
-
-    if (error) {
-      setAvatarPreviewUrl(null);
-      return;
-    }
-
-    setAvatarPreviewUrl(data?.signedUrl ?? null);
   }
 
   // Keep a decoded image while a photo is selected, rather than decoding on every drag.
@@ -1325,7 +1306,6 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
       setAvatarPath(newAvatarPath);
       setSelectedAvatarFile(null);
       resetAvatarCropTransform();
-      await refreshAvatarPreview(newAvatarPath);
       setMessage(oldAvatarPath ? "Profile picture replaced. Old picture was deleted." : "Profile picture uploaded.");
     } catch (error) {
       const detail = error instanceof Error ? error.message : "";
@@ -1374,7 +1354,6 @@ export function ProfileForm({ paymentsOnly = false }: { paymentsOnly?: boolean }
       if (storageError) throw storageError;
 
       setAvatarPath(null);
-      setAvatarPreviewUrl(null);
       setSelectedAvatarFile(null);
       setAvatarError(null);
       setMessage("Profile picture deleted.");

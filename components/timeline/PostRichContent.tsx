@@ -1,16 +1,13 @@
 "use client";
 
+import { usePrivateMediaUrl } from "@/lib/media/private-media";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/browser";
 
 type LinkPreview = { url: string; title: string; description?: string; image?: string; domain: string; facebookEmbedUrl?: string; facebookEmbedKind?: "post" | "video"; tiktokValidation?: "valid" | "unavailable" | "unknown"; vimeoPlayerUrl?: string };
 
-// Short-lived, in-memory caches allow media to appear immediately when a
-// member returns to the timeline, without persisting protected URLs in
-// localStorage or across browser restarts. Account IDs scope every entry.
-const signedImageCache = new Map<string, { url: string; expiresAt: number }>();
-const pendingSignedImages = new Map<string, Promise<string | null>>();
+// Link previews are cached in memory per account; private media is not signed or cached here.
 const linkPreviewCache = new Map<string, { value: LinkPreview | null; expiresAt: number }>();
 const pendingLinkPreviews = new Map<string, Promise<LinkPreview | null>>();
 
@@ -21,31 +18,6 @@ function rememberLimited<K, V>(cache: Map<K, V>, key: K, value: V) {
     if (oldest !== undefined) cache.delete(oldest);
   }
   cache.set(key, value);
-}
-
-async function cachedPostImageUrl(userId: string, imagePath: string): Promise<string | null> {
-  const key = JSON.stringify([userId, imagePath]);
-  const saved = signedImageCache.get(key);
-  if (saved && saved.expiresAt > Date.now()) return saved.url;
-  if (saved) signedImageCache.delete(key);
-  const pending = pendingSignedImages.get(key);
-  if (pending) return pending;
-
-  const task = (async () => {
-    const { data, error } = await getSupabaseBrowserClient()
-      .storage.from("timeline-images").createSignedUrl(imagePath, 3600);
-    if (error || !data?.signedUrl) return null;
-    // Signed URL expires after one hour. Only reuse it for five minutes;
-    // invalidated permissions are never cached persistently.
-    rememberLimited(signedImageCache, key, {
-      url: data.signedUrl,
-      expiresAt: Date.now() + 5 * 60 * 1000,
-    });
-    return data.signedUrl;
-  })().catch(() => null).finally(() => pendingSignedImages.delete(key));
-
-  pendingSignedImages.set(key, task);
-  return task;
 }
 
 async function cachedLinkPreview(
@@ -591,7 +563,7 @@ function TimelinePostBody({ body, hidePreviewUrl, mentionedProfiles, collapsible
 export function PostRichContent({
   body, imagePath, linkUrl, mentionedProfiles = [], imageFirst = false, heading, collapseText = false,
 }: { body: string; imagePath?: string | null; linkUrl?: string | null; mentionedProfiles?: MentionIdentity[]; imageFirst?: boolean; heading?: React.ReactNode; collapseText?: boolean }) {
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const imageUrl = usePrivateMediaUrl("timeline-images", imagePath);
   const [preview, setPreview] = useState<LinkPreview | null>(null);
   const [expanded, setExpanded] = useState(false);
   const targetLink = linkUrl ?? extractFirstPostUrl(body);
@@ -625,24 +597,6 @@ export function PostRichContent({
 
   useEffect(() => {
     let cancelled = false;
-    setImageUrl(null);
-    if (!imagePath || !isSupabaseConfigured()) return;
-    // A cached signed URL preserves the exact image source between page
-    // visits, letting the browser reuse the previously downloaded image.
-    void getSupabaseBrowserClient().auth.getSession()
-      .then(({ data }) => {
-        const userId = data.session?.user.id;
-        if (!userId || cancelled) return null;
-        return cachedPostImageUrl(userId, imagePath);
-      })
-      .then((url) => {
-        if (!cancelled) setImageUrl(url ?? null);
-      });
-    return () => { cancelled = true; };
-  }, [imagePath]);
-
-  useEffect(() => {
-    let cancelled = false;
     setPreview(null);
     // Reuse recently fetched metadata on return visits. The authenticated
     // endpoint is only called for cache misses or expired entries.
@@ -672,7 +626,7 @@ export function PostRichContent({
       {imageUrl && (
         <>
           <button className="block overflow-hidden rounded-xl border border-slate-200 bg-slate-50 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600" type="button" aria-label="Expand post image" onClick={() => setExpanded(true)}>
-            {/* User-uploaded image served through a short-lived, authorized Storage URL. */}
+            {/* User-uploaded image rendered from an authenticated local download. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={imageUrl} alt="Image attached to this post" loading="lazy" decoding="async" className="mx-auto max-h-[440px] w-full object-contain" />
           </button>

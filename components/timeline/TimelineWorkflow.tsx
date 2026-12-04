@@ -1,5 +1,6 @@
 "use client";
 
+import { usePrivateMediaUrl } from "@/lib/media/private-media";
 import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
 
 import Link from "next/link";
@@ -155,21 +156,10 @@ const postEmojis = [
 
 /**
  * Editing only changes the post text. Show the already-attached image without
- * reuploading it, using the same authorized Storage URL as the timeline card.
+ * reuploading it, using the same authenticated local download as the timeline card.
  */
 function EditingPostImageThumbnail({ imagePath }: { imagePath: string }) {
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
-  useEffect(() => {
-    let active = true;
-    setImageUrl(null);
-    if (!isSupabaseConfigured()) return;
-    const supabase = getSupabaseBrowserClient();
-    void supabase.storage.from("timeline-images").createSignedUrl(imagePath, 3600)
-      .then(({ data, error }) => {
-        if (active && !error) setImageUrl(data?.signedUrl ?? null);
-      });
-    return () => { active = false; };
-  }, [imagePath]);
+  const imageUrl = usePrivateMediaUrl("timeline-images", imagePath);
 
   return (
     <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-gray-200 bg-white sm:h-24 sm:w-24">

@@ -7,6 +7,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PostDetailWorkflow } from "@/components/timeline/PostDetailWorkflow";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { downloadLibraryFile } from "@/lib/library/download-file";
+import { getErrorMessage as safeErrorMessage } from "@/lib/action-errors";
 
 type PlatformRole = "user" | "moderator" | "senior_moderator" | "admin";
 
@@ -117,18 +119,7 @@ type AuditEntry = {
 };
 
 function getErrorMessage(error: unknown) {
-  if (error instanceof Error) return error.message;
-
-  if (
-    typeof error === "object" &&
-    error !== null &&
-    "message" in error &&
-    typeof (error as { message?: unknown }).message === "string"
-  ) {
-    return (error as { message: string }).message;
-  }
-
-  return "Unable to load the moderation review.";
+  return safeErrorMessage(error, "Unable to load the moderation review.");
 }
 
 export function ModerationReview({ ticketId }: { ticketId: string }) {
@@ -345,28 +336,7 @@ export function ModerationReview({ ticketId }: { ticketId: string }) {
         );
       }
 
-      const supabase = getSupabaseBrowserClient();
-
-      const { data, error } = await supabase.storage
-        .from(reportedLibraryDocument.storage_bucket)
-        .createSignedUrl(
-          reportedLibraryDocument.storage_path,
-          300
-        );
-
-      if (error) throw error;
-
-      if (!data?.signedUrl) {
-        throw new Error(
-          "Unable to generate a secure resource link."
-        );
-      }
-
-      window.open(
-        data.signedUrl,
-        "_blank",
-        "noopener,noreferrer"
-      );
+      await downloadLibraryFile(reportedLibraryDocument);
     } catch (error) {
       setMessage(getErrorMessage(error));
     } finally {

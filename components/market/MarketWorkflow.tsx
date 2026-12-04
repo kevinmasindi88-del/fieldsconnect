@@ -1,5 +1,6 @@
 "use client";
 
+import { usePrivateMediaUrl } from "@/lib/media/private-media";
 import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -23,7 +24,6 @@ export function MarketWorkflow() {
   const [userId, setUserId] = useState("");
   const [listings, setListings] = useState<Listing[]>([]);
   const [skills, setSkills] = useState<Skill[]>([]);
-  const [images, setImages] = useState<Record<string, string>>({});
   const [names, setNames] = useState<Record<string, string>>({});
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
@@ -68,18 +68,11 @@ export function MarketWorkflow() {
     const { data, error } = await supabase.from("market_listings").select(columns).order("created_at", { ascending: false });
     if (error) throw error;
     const rows = (data ?? []) as Listing[];
-    const paths = [...new Set(rows.flatMap(row => row.image_path ? [row.image_path] : []))];
     const owners = [...new Set(rows.map(row => row.owner_id))];
-    const imageResult = paths.length ? await supabase.storage.from(bucket).createSignedUrls(paths, 3600) : null;
     const profileResult = owners.length ? await supabase.from("profiles").select("id,display_name").in("id", owners) : null;
-    const urls: Record<string, string> = {};
-    for (const item of imageResult?.data ?? []) {
-      if (item.path && item.signedUrl) urls[item.path] = item.signedUrl;
-    }
     const people: Record<string, string> = {};
     for (const person of profileResult?.data ?? []) people[person.id] = person.display_name ?? "Member";
     setListings(rows);
-    setImages(urls);
     setNames(people);
     try { await loadRatings(); } catch { setRatings({}); }
   }
@@ -107,7 +100,7 @@ export function MarketWorkflow() {
     }
     void start();
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") { setAccess("denied"); setListings([]); setImages({}); setNames({}); setUserId(""); setRatings({}); setReviewsFor(null); setSelected(null); resetDemo(); }
+      if (event === "SIGNED_OUT") { setAccess("denied"); setListings([]); setNames({}); setUserId(""); setRatings({}); setReviewsFor(null); setSelected(null); resetDemo(); }
     });
     return () => { active = false; subscription.unsubscribe(); };
   }, []);
@@ -200,7 +193,8 @@ export function MarketWorkflow() {
   }
 
   const currentPhotoPath = photoRemoved ? null : editing?.image_path;
-  const displayedPhoto = photoPreview ?? (currentPhotoPath ? images[currentPhotoPath] : undefined);
+  const existingPhoto = usePrivateMediaUrl(bucket, formOpen && !photoPreview ? currentPhotoPath : null);
+  const displayedPhoto = photoPreview ?? existingPhoto;
   const hasPhoto = Boolean(photo || currentPhotoPath);
   const visible = listings.filter(row => (filter === "all" || row.kind === filter) && (!mine || row.owner_id === userId) && (row.title + " " + row.description).toLowerCase().includes(query.trim().toLowerCase()));
   const detail = listings.find(row => row.id === selected);
@@ -254,7 +248,7 @@ export function MarketWorkflow() {
       </form>}
       {detail && <section className="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
         <div className="flex items-start justify-between gap-3"><h2 className="min-w-0 break-words text-lg font-semibold">{detail.title}</h2><button className={secondary} type="button" onClick={() => { setSelected(null); resetDemo(); }}>Close</button></div>
-        {detail.image_path && images[detail.image_path] && <img src={images[detail.image_path]} alt={detail.title} className="max-h-80 w-full rounded-lg object-contain" />}
+        {detail.image_path && <MarketPhoto path={detail.image_path} alt={detail.title} className="max-h-80 w-full rounded-lg object-contain" />}
         <p className="font-semibold">{detail.price_minor == null ? "Price on request" : money.format(detail.price_minor / 100)}</p>
         <p className="whitespace-pre-wrap text-sm text-gray-700">{detail.description}</p>
         <Link href={"/profile/" + detail.owner_id} className="text-sm underline">{names[detail.owner_id] ?? "View profile"}</Link>
@@ -284,7 +278,7 @@ export function MarketWorkflow() {
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
           {visible.map(row => <article key={row.id} className="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white">
             <button type="button" className="block w-full text-left" onClick={() => { setReviewsFor(null); resetDemo(); setSelected(row.id); }}>
-              <div className="aspect-[4/3] bg-gray-100">{row.image_path && images[row.image_path] ? <img src={images[row.image_path]} alt={row.title} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-sm text-gray-500">{row.kind === "service" ? "Service" : "Product"}</div>}</div>
+              <div className="aspect-[4/3] bg-gray-100"><MarketPhoto path={row.image_path} alt={row.title} className="h-full w-full object-cover" fallback={row.kind === "service" ? "Service" : "Product"} /></div>
               <div className="space-y-1 p-3"><p className="text-xs text-gray-500">{row.kind === "service" ? "Hire · Service" : "Buy · Product"}</p><h3 className="min-w-0 truncate font-medium" title={row.title}>{row.title}</h3><p className="text-sm font-semibold">{row.price_minor == null ? "Price on request" : money.format(row.price_minor / 100)}</p><p className="truncate text-xs text-gray-500">{names[row.owner_id] ?? "Member"}</p></div>
             </button>
             <button type="button" aria-label={"View reviews for " + row.title} className="mx-3 mb-3 flex items-center gap-1 text-xs text-gray-700 hover:underline" onClick={() => { setSelected(null); resetDemo(); setReviewsFor(row.id); }}>
@@ -296,4 +290,9 @@ export function MarketWorkflow() {
         </div>}
     </div>
   );
+}
+
+function MarketPhoto({path, alt, className, fallback}: {path: string | null; alt: string; className: string; fallback?: string}) {
+  const url = usePrivateMediaUrl(bucket, path);
+  return url ? <img src={url} alt={alt} className={className} loading="lazy" /> : fallback ? <div className="flex h-full items-center justify-center text-sm text-gray-500">{fallback}</div> : null;
 }
