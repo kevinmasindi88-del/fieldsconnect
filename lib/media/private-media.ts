@@ -35,26 +35,26 @@ export function usePrivateMediaUrl(bucket: Bucket, path: string | null | undefin
     if (!path || !isSupabaseConfigured()) return;
     const objectPath = path;
     const client = getSupabaseBrowserClient();
-    async function load(id: string | null) {
+    function changeAccount(id: string | null) {
       if (!active || id === accountId) return;
       accountId = id;
       const request = ++generation;
       clear();
       if (!id) return;
-      const blob = await readMedia(bucket, objectPath, id);
-      if (!active || request !== generation || !blob) return;
-      localUrl = URL.createObjectURL(blob);
-      setMedia({path: objectPath, bucket, url: localUrl});
+      // Leave the auth callback before invoking a client API.
+      window.setTimeout(() => {
+        if (!active || request !== generation) return;
+        void readMedia(bucket, objectPath, id).then(blob => {
+          if (!active || request !== generation || !blob) return;
+          localUrl = URL.createObjectURL(blob);
+          setMedia({path: objectPath, bucket, url: localUrl});
+        });
+      }, 0);
     }
     const {data: {subscription}} = client.auth.onAuthStateChange((_event, session) => {
-      // Avoid invoking Supabase APIs inside its auth callback.
-      const id = session?.user.id ?? null;
-      if (id !== accountId) { generation++; clear(); }
-      if (!id) { accountId = null; return; }
-      void Promise.resolve().then(() => load(id));
+      changeAccount(session?.user.id ?? null);
     });
-    void client.auth.getSession().then(({data}) => load(data.session?.user.id ?? null)).catch(() => {});
     return () => { active = false; generation++; subscription.unsubscribe(); clear(); };
   }, [bucket, path]);
-  return media?.path === path && media.bucket === bucket ? media.url : null;
+  return media && media.path === path && media.bucket === bucket ? media.url : null;
 }
