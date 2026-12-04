@@ -216,6 +216,8 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
     useState<Profile[]>([]);
   const [mentorRatingsById, setMentorRatingsById] = useState<Record<string, MentorRatingSummary>>({});
   const mentorResultsRef = useRef<HTMLDivElement | null>(null);
+  const mentorSearchSectionRef = useRef<HTMLDivElement | null>(null);
+  const scrollToMentorResultsRef = useRef(false);
   const [mentorResultsMaxHeight, setMentorResultsMaxHeight] =
     useState<number | null>(null);
   const [peopleSearchCriteria, setPeopleSearchCriteria] =
@@ -321,6 +323,21 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
     view, hasSearchedPeople, peopleSearchCriteria, connections,
     profiles, currentUserId, peopleSearchResults, skillsByProfileId,
   ]);
+
+  useEffect(() => {
+    if (view !== "mentorship" || isSearchingPeople || !scrollToMentorResultsRef.current) return;
+    const frame = window.requestAnimationFrame(() => {
+      const results = mentorSearchSectionRef.current;
+      if (!results) return;
+      scrollToMentorResultsRef.current = false;
+      const header = document.querySelector("header.sticky");
+      const headerBottom = Math.max(0, header?.getBoundingClientRect().bottom ?? 0);
+      const top = results.getBoundingClientRect().top + window.scrollY - headerBottom - 12;
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: Math.max(0, top), behavior: reducedMotion ? "auto" : "smooth" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [view, isSearchingPeople]);
 
   useEffect(() => {
     if (mentorSearchProfiles.length <= 3) {
@@ -1723,6 +1740,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
     setPeopleSearchError(null);
 
     if (!append) {
+      scrollToMentorResultsRef.current = false;
       setPeopleSearchCriteria(criteria);
       setPeopleSearchResults([]);
       setMentorRatingsById({});
@@ -1856,6 +1874,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
           );
         }
       );
+      if (!append && view === "mentorship") scrollToMentorResultsRef.current = true;
     } catch (error) {
       setPeopleSearchError(
         getActionErrorMessage(
@@ -1889,6 +1908,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                   className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
                   onSubmit={(event) => {
                     event.preventDefault();
+                    event.currentTarget.querySelector("input")?.blur();
                     void searchPeople(false);
                   }}
                 >
@@ -1932,7 +1952,7 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
                   />
                 )}
 
-                <div id="mentor-search-results" className="grid gap-3" aria-live="polite" aria-busy={isSearchingPeople}>
+                <div id="mentor-search-results" ref={mentorSearchSectionRef} className="grid gap-3" aria-live="polite" aria-busy={isSearchingPeople}>
                   {!hasSearchedPeople ? null : isSearchingPeople && mentorSearchProfiles.length === 0 ? (
                     <p className="text-sm text-gray-600">Searching mentors...</p>
                   ) : peopleSearchError && mentorSearchProfiles.length === 0 ? null
