@@ -139,11 +139,14 @@ const engagementKeys = [
 
 const libraryKeys = ["library_documents_total", "library_documents_published"];
 
-function MetricCard({ label, value }: { label: string; value: number }) {
+function MetricCard({ label, value, online = false, primary = false }: { label: string; value: number; online?: boolean; primary?: boolean }) {
   return (
-    <div className="rounded-xl border bg-white p-4 shadow-sm sm:rounded-2xl sm:p-5">
-      <p className="text-xs font-medium text-gray-500 sm:text-sm">{label}</p>
-      <p className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{value.toLocaleString()}</p>
+    <div className={`relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border p-4 shadow-sm sm:p-5 ${primary ? "border-blue-200 bg-gradient-to-br from-blue-50 to-white" : "border-slate-200 bg-white"} ${online ? "col-span-2 lg:col-span-1" : ""}`}>
+      <p className="flex items-center gap-2 break-words text-xs font-medium leading-5 text-slate-600 sm:text-sm">
+        {online && <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />}
+        {label}
+      </p>
+      <p className="mt-2 break-words text-3xl font-bold tabular-nums tracking-tight text-slate-950">{value.toLocaleString()}</p>
     </div>
   );
 }
@@ -189,12 +192,12 @@ function MetricBarsContent({
             </div>
 
             <div
-              className={`overflow-hidden rounded-full bg-gray-100 ${
+              className={`overflow-hidden rounded-full bg-slate-100 ${
                 compact ? "h-1.5" : "h-2"
               }`}
             >
               <div
-                className="h-full rounded-full bg-black transition-all"
+                className="h-full rounded-full bg-blue-700 transition-all"
                 style={{ width: `${width}%` }}
               />
             </div>
@@ -218,10 +221,10 @@ function MetricBars({
 }) {
   return (
     <>
-      <details className="group min-w-0 rounded-xl border bg-white shadow-sm sm:hidden">
+      <details className="group min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm sm:hidden">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
           <div className="min-w-0">
-            <h2 className="text-sm font-semibold">{title}</h2>
+            <h2 className="text-sm font-bold text-slate-950">{title}</h2>
             <p className="mt-0.5 text-[11px] text-gray-500">
               {keys.length} metrics
             </p>
@@ -253,8 +256,8 @@ function MetricBars({
         </div>
       </details>
 
-      <section className="hidden rounded-2xl border bg-white p-6 shadow-sm sm:block">
-        <h2 className="text-lg font-semibold">{title}</h2>
+      <section className="hidden min-w-0 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:block">
+        <h2 className="text-lg font-bold tracking-tight text-slate-950">{title}</h2>
         <div className="mt-5">
           <MetricBarsContent
             keys={keys}
@@ -322,7 +325,7 @@ function SignupTrend({
     <div className="mt-5 min-w-0 border-t pt-5 sm:mt-6 sm:pt-6">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h3 className="font-semibold">12-month signup trend</h3>
+          <h3 className="font-semibold tracking-tight text-slate-950">12-month signup trend</h3>
           <p className="mt-1 text-sm text-gray-500">
             Gross profile signups by UTC calendar month.
           </p>
@@ -341,12 +344,12 @@ function SignupTrend({
           No signup trend data is available.
         </div>
       ) : (
-        <div className="mt-4 min-w-0 overflow-x-auto overscroll-x-contain pb-2">
+        <div className="mt-4 min-w-0 overflow-x-auto overscroll-x-contain rounded-xl pb-2">
           <div className="flex min-w-[900px] gap-3">
             {yearGroups.map((group) => (
               <div
                 key={group.year}
-                className="rounded-xl border bg-gray-50/50 p-3"
+                className="rounded-xl border border-slate-200 bg-slate-50/70 p-3"
                 style={{ flex: `${group.rows.length} 1 0%` }}
               >
                 <div className="border-b pb-2 text-center text-xs font-semibold uppercase tracking-[0.16em] text-gray-600">
@@ -403,9 +406,9 @@ function SignupTrend({
                     return (
                       <div
                         key={row.month_start}
-                        className={`rounded-lg border bg-white p-2 ${
+                        className={`rounded-lg border border-slate-200 bg-white p-2 ${
                           row.is_current_month
-                            ? "ring-1 ring-black"
+                            ? "border-blue-300 ring-1 ring-blue-600"
                             : ""
                         }`}
                       >
@@ -413,14 +416,14 @@ function SignupTrend({
                           {monthLabel}
                         </p>
 
-                        <p className="mt-1 text-center text-xl font-semibold">
+                        <p className="mt-1 text-center text-xl font-semibold tabular-nums">
                           {row.signup_count.toLocaleString()}
                         </p>
 
-                        <div className="mt-2 flex h-28 items-end justify-center rounded-md bg-gray-100 px-2">
+                        <div className="mt-2 flex h-28 items-end justify-center rounded-md bg-slate-100 px-2">
                           {row.signup_count > 0 && (
                             <div
-                              className="w-full max-w-8 rounded-t bg-black transition-all"
+                              className="w-full max-w-8 rounded-t-md bg-blue-700 transition-all"
                               style={{
                                 height: `${barHeight}%`,
                               }}
@@ -515,9 +518,9 @@ function BenchmarkReadinessPanel({
   });
 
   return (
-    <section className="min-w-0 rounded-2xl border bg-white p-4 shadow-sm sm:p-6 lg:col-span-2">
+    <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 lg:col-span-2">
       <div>
-        <h2 className="text-base font-semibold sm:text-lg">
+        <h2 className="text-base font-bold tracking-tight text-slate-950 sm:text-lg">
           Trend &amp; benchmark readiness
         </h2>
         <p className="mt-1 max-w-3xl text-xs text-gray-500 sm:text-sm">
@@ -540,12 +543,12 @@ function BenchmarkReadinessPanel({
             {stateOrder.map((state) => (
               <div
                 key={state}
-                className="rounded-xl border bg-gray-50 p-3"
+                className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-3"
               >
                 <p className="text-[11px] font-medium text-gray-500 sm:text-xs">
                   {stateLabels[state]}
                 </p>
-                <p className="mt-1 text-xl font-semibold">
+                <p className="mt-1 text-xl font-semibold tabular-nums">
                   {stateCounts.get(state) ?? 0}
                 </p>
               </div>
@@ -583,7 +586,7 @@ function BenchmarkReadinessPanel({
               return (
                 <details
                   key={row.metric_key}
-                  className="group min-w-0 rounded-xl border bg-gray-50"
+                  className="group min-w-0 rounded-xl border border-slate-200 bg-slate-50/70"
                 >
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
                     <div className="min-w-0">
@@ -597,14 +600,14 @@ function BenchmarkReadinessPanel({
                       </p>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-2">
-                      <span className="rounded-full border bg-white px-2 py-1 text-[10px] font-medium text-gray-600 sm:text-[11px]">
+                    <div className="flex max-w-[48%] shrink-0 items-center gap-2">
+                      <span className="max-w-[9rem] whitespace-normal break-words rounded-full bg-slate-200/70 px-2 py-1 text-[10px] font-medium text-slate-700 sm:max-w-none sm:text-[11px]">
                         {stateLabels[row.readiness_state]}
                       </span>
 
                       <svg
                         aria-hidden="true"
-                        className="h-4 w-4 text-gray-500 transition-transform group-open:rotate-180"
+                        className="h-4 w-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180"
                         viewBox="0 0 20 20"
                         fill="none"
                       >
@@ -757,9 +760,9 @@ function NormalizedKpiReadinessPanel({
   });
 
   return (
-    <section className="min-w-0 rounded-2xl border bg-white p-4 shadow-sm sm:p-6 lg:col-span-2">
+    <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 lg:col-span-2">
       <div>
-        <h2 className="text-base font-semibold sm:text-lg">
+        <h2 className="text-base font-bold tracking-tight text-slate-950 sm:text-lg">
           Normalized KPI readiness
         </h2>
         <p className="mt-1 max-w-3xl text-xs text-gray-500 sm:text-sm">
@@ -784,12 +787,12 @@ function NormalizedKpiReadinessPanel({
             {stateOrder.map((state) => (
               <div
                 key={state}
-                className="rounded-xl border bg-gray-50 p-3"
+                className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-3"
               >
                 <p className="text-[11px] font-medium text-gray-500 sm:text-xs">
                   {stateLabels[state]}
                 </p>
-                <p className="mt-1 text-xl font-semibold">
+                <p className="mt-1 text-xl font-semibold tabular-nums">
                   {
                     rows.filter(
                       (row) => row.readiness_state === state
@@ -811,7 +814,7 @@ function NormalizedKpiReadinessPanel({
               return (
                 <details
                   key={row.kpi_key}
-                  className="group min-w-0 rounded-xl border bg-gray-50"
+                  className="group min-w-0 rounded-xl border border-slate-200 bg-slate-50/70"
                 >
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
                     <div className="min-w-0">
@@ -826,14 +829,14 @@ function NormalizedKpiReadinessPanel({
                       </p>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-2">
-                      <span className="rounded-full border bg-white px-2 py-1 text-[10px] font-medium text-gray-600 sm:text-[11px]">
+                    <div className="flex max-w-[48%] shrink-0 items-center gap-2">
+                      <span className="max-w-[9rem] whitespace-normal break-words rounded-full bg-slate-200/70 px-2 py-1 text-[10px] font-medium text-slate-700 sm:max-w-none sm:text-[11px]">
                         {stateLabels[row.readiness_state]}
                       </span>
 
                       <svg
                         aria-hidden="true"
-                        className="h-4 w-4 text-gray-500 transition-transform group-open:rotate-180"
+                        className="h-4 w-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180"
                         viewBox="0 0 20 20"
                         fill="none"
                       >
@@ -952,9 +955,9 @@ function MetricGovernancePanel({
   governance: MetricGovernanceRow[];
 }) {
   return (
-    <section className="min-w-0 rounded-2xl border bg-white p-4 shadow-sm sm:p-6 lg:col-span-2">
+    <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 lg:col-span-2">
       <div>
-        <h2 className="text-base font-semibold sm:text-lg">
+        <h2 className="text-base font-bold tracking-tight text-slate-950 sm:text-lg">
           Metric governance
         </h2>
         <p className="mt-1 max-w-3xl text-xs text-gray-500 sm:text-sm">
@@ -971,7 +974,7 @@ function MetricGovernancePanel({
           {governance.map((metric) => (
             <details
               key={metric.metric_key}
-              className="group min-w-0 rounded-xl border bg-gray-50"
+              className="group min-w-0 rounded-xl border border-slate-200 bg-slate-50/70"
             >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
                 <div className="min-w-0">
@@ -1148,7 +1151,7 @@ function MetricGovernancePanel({
 function AnalystWorkflow() {
   return (
     <>
-      <details className="group min-w-0 rounded-xl border bg-white shadow-sm sm:hidden">
+      <details className="group min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm sm:hidden">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
           <div className="min-w-0">
             <h2 className="text-sm font-semibold">Analyst workflow</h2>
@@ -1184,7 +1187,7 @@ function AnalystWorkflow() {
         </div>
       </details>
 
-      <section className="hidden rounded-2xl border bg-white p-6 shadow-sm sm:block">
+      <section className="hidden min-w-0 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:block">
         <h2 className="text-lg font-semibold">Analyst workflow</h2>
         <p className="mt-2 text-sm text-gray-600">
           Observation → evidence → interpretation → recommendation → action → outcome.
@@ -1401,24 +1404,20 @@ export function DadDashboard() {
 
   return (
     <main className="mx-auto w-full min-w-0 max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gray-500 sm:text-sm sm:tracking-[0.18em]">
-            FieldsConnect intelligence
-          </p>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Data Analytics Dashboard</h1>
-          <p className="mt-2 max-w-2xl text-sm text-gray-600 sm:text-base">
-            Daily operational view across growth, mentorship, engagement and Library activity.
-          </p>
+          <h1 className="text-xl font-bold tracking-tight text-slate-950 sm:text-3xl">Data Analytics Dashboard</h1>
+          <div className="mt-2 h-1 w-10 rounded-full bg-blue-600" aria-hidden="true" />
         </div>
 
-        <div className="flex flex-col items-start gap-2 md:items-end">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 md:flex-col md:items-end">
           <button
-            className="rounded-xl bg-black px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-black px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-50"
             disabled={isRefreshing}
             onClick={refreshLatest}
             type="button"
           >
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={`h-4 w-4 ${isRefreshing ? "motion-safe:animate-spin" : ""}`}><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 4v7h-7"/></svg>
             {isRefreshing ? "Refreshing…" : "Refresh latest"}
           </button>
           {lastCalculatedAt && (
@@ -1441,24 +1440,31 @@ export function DadDashboard() {
             key={key}
             label={metricLabelMap.get(key) ?? fallbackMetricLabels[key] ?? key}
             value={metricMap.get(key) ?? 0}
+            primary={key === "users_total"}
           />
         ))}
-        <MetricCard label="Online now" value={onlineUserIds.size} />
+        <MetricCard label="Online now" value={onlineUserIds.size} online />
       </section>
 
-      <div className="mt-8 grid items-start gap-6 lg:grid-cols-2">
-        <section className="min-w-0 rounded-2xl border bg-white p-4 shadow-sm sm:p-6 lg:col-span-2">
-          <h2 className="text-base font-semibold sm:text-lg">Growth &amp; Activation</h2>
+      <div className="mt-5 grid min-w-0 items-start gap-4 sm:mt-7 sm:gap-5 lg:grid-cols-2">
+        <UserActivityPanel
+          rows={dailyActivity}
+          error={dailyActivityError}
+          loading={isLoading}
+        />
+
+        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 lg:col-span-2">
+          <h2 className="text-base font-bold tracking-tight text-slate-950 sm:text-lg">Growth &amp; Activation</h2>
           <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-5 sm:gap-4">
             {growthActivationKeys.map((key) => {
               const governanceRow = metricGovernanceMap.get(key);
 
               return (
-                <div key={key} className="min-w-0 rounded-xl border bg-gray-50 p-3 sm:p-4">
+                <div key={key} className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-4">
                   <p className="text-xs font-medium text-gray-500 sm:text-sm">
                     {metricLabelMap.get(key) ?? fallbackMetricLabels[key] ?? key}
                   </p>
-                  <p className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+                  <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-slate-950 sm:text-3xl">
                     {(metricMap.get(key) ?? 0).toLocaleString()}
                   </p>
                   {governanceRow && (
@@ -1480,12 +1486,6 @@ export function DadDashboard() {
             error={signupTrendError}
           />
         </section>
-
-        <UserActivityPanel
-          rows={dailyActivity}
-          error={dailyActivityError}
-          loading={isLoading}
-        />
 
         <MetricBars
           title="Mentorship"
