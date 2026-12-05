@@ -212,10 +212,10 @@ export function MentorDiscoveryGallery({ viewerId, connectedIdsKey, paidEnabled,
                 <ProfileAvatar avatarPath={mentor.avatar_url} displayName={mentor.display_name} size={84}/>
               </Link>
               <div className="flex flex-1 flex-col gap-1.5 p-3">
-                <Link href={`/profile/${mentor.id}?from=mentorships`} className="line-clamp-2 min-h-[2.5rem] break-words text-sm font-semibold leading-5 text-slate-900 hover:underline">{mentor.display_name}</Link>
-                <p className="line-clamp-2 min-h-[2rem] break-words text-xs leading-4 text-slate-600">{mentor.field || mentor.role_type}</p>
+                <Link href={`/profile/${mentor.id}?from=mentorships`} className="line-clamp-2 min-h-[1.25rem] break-words text-sm font-semibold leading-5 text-slate-900 hover:underline">{mentor.display_name}</Link>
+                <p className="line-clamp-2 min-h-[1rem] break-words text-xs leading-4 text-slate-600">{mentor.field || mentor.role_type}</p>
                 <MentorRating summary={mentor.rating} mentorId={mentor.id} mentorName={mentor.display_name} className="text-xs"/>
-                <div className="mt-auto flex flex-col gap-1.5 pt-0.5">
+                <div className="mt-auto flex flex-col gap-1.5">
                   <div className="flex flex-wrap gap-1">
                     {mentor.free && <span className="rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-medium text-emerald-700">Free</span>}
                     {mentor.paid && <span className="rounded-full bg-blue-50 px-2 py-1 text-[10px] font-medium text-blue-700">Paid</span>}
