@@ -15,8 +15,8 @@ type Filter = "all" | Kind;
 const bucket = "market-listing-images";
 const columns = "id,owner_id,skill_id,kind,title,description,price_minor,image_path,created_at";
 const money = new Intl.NumberFormat("en-ZA", { style: "currency", currency: "ZAR" });
-const control = "w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900";
-const secondary = "rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700";
+const control = "w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500";
+const secondary = "rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50";
 const primary = "rounded-lg bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50";
 
 export function MarketWorkflow() {
@@ -204,7 +204,7 @@ export function MarketWorkflow() {
   return (
     <div className="mx-auto max-w-5xl space-y-5 px-4 py-5 sm:px-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold text-gray-950">Kiosk</h1>
+        <h1 className="text-2xl font-semibold text-slate-950">Kiosk<span aria-hidden="true" className="mt-1 block h-1 w-9 rounded-full bg-blue-600" /></h1>
         <button type="button" className={primary} onClick={() => openForm()}>+ Create listing</button>
       </header>
       <input aria-label="Search Kiosk" className={control} value={query} onChange={e => setQuery(e.target.value)} placeholder="Search products and services" />
@@ -213,7 +213,7 @@ export function MarketWorkflow() {
         <button type="button" aria-pressed={mine} onClick={() => setMine(!mine)} className={mine ? primary : secondary}>My listings</button>
       </div>
       {message && <p role="status" className="text-sm text-gray-700">{message}</p>}
-      {formOpen && <form onSubmit={save} className="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
+      {formOpen && <form onSubmit={save} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="flex items-center justify-between"><h2 className="font-semibold">{editing ? "Edit listing" : "Create listing"}</h2><button type="button" className={secondary} disabled={busy} onClick={() => { setFormOpen(false); resetPhoto(); }}>Cancel</button></div>
         <div className="flex gap-2"><button type="button" aria-pressed={kind === "service"} className={kind === "service" ? primary : secondary} onClick={() => setKind("service")}>Offer a service</button><button type="button" aria-pressed={kind === "product"} className={kind === "product" ? primary : secondary} onClick={() => setKind("product")}>Sell a product</button></div>
         <label className="block text-sm font-medium">Title<input required maxLength={160} className={control} value={title} onChange={e => setTitle(e.target.value)} /></label>
@@ -246,7 +246,7 @@ export function MarketWorkflow() {
         </div>
         <button type="submit" className={primary} disabled={busy}>{busy ? "Saving..." : "Save listing"}</button>
       </form>}
-      {detail && <section className="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
+      {detail && <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="flex items-start justify-between gap-3"><h2 className="min-w-0 break-words text-lg font-semibold">{detail.title}</h2><button className={secondary} type="button" onClick={() => { setSelected(null); resetDemo(); }}>Close</button></div>
         {detail.image_path && <MarketPhoto path={detail.image_path} alt={detail.title} className="max-h-80 w-full rounded-lg object-contain" />}
         <p className="font-semibold">{detail.price_minor == null ? "Price on request" : money.format(detail.price_minor / 100)}</p>
@@ -276,10 +276,10 @@ export function MarketWorkflow() {
       {reviewListing && <MarketReviews key={reviewListing.id} listingId={reviewListing.id} listingTitle={reviewListing.title} summary={ratings[reviewListing.id]} onClose={() => setReviewsFor(null)} onSaved={loadRatings} />}
       {visible.length === 0 ? <p className="rounded-xl border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500">{listings.length ? "No matching listings." : "No listings yet. Create your first product or service."}</p> :
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-          {visible.map(row => <article key={row.id} className="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white">
+          {visible.map(row => <article key={row.id} className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
             <button type="button" className="block w-full text-left" onClick={() => { setReviewsFor(null); resetDemo(); setSelected(row.id); }}>
-              <div className="aspect-[4/3] bg-gray-100"><MarketPhoto path={row.image_path} alt={row.title} className="h-full w-full object-cover" fallback={row.kind === "service" ? "Service" : "Product"} /></div>
-              <div className="space-y-1 p-3"><p className="text-xs text-gray-500">{row.kind === "service" ? "Hire · Service" : "Buy · Product"}</p><h3 className="min-w-0 truncate font-medium" title={row.title}>{row.title}</h3><p className="text-sm font-semibold">{row.price_minor == null ? "Price on request" : money.format(row.price_minor / 100)}</p><p className="truncate text-xs text-gray-500">{names[row.owner_id] ?? "Member"}</p></div>
+              <div className="aspect-[4/3] bg-gradient-to-br from-sky-50 to-indigo-50"><MarketPhoto path={row.image_path} alt={row.title} className="h-full w-full object-cover" fallback={row.kind === "service" ? "Service" : "Product"} /></div>
+              <div className="space-y-1 p-3"><p className="text-xs font-medium text-blue-700">{row.kind === "service" ? "Hire · Service" : "Buy · Product"}</p><h3 className="min-w-0 truncate font-medium" title={row.title}>{row.title}</h3><p className="text-sm font-semibold">{row.price_minor == null ? "Price on request" : money.format(row.price_minor / 100)}</p><p className="truncate text-xs text-gray-500">{names[row.owner_id] ?? "Member"}</p></div>
             </button>
             <button type="button" aria-label={"View reviews for " + row.title} className="mx-3 mb-3 flex items-center gap-1 text-xs text-gray-700 hover:underline" onClick={() => { setSelected(null); resetDemo(); setReviewsFor(row.id); }}>
               <span aria-hidden="true" className="text-amber-500">★</span>
