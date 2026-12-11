@@ -509,6 +509,21 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
         connection.recipient_id === currentUserId)
   );
 
+  // Discovery on Connections only shows people eligible for a new request.
+  // Keep Mentorship discovery unchanged: connected mentors remain discoverable there.
+  const visiblePeopleSearchResults = useMemo(() => {
+    if (view !== "connections") return peopleSearchResults;
+    const excludedIds = new Set(
+      connections
+        .filter((connection) => connection.status === "pending" || connection.status === "accepted")
+        .map((connection) => connection.requester_id === currentUserId
+          ? connection.recipient_id : connection.requester_id)
+    );
+    return peopleSearchResults.filter((profile) =>
+      profile.id !== currentUserId && !excludedIds.has(profile.id)
+    );
+  }, [view, peopleSearchResults, connections, currentUserId]);
+
   const visibleAcceptedConnections = useMemo(() => {
     const normalizedSearch = connectionSearch.trim().toLowerCase();
 
@@ -2500,11 +2515,11 @@ export function ConnectionWorkflow({ view = "connections" }: { view?: "connectio
               )}
             </form>
 
-            {!hasSearchedPeople ? null : peopleSearchResults.length === 0 ? (
+            {!hasSearchedPeople ? null : visiblePeopleSearchResults.length === 0 ? (
               <EmptyState text="No matching people found." icon="search" />
             ) : (
               <>
-                {peopleSearchResults.map((profile) => {
+                {visiblePeopleSearchResults.map((profile) => {
                   const activeConnection = connections.find(
                     (connection) =>
                       connection.status === "accepted" &&
