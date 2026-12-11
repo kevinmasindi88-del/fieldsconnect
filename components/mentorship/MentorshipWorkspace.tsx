@@ -137,6 +137,8 @@ type MentorshipUpdate = {
   created_at: string;
   updated_at: string;
   edited_at: string | null;
+  attachment_path?: string | null;
+  attachment_name?: string | null;
 };
 
 type MentorshipMilestone = {
@@ -300,6 +302,7 @@ export function MentorshipWorkspace({
 
   const [updateBody, setUpdateBody] =
     useState("");
+  const [updateAttachment, setUpdateAttachment] = useState<File | null>(null);
 
   const [milestoneTitle, setMilestoneTitle] =
     useState("");
@@ -647,7 +650,7 @@ export function MentorshipWorkspace({
         let options: MilestoneOption[] = [];
         let linked: LinkedCounts = {};
         if (view === "overview") {
-          const result = await supabase.from("mentorship_updates").select("id, mentorship_id, author_id, update_type, body, created_at, updated_at, edited_at").eq("mentorship_id", mentorshipId).order("created_at", { ascending: false }).order("id", { ascending: false }).range(start, end);
+          const result = await supabase.from("mentorship_updates").select("id, mentorship_id, author_id, update_type, body, created_at, updated_at, edited_at, attachment_path, attachment_name").eq("mentorship_id", mentorshipId).order("created_at", { ascending: false }).order("id", { ascending: false }).range(start, end);
           if (result.error) throw result.error;
           pageUpdates = (result.data ?? []) as MentorshipUpdate[];
         } else if (view === "milestones") {
@@ -858,20 +861,46 @@ export function MentorshipWorkspace({
       const supabase =
         getSupabaseBrowserClient();
 
-      const { error } = await supabase
+      if (updateAttachment && updateAttachment.size > 5 * 1024 * 1024) {
+        throw new Error("Attachments must be 5 MB or smaller.");
+      }
+      const allowedTypes = ["application/pdf", "image/jpeg", "image/png", "image/webp",
+        "text/plain", "application/msword",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "application/vnd.ms-excel",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-powerpoint",
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation"];
+      if (updateAttachment && !allowedTypes.includes(updateAttachment.type)) {
+        throw new Error("Choose a supported document or image. Videos and links are not supported.");
+      }
+      const { data: created, error } = await supabase
         .from("mentorship_updates")
         .insert({
           mentorship_id: mentorship.id,
           author_id: currentUserId,
           update_type: updateType,
           body: trimmedBody,
-        });
-
-      if (error) {
-        throw error;
+        }).select("id").single();
+      if (error) throw error;
+      if (updateAttachment) {
+        const safeName = updateAttachment.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120);
+        const path = `${mentorship.id}/${created.id}/${crypto.randomUUID()}-${safeName}`;
+        const { error: uploadError } = await supabase.storage
+          .from("mentorship-attachments").upload(path, updateAttachment, {
+            contentType: updateAttachment.type, upsert: false,
+          });
+        if (uploadError) throw new Error(`Update saved, but attachment upload failed: ${uploadError.message}`);
+        const { error: linkError } = await supabase.from("mentorship_updates")
+          .update({ attachment_path: path, attachment_name: updateAttachment.name })
+          .eq("id", created.id);
+        if (linkError) {
+          await supabase.storage.from("mentorship-attachments").remove([path]);
+          throw new Error(`Update saved, but attachment linking failed: ${linkError.message}`);
+        }
       }
-
       setUpdateBody("");
+      setUpdateAttachment(null);
       setUpdateType("progress");
       setMessage("Mentorship update added.");
 
@@ -881,6 +910,23 @@ export function MentorshipWorkspace({
     } finally {
       setIsSubmittingUpdate(false);
     }
+  }
+
+  async function downloadUpdateAttachment(update: MentorshipUpdate) {
+    if (!update.attachment_path) return;
+    try {
+      const { data, error } = await getSupabaseBrowserClient().storage
+        .from("mentorship-attachments").download(update.attachment_path);
+      if (error) throw error;
+      const url = URL.createObjectURL(data);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = update.attachment_name || "attachment";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) { setMessage(getErrorMessage(error)); }
   }
 
   async function submitMilestone(
@@ -2277,6 +2323,12 @@ export function MentorshipWorkspace({
               />
             </label>
 
+            <label className="flex items-center gap-2 text-sm font-medium text-blue-700">
+              <span aria-hidden="true">📎</span> Attach file (max 5 MB)
+              <input type="file" className="max-w-full text-xs" disabled={isSubmittingUpdate}
+                accept=".pdf,.jpg,.jpeg,.png,.webp,.txt,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
+                onChange={(event) => setUpdateAttachment(event.target.files?.[0] ?? null)} />
+            </label>
             <button
               className="min-h-11 w-fit rounded-xl bg-black px-5 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
               disabled={
@@ -2346,6 +2398,12 @@ export function MentorshipWorkspace({
                     <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-gray-700">
                       {update.body}
                     </p>
+                    {update.attachment_path && (
+                      <button type="button" onClick={() => void downloadUpdateAttachment(update)}
+                        className="mt-3 text-sm font-medium text-blue-700 hover:underline">
+                        📎 Download {update.attachment_name || "attachment"}
+                      </button>
+                    )}
                   </article>
                 );
               })
