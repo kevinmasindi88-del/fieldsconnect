@@ -2323,12 +2323,24 @@ export function MentorshipWorkspace({
               />
             </label>
 
-            <label className="flex items-center gap-2 text-sm font-medium text-blue-700">
-              <span aria-hidden="true">📎</span> Attach file (max 5 MB)
-              <input type="file" className="max-w-full text-xs" disabled={isSubmittingUpdate}
-                accept=".pdf,.jpg,.jpeg,.png,.webp,.txt,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
-                onChange={(event) => setUpdateAttachment(event.target.files?.[0] ?? null)} />
-            </label>
+            <div className="grid min-w-0 gap-2">
+              <span className="text-sm font-medium text-slate-900">Attachment (optional)</span>
+              <label className="relative flex min-h-11 w-fit max-w-full cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-blue-700 focus-within:ring-2 focus-within:ring-blue-200">
+                <span aria-hidden="true">📎</span>
+                <span>Choose file</span>
+                <input
+                  type="file"
+                  aria-label="Attach a file to this update"
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                  disabled={isSubmittingUpdate}
+                  accept=".pdf,.jpg,.jpeg,.png,.webp,.txt,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
+                  onChange={(event) => setUpdateAttachment(event.target.files?.[0] ?? null)}
+                />
+              </label>
+              <p className="max-w-full break-words text-xs text-slate-500">
+                {updateAttachment ? updateAttachment.name : "No file selected"} · Max 5 MB
+              </p>
+            </div>
             <button
               className="min-h-11 w-fit rounded-xl bg-black px-5 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
               disabled={
