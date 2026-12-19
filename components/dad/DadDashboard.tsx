@@ -1,5 +1,4 @@
 "use client";
-import {VideoUsage} from "@/components/mentorship/CycleVideo";
 
 import { getErrorMessage as safeErrorMessage } from "@/lib/action-errors";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -1405,7 +1404,6 @@ export function DadDashboard() {
 
   return (
     <main className="mx-auto w-full min-w-0 max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
-      <VideoUsage />
       <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-slate-950 sm:text-3xl">Data Analytics Dashboard</h1>

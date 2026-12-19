@@ -71,7 +71,7 @@ export async function POST(request: Request) {
     const key = env.FC_DAILY_KEY;
     const serverKey = env.FC_VIDEO_SERVER_KEY;
     const bearer = request.headers.get("authorization");
-    if (!key || !serverKey || !bearer?.startsWith("Bearer ")) return reply("hidden");
+    if (!bearer?.startsWith("Bearer ")) return reply("hidden");
     const db = createClient(env.NEXT_PUBLIC_SUPABASE_URL!, env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
       auth: {persistSession: false, autoRefreshToken: false},
       global: {headers: {Authorization: bearer}},
@@ -82,6 +82,11 @@ export async function POST(request: Request) {
     if (!user) return reply("hidden");
     const { cycle, action } = await request.json();
     if (typeof cycle !== "string" || !["status","start"].includes(action)) return reply("hidden");
+    if (!key || !serverKey || env.FC_VIDEO_ENABLED !== "true") {
+      if (action !== "status") return reply("hidden");
+      const { data, error } = await db.rpc("video_review_allowed", { p_cycle: cycle });
+      return reply(!error && data === true ? "review" : "hidden");
+    }
     const read = async (intent: string, id?: string) => {
       const {data,error} = await db.rpc("video_pilot", {
         p_cycle:cycle, p_action:intent, p_key:serverKey, p_issue:id ?? null,
@@ -97,5 +102,5 @@ export async function POST(request: Request) {
       return reply("joined",ticket);
     }
     return reply(state.state,{expires:state.expires});
-  }catch{return reply("retry");}
+  }catch{return reply("hidden");}
 }

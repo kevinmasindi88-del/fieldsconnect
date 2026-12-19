@@ -112,7 +112,7 @@ export function CycleVideo({ cycle }: { cycle: string }) {
         }
         setRoom(result);
       } catch {
-        setRoom({ state: "retry" });
+        setRoom({ state: "hidden" });
       } finally {
         setBusy(false);
       }
@@ -120,9 +120,7 @@ export function CycleVideo({ cycle }: { cycle: string }) {
     [cycle],
   );
   useEffect(() => {
-    const verify =
-      new URLSearchParams(location.search).get("video") === "verify";
-    const timer = setTimeout(() => void run(verify ? "verify" : "status"), 0);
+    const timer = setTimeout(() => void run("status"), 0);
     return () => clearTimeout(timer);
   }, [run]);
   const close = useCallback(() => {
@@ -131,6 +129,21 @@ export function CycleVideo({ cycle }: { cycle: string }) {
   }, [run]);
   const s = room.state;
   if (s === "hidden") return null;
+  if (s === "review") return (
+    <section aria-label="Live session preview" className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+      <div className="flex flex-wrap items-center gap-2">
+        <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+          <rect x="2" y="5" width="14" height="14" rx="3" />
+          <path d="M16 10l6-4v12l-6-4z" />
+        </svg>
+        <h2 className="text-lg font-semibold text-slate-950">Live session</h2>
+        <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-800">Private preview</span>
+      </div>
+      <p className="mt-2 text-sm font-medium text-slate-800">One free 30-minute video call every 7 days</p>
+      <p className="mt-1 mb-4 text-sm text-slate-600">Only you and your mentorship partner can join. Calls are disabled during this preview.</p>
+      <button type="button" disabled className="min-h-11 w-full cursor-not-allowed rounded-full bg-slate-200 px-5 py-2 text-sm font-semibold text-slate-600 sm:w-auto">Start free call</button>
+    </section>
+  );
   return (
     <section className="mb-4 min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
       <h2 className="text-lg font-semibold text-slate-950">Live session</h2>
