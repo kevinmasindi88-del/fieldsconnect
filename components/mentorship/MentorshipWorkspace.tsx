@@ -1,4 +1,5 @@
 "use client";
+import {CycleVideo} from "./CycleVideo";
 
 import { getErrorMessage as safeErrorMessage } from "@/lib/action-errors";
 import { AutoResizeTextarea } from "@/components/ui/AutoResizeTextarea";
@@ -2261,6 +2262,7 @@ export function MentorshipWorkspace({
         title="Mentorship workboard"
         contentClassName="max-h-[72vh] overflow-y-auto pr-2 sm:max-h-none sm:overflow-visible sm:pr-0"
       >
+        {mentorship.status === "active" && <CycleVideo key={mentorshipId} cycle={mentorshipId} />}
         <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,35fr)_minmax(0,65fr)]">
         <section className="order-2 min-w-0 max-w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm p-4 sm:p-5 lg:order-1">
           <h2 className="text-lg font-semibold text-slate-900 sm:text-xl">
