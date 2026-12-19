@@ -157,7 +157,7 @@ export function CycleVideo({ cycle }: { cycle: string }) {
                   pending:
                     "A checkout is open for this cycle. Check payment before starting a call.",
                   locked:
-                    "Free allowance used up. Paid calls are currently unavailable.",
+                    "Free session limit reached. Extra calls are disabled during the pilot.",
                   credit:
                     "Payment confirmed for both participants. Start your 30 minutes when you’re both ready.",
                   retry:

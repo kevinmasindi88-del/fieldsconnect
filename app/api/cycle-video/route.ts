@@ -1,9 +1,5 @@
-import {
-  sessionCents as cents,
-  verifiedVideoPayment,
-} from "@/lib/video-payment";
 import { createClient } from "@supabase/supabase-js";
-import { resolvePaystackMode } from "@/supabase/functions/_shared/paystack-mode";
+
 
 const env = process.env;
 const reply = (state: string, extra: Record<string, unknown> = {}) =>
@@ -73,170 +69,33 @@ async function join(id: string, expires: number, user: string, key: string) {
 export async function POST(request: Request) {
   try {
     const key = env.FC_DAILY_KEY;
-    if (!key || !env.SUPABASE_SERVICE_ROLE_KEY || !env.FC_VIDEO_PILOT_IDS)
-      return reply("hidden");
-    const db = createClient(
-      env.NEXT_PUBLIC_SUPABASE_URL!,
-      env.SUPABASE_SERVICE_ROLE_KEY,
-      { auth: { persistSession: false, autoRefreshToken: false } },
-    );
+    const serverKey = env.FC_VIDEO_SERVER_KEY;
     const bearer = request.headers.get("authorization");
-    if (!bearer?.startsWith("Bearer ")) return reply("hidden");
+    if (!key || !serverKey || !bearer?.startsWith("Bearer ")) return reply("hidden");
+    const db = createClient(env.NEXT_PUBLIC_SUPABASE_URL!, env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+      auth: {persistSession: false, autoRefreshToken: false},
+      global: {headers: {Authorization: bearer}},
+    });
     const {
       data: { user },
     } = await db.auth.getUser(bearer.slice(7));
     if (!user) return reply("hidden");
     const { cycle, action } = await request.json();
-    if (
-      typeof cycle !== "string" ||
-      !["status", "start", "redeem", "checkout", "verify"].includes(action)
-    )
-      return reply("hidden");
-    const pilot = env.FC_VIDEO_PILOT_IDS.split(",").map((x) => x.trim());
-    if (!pilot.includes(user.id)) return reply("hidden");
-    const { data: pair } = await db
-      .from("mentorships")
-      .select("mentor_id,mentee_id")
-      .eq("id", cycle)
-      .maybeSingle();
-    if (
-      !pair ||
-      !pilot.includes(pair.mentor_id) ||
-      !pilot.includes(pair.mentee_id)
-    )
-      return reply("hidden");
-    const secret = env.FC_VIDEO_PAYSTACK_KEY;
-    const mode = resolvePaystackMode(env.FC_VIDEO_PAYMENT_MODE, secret);
-    const read = async (intent: string) => {
-      const { data, error } = await db.rpc("cycle_video_state", {
-        p_cycle: cycle,
-        p_actor: user.id,
-        p_action: intent,
-        p_mode: mode ?? "disabled",
+    if (typeof cycle !== "string" || !["status","start"].includes(action)) return reply("hidden");
+    const read = async (intent: string, id?: string) => {
+      const {data,error} = await db.rpc("video_pilot", {
+        p_cycle:cycle, p_action:intent, p_key:serverKey, p_issue:id ?? null,
       });
-      if (error || !data) throw Error();
+      if(error || !data) throw Error();
       return data;
     };
-    const state = await read(action);
-    if (state.state === "denied") return reply("hidden");
-    if (state.state === "active" && ["start", "redeem"].includes(action)) {
-      const ticket = await join(state.id, state.expires, user.id, key);
-      const current = await read("status");
-      if (current.id !== state.id) return reply("retry");
-      const issued = await db
-        .from("cycle_video_sessions")
-        .update({ issued: true })
-        .eq("id", state.id)
-        .select("id")
-        .single();
-      if (issued.error || !issued.data) return reply("retry");
-      return reply("joined", ticket);
+    const state=await read(action);
+    if(state.state==="denied") return reply("hidden");
+    if(state.state==="active" && action==="start"){
+      const ticket=await join(state.id,state.expires,user.id,key);
+      if((await read("issue",state.id)).state!=="issued")return reply("retry");
+      return reply("joined",ticket);
     }
-    if (state.state !== "payment")
-      return reply(state.state, { expires: state.expires });
-    if (!mode || !secret || !user.email || !env.NEXT_PUBLIC_APP_URL)
-      return reply("locked");
-    const orders = db.from("cycle_video_orders");
-    const { data: pending, error } = await orders
-      .select("*")
-      .eq("cycle", cycle)
-      .eq("mode", mode)
-      .eq("pending", true)
-      .maybeSingle();
-    if (error) throw error;
-    const base = "https://api.paystack.co/transaction/";
-    if (
-      pending &&
-      !pending.checkout &&
-      Date.parse(pending.created_at) < Date.now() - 120000
-    ) {
-      // A checkout URL is returned only after it has been persisted.
-      const released = await db
-        .from("cycle_video_orders")
-        .update({ pending: false })
-        .eq("reference", pending.reference)
-        .is("checkout", null)
-        .select("reference")
-        .single();
-      return reply(released.error ? "retry" : "payment");
-    }
-    if (pending) {
-      if (action === "verify") {
-        const result = await api(
-          base + "verify/" + encodeURIComponent(pending.reference),
-          secret,
-        );
-        if (
-          pending.cents === cents &&
-          verifiedVideoPayment(result, pending.reference, mode)
-        ) {
-          const updated = await db
-            .from("cycle_video_orders")
-            .update({ paid_at: new Date().toISOString(), pending: false })
-            .eq("reference", pending.reference)
-            .eq("pending", true);
-          if (updated.error) throw updated.error;
-          const current = await read("status");
-          return reply(current.state, { expires: current.expires });
-        }
-      }
-      if (
-        action === "checkout" &&
-        pending.payer === user.id &&
-        pending.checkout
-      )
-        return reply("redirect", { url: pending.checkout });
-      return reply("pending", {
-        resume: pending.payer === user.id && !!pending.checkout,
-      });
-    }
-    if (action !== "checkout") return reply("payment");
-    const ref = "fc-video-" + crypto.randomUUID();
-    const callback = new URL(
-      "/mentorships/" + encodeURIComponent(cycle) + "?video=verify",
-      env.NEXT_PUBLIC_APP_URL,
-    );
-    if (callback.protocol !== "https:") throw Error();
-    const inserted = await orders.insert({
-      reference: ref,
-      cycle,
-      payer: user.id,
-      cents,
-      mode,
-    });
-    if (inserted.error) return reply("retry");
-    const check = await read("status");
-    if (check.state !== "payment") {
-      await db
-        .from("cycle_video_orders")
-        .update({ pending: false })
-        .eq("reference", ref);
-      return reply(check.state, { expires: check.expires });
-    }
-    const result = await api(base + "initialize", secret, {
-      email: user.email,
-      amount: cents,
-      currency: "ZAR",
-      reference: ref,
-      callback_url: callback.href,
-    });
-    const url = result.data?.authorization_url;
-    if (
-      result.status !== true ||
-      result.data.reference !== ref ||
-      new URL(url).origin !== "https://checkout.paystack.com"
-    )
-      throw Error();
-    const saved = await db
-      .from("cycle_video_orders")
-      .update({ checkout: url })
-      .eq("reference", ref)
-      .eq("pending", true)
-      .select("reference")
-      .single();
-    if (saved.error) throw saved.error;
-    return reply("redirect", { url });
-  } catch {
-    return reply("retry");
-  }
+    return reply(state.state,{expires:state.expires});
+  }catch{return reply("retry");}
 }
