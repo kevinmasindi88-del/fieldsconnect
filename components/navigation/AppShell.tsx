@@ -998,7 +998,9 @@ export function AppShell({
 
                       <p className="max-w-44 truncate text-sm font-semibold text-gray-950">
                         {welcomeName ?? user.email ?? "Account"}
+                        {user.app_metadata?.fc_private_account_label === "junior_fc_mod" && <span className="ml-1 font-semibold text-blue-700" title="Junior FC Mod" aria-label="Junior FC Mod">(M)</span>}
                       </p>
+                      {user.app_metadata?.fc_private_account_label === "junior_fc_mod" && <p className="mt-1 text-xs font-medium text-blue-700">Junior FC Mod</p>}
                     </div>
 
                     <Link
@@ -1143,7 +1145,7 @@ export function AppShell({
                 <>
                   <details className="group relative">
                     <summary className="flex cursor-pointer list-none items-center gap-1 rounded-lg px-2 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
-                      <span>Welcome, {welcomeName ?? "..."}</span>
+                      <span>Welcome, {welcomeName ?? "..."}{user.app_metadata?.fc_private_account_label === "junior_fc_mod" && <span className="ml-1 font-semibold text-blue-700" title="Junior FC Mod" aria-label="Junior FC Mod">(M)</span>}</span>
 
                       <span
                         aria-hidden="true"
@@ -1154,6 +1156,7 @@ export function AppShell({
                     </summary>
 
                     <div className="absolute right-0 top-full z-30 mt-2 min-w-44 overflow-hidden rounded-xl border bg-white p-1 shadow-lg">
+                      {user.app_metadata?.fc_private_account_label === "junior_fc_mod" && <p className="border-b px-3 py-2 text-xs font-medium text-blue-700">Junior FC Mod</p>}
                       <Link
                         className={[
                           "block rounded-lg px-3 py-2 text-sm",
