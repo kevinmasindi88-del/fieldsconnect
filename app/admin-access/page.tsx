@@ -46,6 +46,7 @@ export default function AdminAccessPage() {
   const links = [
     { title: "Feedback Review", href: "/feedback/manage",  },
     { title: "FC Team", href: "/feedback/team",  },
+    { title: "Junior FC Mod recruitment", href: "/admin-access/junior-fc-mod" },
     { title: "Moderation", href: "/moderation/dashboard",  },
   ];
 

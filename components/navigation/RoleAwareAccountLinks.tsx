@@ -52,6 +52,7 @@ export function RoleAwareAccountLinks({
 
   const [hasMarketAccess, setHasMarketAccess] = useState(false);
   const [hasJuniorAccess, setHasJuniorAccess] = useState(false);
+  const [hasJuniorInvite, setHasJuniorInvite] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   const realtimeInstanceId = useId();
@@ -83,13 +84,14 @@ export function RoleAwareAccountLinks({
           );
         }
 
-        const [roleResult, teamResult, dadResult, marketResult, juniorResult] =
+        const [roleResult, teamResult, dadResult, marketResult, juniorResult, juniorInvite] =
           await Promise.all([
             supabase.rpc("current_platform_role"),
             supabase.rpc("is_fc_team_member"),
             supabase.rpc("has_dad_access"),
             supabase.from("market_preview_members").select("profile_id").eq("profile_id", sessionData.session.user.id).maybeSingle(),
             supabase.from("junior_fc_mod_members").select("user_id").eq("user_id", sessionData.session.user.id).maybeSingle(),
+            supabase.from("junior_fc_mod_invites").select("status,expires_at").eq("learner_id",sessionData.session.user.id).maybeSingle(),
           ]);
 
         if (roleResult.error) throw roleResult.error;
@@ -106,6 +108,7 @@ export function RoleAwareAccountLinks({
 
         setHasMarketAccess(!marketResult.error && Boolean(marketResult.data));
         setHasJuniorAccess(!juniorResult.error && Boolean(juniorResult.data));
+        setHasJuniorInvite(!juniorInvite.error && juniorInvite.data?.status === "pending" && new Date(juniorInvite.data.expires_at).getTime() > Date.now());
 
         setPlatformRole(
           (roleResult.data ?? "user") as PlatformRole
@@ -248,8 +251,8 @@ export function RoleAwareAccountLinks({
     <>
       <InstallFieldsConnect />
 
-      {hasJuniorAccess && (
-        <Link className={accountLinkClass(pathname === "/junior-fc-mod")} href="/junior-fc-mod" onClick={closeAccountDropdown}>Junior FC Mod</Link>
+      {(hasJuniorAccess || hasJuniorInvite) && (
+        <Link className={accountLinkClass(pathname === "/junior-fc-mod")} href="/junior-fc-mod" onClick={closeAccountDropdown}>{hasJuniorAccess ? "Junior FC Mod" : "Recruitment invitation"}</Link>
       )}
 
       {hasMarketAccess && (

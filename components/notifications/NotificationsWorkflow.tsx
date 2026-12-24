@@ -31,6 +31,8 @@ type Notification = {
   | "fc_feedback_assignment"
   | "fc_team_activated"
   | "fc_team_recruitment_accepted"
+  | "junior_mod_invite"
+  | "junior_mod_response"
   | "fc_team_recruitment"
   | "fc_team_removed"
   | "fc_team_leave_declined"
@@ -767,6 +769,11 @@ export function NotificationsWorkflow() {
                           View feedback
                         </button>
                       )}
+                    {(notification.notification_type === "junior_mod_invite" || notification.notification_type === "junior_mod_response") && (
+                      <button type="button" className="mt-2 inline-flex min-h-10 w-fit items-center rounded-xl bg-black px-3 py-2 text-sm font-medium text-white" onClick={()=>router.push(notification.notification_type==="junior_mod_invite"?"/junior-fc-mod":"/admin-access/junior-fc-mod")}>
+                        View invitation
+                      </button>
+                    )}
                     {notification.notification_type ===
                       "fc_team_recruitment" && (
                         <button
