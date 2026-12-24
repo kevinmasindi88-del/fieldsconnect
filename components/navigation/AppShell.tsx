@@ -209,6 +209,7 @@ export function AppShell({
 
   const [user, setUser] = useState<User | null>(null);
   const [welcomeName, setWelcomeName] = useState<string | null>(null);
+  const [juniorMarkUserId, setJuniorMarkUserId] = useState<string | null>(null);
   const [accountAvatarPath, setAccountAvatarPath] = useState<string | null>(null);
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [showLoadingScreen, setShowLoadingScreen] =
@@ -364,6 +365,37 @@ export function AppShell({
 
     return () => subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    const userId = user?.id;
+    if (!userId || !isSupabaseConfigured()) {
+      setJuniorMarkUserId(null);
+      return;
+    }
+    const supabase = getSupabaseBrowserClient();
+    let disposed = false;
+    let version = 0;
+    async function refreshJuniorMark() {
+      const current = ++version;
+      try {
+        const { data, error } = await supabase.from("junior_fc_mod_members")
+          .select("user_id").eq("user_id", userId).maybeSingle();
+        if (!disposed && current === version) {
+          setJuniorMarkUserId(!error && data?.user_id === userId ? userId : null);
+        }
+      } catch {
+        if (!disposed && current === version) setJuniorMarkUserId(null);
+      }
+    }
+    void refreshJuniorMark();
+    window.addEventListener("focus", refreshJuniorMark);
+    const timer = window.setInterval(refreshJuniorMark, 30000);
+    return () => {
+      disposed = true;
+      window.removeEventListener("focus", refreshJuniorMark);
+      window.clearInterval(timer);
+    };
+  }, [user?.id]);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -998,6 +1030,7 @@ export function AppShell({
 
                       <p className="max-w-44 truncate text-sm font-semibold text-gray-950">
                         {welcomeName ?? user.email ?? "Account"}
+                        {juniorMarkUserId === user.id && <span className="ml-1 font-semibold text-blue-700" aria-label="Junior FC Mod" title="Junior FC Mod">(M)</span>}
                       </p>
                     </div>
 
@@ -1143,7 +1176,7 @@ export function AppShell({
                 <>
                   <details className="group relative">
                     <summary className="flex cursor-pointer list-none items-center gap-1 rounded-lg px-2 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
-                      <span>Welcome, {welcomeName ?? "..."}</span>
+                      <span>Welcome, {welcomeName ?? "..."}{juniorMarkUserId === user.id && <span className="ml-1 font-semibold text-blue-700" aria-label="Junior FC Mod" title="Junior FC Mod">(M)</span>}</span>
 
                       <span
                         aria-hidden="true"
