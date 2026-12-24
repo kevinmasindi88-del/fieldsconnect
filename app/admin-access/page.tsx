@@ -47,6 +47,7 @@ export default function AdminAccessPage() {
     { title: "Feedback Review", href: "/feedback/manage",  },
     { title: "FC Team", href: "/feedback/team",  },
     { title: "Moderation", href: "/moderation/dashboard",  },
+    { title: "Junior FC Mod", href: "/junior-mod" },
   ];
 
   return (
@@ -66,3 +67,4 @@ export default function AdminAccessPage() {
     </main>
   );
 }
+

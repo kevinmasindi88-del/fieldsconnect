@@ -51,6 +51,7 @@ export function RoleAwareAccountLinks({
     useState(false);
 
   const [hasMarketAccess, setHasMarketAccess] = useState(false);
+  const [hasJuniorModAccess, setHasJuniorModAccess] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   const realtimeInstanceId = useId();
@@ -82,12 +83,13 @@ export function RoleAwareAccountLinks({
           );
         }
 
-        const [roleResult, teamResult, dadResult, marketResult] =
+        const [roleResult, teamResult, dadResult, marketResult, juniorResult] =
           await Promise.all([
             supabase.rpc("current_platform_role"),
             supabase.rpc("is_fc_team_member"),
             supabase.rpc("has_dad_access"),
             supabase.from("market_preview_members").select("profile_id").eq("profile_id", sessionData.session.user.id).maybeSingle(),
+            supabase.from("junior_fc_mod_members").select("user_id").eq("user_id", sessionData.session.user.id).is("revoked_at", null).maybeSingle(),
           ]);
 
         if (roleResult.error) throw roleResult.error;
@@ -103,6 +105,7 @@ export function RoleAwareAccountLinks({
         if (!isMounted) return;
 
         setHasMarketAccess(!marketResult.error && Boolean(marketResult.data));
+        setHasJuniorModAccess(!juniorResult.error && Boolean(juniorResult.data));
 
         setPlatformRole(
           (roleResult.data ?? "user") as PlatformRole
@@ -245,6 +248,10 @@ export function RoleAwareAccountLinks({
     <>
       <InstallFieldsConnect />
 
+      {hasJuniorModAccess && platformRole === "user" && (
+        <Link className={accountLinkClass(pathname.startsWith("/junior-mod"))} href="/junior-mod" onClick={closeAccountDropdown}>Junior FC Mod</Link>
+      )}
+
       {hasMarketAccess && (
         <Link className={accountLinkClass(pathname.startsWith("/market"))} href="/market" onClick={closeAccountDropdown}>Kiosk</Link>
       )}
@@ -275,6 +282,7 @@ export function RoleAwareAccountLinks({
         <Link
           className={accountLinkClass(
             pathname === "/admin-access" ||
+            pathname.startsWith("/junior-mod") ||
             pathname.startsWith("/feedback/manage") ||
             pathname.startsWith("/feedback/team") ||
             pathname.startsWith("/moderation")
