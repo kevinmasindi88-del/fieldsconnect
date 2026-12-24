@@ -372,6 +372,7 @@ export function AppShell({
       setJuniorMarkUserId(null);
       return;
     }
+    const memberId: string = userId;
     const supabase = getSupabaseBrowserClient();
     let disposed = false;
     let version = 0;
@@ -379,9 +380,9 @@ export function AppShell({
       const current = ++version;
       try {
         const { data, error } = await supabase.from("junior_fc_mod_members")
-          .select("user_id").eq("user_id", userId).maybeSingle();
+          .select("user_id").eq("user_id", memberId).maybeSingle();
         if (!disposed && current === version) {
-          setJuniorMarkUserId(!error && data?.user_id === userId ? userId : null);
+          setJuniorMarkUserId(!error && data?.user_id === memberId ? memberId : null);
         }
       } catch {
         if (!disposed && current === version) setJuniorMarkUserId(null);
