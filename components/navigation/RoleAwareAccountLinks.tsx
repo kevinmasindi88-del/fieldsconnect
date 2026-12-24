@@ -51,6 +51,7 @@ export function RoleAwareAccountLinks({
     useState(false);
 
   const [hasMarketAccess, setHasMarketAccess] = useState(false);
+  const [hasJuniorAccess, setHasJuniorAccess] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   const realtimeInstanceId = useId();
@@ -82,12 +83,13 @@ export function RoleAwareAccountLinks({
           );
         }
 
-        const [roleResult, teamResult, dadResult, marketResult] =
+        const [roleResult, teamResult, dadResult, marketResult, juniorResult] =
           await Promise.all([
             supabase.rpc("current_platform_role"),
             supabase.rpc("is_fc_team_member"),
             supabase.rpc("has_dad_access"),
             supabase.from("market_preview_members").select("profile_id").eq("profile_id", sessionData.session.user.id).maybeSingle(),
+            supabase.from("junior_fc_mod_members").select("user_id").eq("user_id", sessionData.session.user.id).maybeSingle(),
           ]);
 
         if (roleResult.error) throw roleResult.error;
@@ -103,6 +105,7 @@ export function RoleAwareAccountLinks({
         if (!isMounted) return;
 
         setHasMarketAccess(!marketResult.error && Boolean(marketResult.data));
+        setHasJuniorAccess(!juniorResult.error && Boolean(juniorResult.data));
 
         setPlatformRole(
           (roleResult.data ?? "user") as PlatformRole
@@ -244,6 +247,10 @@ export function RoleAwareAccountLinks({
   return (
     <>
       <InstallFieldsConnect />
+
+      {hasJuniorAccess && (
+        <Link className={accountLinkClass(pathname === "/junior-fc-mod")} href="/junior-fc-mod" onClick={closeAccountDropdown}>Junior FC Mod</Link>
+      )}
 
       {hasMarketAccess && (
         <Link className={accountLinkClass(pathname.startsWith("/market"))} href="/market" onClick={closeAccountDropdown}>Kiosk</Link>
